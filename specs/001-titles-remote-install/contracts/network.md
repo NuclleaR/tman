@@ -14,7 +14,8 @@ Compatible with FBI. Taken from FBI `remoteinstall.c` and `servefiles.py`.
 - The connection stays open during the installation. PC scripts use step 3 to stop their file server.
 - Length 131072 or more: rejected with an error on the console.
 - At most 128 links are used.
-- An incomplete request does not block the UI and does not install anything.
+- A request without links: rejected with an error on the console.
+- An incomplete request does not block the UI and does not install anything. The next client replaces it.
 - The console downloads each link itself over HTTP or HTTPS, with up to 50 redirects.
 
 ## FTP - TCP 5021

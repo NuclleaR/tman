@@ -79,13 +79,13 @@
 - [ ] T029 [P] [US2] Migrate CIA, TMD and ticket parsing to `src/titles/cia.{hpp,cpp}` (FBI: `source/core/data/{cia,tmd,ticket}.*`)
 - [ ] T030 [P] [US2] Migrate downloads and the seed request to `src/system/http.{hpp,cpp}` without the JSON function (FBI: `source/core/http.*`)
 - [ ] T031 [P] [US2] Create `src/system/network.{hpp,cpp}`: Wi-Fi check, IP address and NDM lock for both servers (ftpd: `source/3ds/platform.cpp`; research R7)
-- [ ] T032 [P] [US2] Create the request type and link splitting in `src/install/install_request.{hpp,cpp}`: data-model.md `InstallRequest.source` and `InstallRequest.items`
+- [X] T032 [P] [US2] Create the request type and link splitting in `src/install/install_request.{hpp,cpp}`: data-model.md `InstallRequest.source` and `InstallRequest.items`
 - [ ] T033 [US2] Migrate the copy and download worker to `src/install/data_operation.{hpp,cpp}` with cancel, speed, remaining time, retry question and sleep lock: data-model.md `Installation.state` (FBI: `source/core/task/dataop.*`; depends on T010, T012, T030)
-- [ ] T034 [US2] Migrate link installation to `src/install/install_links.{hpp,cpp}`: data-model.md `Installation.content`, New 3DS question, removal of the old version, firmware titles (FBI: `source/fbi/action/installurl.c`; depends on T029, T032, T033)
+- [X] T034 [US2] Migrate link installation to `src/install/install_links.{hpp,cpp}`: data-model.md `Installation.content`, New 3DS question, removal of the old version, firmware titles (FBI: `source/fbi/action/installurl.c`; depends on T029, T032, T033)
 - [ ] T035 [US2] Create the Remote Install server in `src/install/remote_server.{hpp,cpp}`: contracts/network.md "Remote Install", reading in steps (research R6), data-model.md `Server.port` and `Server.state` (FBI: `source/fbi/remoteinstall.c`; depends on T031, T032)
-- [ ] T036 [P] [US2] Create the progress view in `src/ui/widgets/progress_view.{hpp,cpp}`
-- [ ] T037 [US2] Create the installation screen in `src/ui/screens/install_screen.{hpp,cpp}`: current item, item count, progress, speed, time, B to cancel, result, refresh of the title list (depends on T034, T036)
-- [ ] T038 [US2] Create the Remote Install tab in `src/ui/screens/remote_screen.{hpp,cpp}`: state text from data-model.md "Server", IP, port 5000; start on first opening; connect requests to the confirmation and installation screens on both tabs in `src/main.cpp` (depends on T035, T037)
+- [X] T036 [P] [US2] Create the progress view in `src/ui/widgets/progress_view.{hpp,cpp}`
+- [X] T037 [US2] Create the installation screen in `src/ui/screens/install_screen.{hpp,cpp}`: current item, item count, progress, speed, time, B to cancel, result, refresh of the title list (depends on T034, T036)
+- [X] T038 [US2] Create the Remote Install tab in `src/ui/screens/remote_screen.{hpp,cpp}`: state text from data-model.md "Server", IP, port 5000; start on first opening; connect requests to the confirmation and installation screens on both tabs in `src/main.cpp` (depends on T035, T037)
 
 **Checkpoint**: `servefiles.py` and FBI Sender install a CIA through tman (SC-003)
 

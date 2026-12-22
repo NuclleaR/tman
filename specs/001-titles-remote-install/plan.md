@@ -106,4 +106,9 @@ Each step ends with something visible in the emulator or on the console.
 - 2026-12-22: FBI's files are migrated to C++ on the user's request instead of copied unchanged (R1).
 - 2026-12-22: `Texture` and `IconImage` are in `src/system/texture.*`, not in the canvas (T015), because `titles/` must not include `ui/`.
 - 2026-12-22: makerom 0.19.0 clears the minor part of the title version, so the CIA of 0.1.0 has version 0.0.0. Not solved yet.
-- 2026-12-22: T010, T012, T013, T023 and T028 are written but stay open. Not checked yet: the sleep lock and part of the file helpers (first used in US2), pause by HOME and sleep, DS banners, and the title load error. HOME, sleep and DS cards need the console.
+- 2026-12-22: The Remote Install server drops a client with an incomplete request when the next one connects, rejects a request without links, and sets `SO_REUSEADDR`. FBI does none of these.
+- 2026-12-22: A download that ends before its announced size is an error. Up to 50 redirects are followed; FBI stops at 32.
+- 2026-12-22: T010, T012, T013, T023 and T028 are written but stay open. Not checked yet: the effect of the sleep lock, the file helpers for SD files (first used in US4), pause by HOME and sleep, DS banners, and the title load error. HOME, sleep and DS cards need the console.
+- 2026-12-22: T029, T030, T031, T033 and T035 are written but stay open. Not checked yet: reading an SMDH from a CIA and copying from the SD card (first used in US4), seeds, "Retry?" with Yes, loss of Wi-Fi, and the server failure text.
+- 2026-12-22: Azahar gives no data for responses with `Content-Encoding: gzip`, so decompression was tested with a temporary build that ignored the header. The curl fallback was also tested with a temporary build, because Azahar does not return the system's TLS error. Both need a check on the console.
+- 2026-12-22: Installation of firmware titles (T034) is migrated but not tested, because a test would change the console's firmware.
