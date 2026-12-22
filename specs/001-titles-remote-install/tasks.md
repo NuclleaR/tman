@@ -145,8 +145,8 @@
 
 **Independent Test**: quickstart check 21
 
-- [ ] T054 [P] [US6] Migrate launch, delete and delete with ticket to `src/titles/title_actions.{hpp,cpp}` (FBI: `source/fbi/action/launchtitle.c`, `source/fbi/action/deletetitle.c`)
-- [ ] T055 [US6] Add the action dialog, confirmation, result and refresh to `src/ui/screens/titles_screen.cpp`; only Launch for a game card (depends on T054)
+- [X] T054 [P] [US6] Migrate launch, delete and delete with ticket to `src/titles/title_actions.{hpp,cpp}` (FBI: `source/fbi/action/launchtitle.c`, `source/fbi/action/deletetitle.c`)
+- [ ] T055 [US6] Add the action dialog, confirmation, result and refresh to `src/ui/screens/titles_screen.cpp`; only Launch for a game card or a system title (depends on T054)
 
 **Checkpoint**: No action runs without confirmation (SC-006)
 

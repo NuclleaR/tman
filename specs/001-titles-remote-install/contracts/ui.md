@@ -69,7 +69,7 @@ Toolbar, IconGrid, List, Button, Dialog, ProgressView, StatusHeader, InfoRows. T
 
 | Event | Options |
 |-------|---------|
-| Title actions | Launch, Delete, Delete with ticket (only Launch for a game card) |
+| Title actions | Launch, Delete, Delete with ticket (only Launch for a game card or a system title) |
 | Confirm launch, deletion, installation from links | Yes, No |
 | Confirm installation from the SD card | Install, Install and delete, Cancel |
 | New 3DS title on an older model | Yes, No |

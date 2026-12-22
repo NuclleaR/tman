@@ -36,6 +36,7 @@ The toolbar with the two tabs sits at the top of the bottom screen, above the co
 - Q: Does FTP need a login? → A: No password.
 - Q: What does the "Last" line show? → A: Nothing; ignore it.
 - Q: Can an installation and an FTP file transfer run together? → A: No; there is no use for it. The one that starts first runs, and the other is refused.
+- Q: Can the user delete system titles, as in FBI? → A: No.
 - Q: Can the user install a CIA from the SD card and delete the file, as in FBI? → A: Yes, "Install and delete" is in v1.
 - Q: Which theme? → A: Dark.
 - Q: Which package formats? → A: CIA and 3DSX.
@@ -141,7 +142,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 **Acceptance Scenarios**:
 
 1. **Given** a selected title, **When** the user opens its actions, **Then** the app offers Launch, Delete, and Delete with ticket.
-2. **Given** a game card title, **When** the user opens its actions, **Then** only Launch is offered.
+2. **Given** a game card title or a system title, **When** the user opens its actions, **Then** only Launch is offered.
 3. **Given** the user chooses an action, **When** the confirmation appears, **Then** nothing happens until they confirm.
 4. **Given** a confirmed deletion succeeds, **When** the grid is shown again, **Then** the title is not in it.
 
@@ -182,7 +183,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-007**: The grid MUST use FBI's default order: by media type, then by name.
 - **FR-008**: The top screen MUST show the selected title's details listed in User Story 1.
 - **FR-009**: Users MUST be able to refresh the title list. The list MUST also update after an install or deletion made in the app.
-- **FR-010**: Users MUST be able to launch a title, delete it, and delete it with its ticket. Deletion MUST NOT be offered for game cards.
+- **FR-010**: Users MUST be able to launch a title, delete it, and delete it with its ticket. Deletion MUST NOT be offered for game cards and system titles.
 - **FR-011**: Launch and deletion MUST require confirmation.
 
 **Servers**

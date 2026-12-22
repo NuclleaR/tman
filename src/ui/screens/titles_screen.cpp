@@ -3,10 +3,16 @@
 
 #include <array>
 #include <format>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "system/error.hpp"
+#include "system/task.hpp"
 #include "system/text.hpp"
 #include "titles/smdh.hpp"
+#include "titles/title_actions.hpp"
 #include "ui/widgets/info_rows.hpp"
 #include "ui/widgets/title_heading.hpp"
 
@@ -27,6 +33,115 @@ const char* media_text(FS_MediaType media) {
         default:
             return "Game Card";
     }
+}
+
+// Options of the action dialog, in its order.
+enum Action { kLaunch, kDelete, kDeleteWithTicket };
+
+// The title that an action works on.
+struct Target {
+    u64 id;
+    FS_MediaType media;
+    std::string name;
+};
+
+// Covers the tabs while an action runs, so that the user cannot start another one.
+class ActionScreen : public Screen {
+public:
+    ActionScreen(std::string heading, Target target) : target_(std::move(target)), heading_(std::move(heading)) {}
+
+    void update(App&, const Input&) override {}
+
+    void draw_top(Canvas& canvas) override {
+        constexpr std::size_t kMaxLines = 9;
+        canvas.text(heading_, theme::kMargin, 60, theme::kTextTitle, theme::kText);
+        canvas.text_wrapped(target_.name, theme::kMargin, 90, theme::kTopWidth - 2 * theme::kMargin,
+                            theme::kTextSmall, theme::kSecondary, kMaxLines);
+    }
+
+    void draw_bottom(Canvas&) override {}
+
+protected:
+    const Target target_;
+
+private:
+    std::string heading_;
+};
+
+class DeleteScreen : public ActionScreen {
+public:
+    DeleteScreen(TitleList& list, Target target, bool with_ticket)
+        : ActionScreen("Deleting", std::move(target)), list_(list), with_ticket_(with_ticket) {}
+
+    void on_show(App& app) override {
+        const Result result = worker_.start([this](sys::Worker&) { return run(); }, sys::Worker::kListPriority);
+        if (R_FAILED(result)) {
+            finish(app, result);
+        }
+    }
+
+    void update(App& app, const Input&) override {
+        if (!ended_ && !worker_.running()) {
+            finish(app, worker_.result());
+        }
+    }
+
+private:
+    // Runs in the worker.
+    Result run() {
+        const Result result = titles::delete_title(target_.media, target_.id);
+        title_deleted_ = R_SUCCEEDED(result);
+        return title_deleted_ && with_ticket_ ? titles::delete_ticket(target_.id) : result;
+    }
+
+    void finish(App& app, Result result) {
+        ended_ = true;
+        app.pop();
+
+        if (title_deleted_) {
+            list_.refresh();
+        }
+        if (R_SUCCEEDED(result)) {
+            app.show(DialogContent::message("Success", "Title deleted."));
+        } else {
+            const char* what = title_deleted_ ? "Title deleted, but its ticket could not be deleted."
+                                              : "Failed to delete title.";
+            app.show(DialogContent::message("Error", sys::error_text(what, result)));
+        }
+    }
+
+    TitleList& list_;
+    const bool with_ticket_;
+    bool title_deleted_ = false;
+    bool ended_ = false;
+
+    // Last member: its destructor waits for the thread that uses the others.
+    sys::Worker worker_;
+};
+
+void confirm_launch(App& app, const Target& target) {
+    app.show(DialogContent::yes_no("Launch", "Launch the selected title?\n" + target.name), [&app, target](int answer) {
+        if (answer != Dialog::kYes) {
+            return;
+        }
+        const Result result = titles::launch_title(target.media, target.id);
+        if (R_FAILED(result)) {
+            app.show(DialogContent::message("Error", sys::error_text("Failed to launch title.", result)));
+            return;
+        }
+        // Stays until the system closes the app.
+        app.push(std::make_unique<ActionScreen>("Launching", target));
+    });
+}
+
+void confirm_delete(App& app, TitleList& list, const Target& target, bool with_ticket) {
+    const char* question = with_ticket ? "Delete the selected title and ticket?\n" : "Delete the selected title?\n";
+    app.show(DialogContent::yes_no("Delete", question + target.name),
+             [&app, &list, target, with_ticket](int answer) {
+                 if (answer == Dialog::kYes) {
+                     app.push(std::make_unique<DeleteScreen>(list, target, with_ticket));
+                 }
+             });
 }
 
 }  // namespace
@@ -51,6 +166,39 @@ void TitlesScreen::update(App& app, const Input& input) {
     if (event.select) {
         list_.select(*event.select);
     }
+    if (event.activate) {
+        open_actions(app);
+    }
+}
+
+void TitlesScreen::open_actions(App& app) {
+    const Title* title = list_.selected();
+    if (title == nullptr) {
+        return;
+    }
+
+    // The list can change while the dialogs are open, so they keep their own copy.
+    const Target target = {.id = title->id, .media = title->media, .name = title->list_name};
+
+    std::vector<std::string> options = {"Launch"};
+    // Without its system titles the console can stop working.
+    if (target.media != MEDIATYPE_GAME_CARD && !titles::is_system_title(target.id)) {
+        options.insert(options.end(), {"Delete", "Delete with ticket"});
+    }
+
+    app.show(DialogContent::choice(target.name, std::move(options)), [this, &app, target](int action) {
+        switch (action) {
+            case kLaunch:
+                confirm_launch(app, target);
+                break;
+            case kDelete:
+            case kDeleteWithTicket:
+                confirm_delete(app, list_, target, action == kDeleteWithTicket);
+                break;
+            default:
+                break;
+        }
+    });
 }
 
 void TitlesScreen::draw_top(Canvas& canvas) {

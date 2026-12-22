@@ -33,6 +33,17 @@ struct Title {
     std::unique_ptr<sys::Texture> icon;
 };
 
+// Titles that belong to the console's firmware. The category is in the upper half of the title ID.
+// DSiWare and other titles that the user installed are not system titles.
+constexpr bool is_system_title(u64 id) {
+    constexpr u32 kSystem = 0x0010;
+    constexpr u32 kDs = 0x8000;
+    constexpr u32 kDsSystem = 0x0001;
+
+    const u32 category = static_cast<u32>(id >> 32) & 0xFFFF;
+    return (category & kSystem) != 0 || ((category & kDs) != 0 && (category & kDsSystem) != 0);
+}
+
 // Game card, SD, NAND; 3DS before DS; titles with a name first; then the name without case.
 inline bool comes_before(const Title& a, const Title& b) {
     if (a.media != b.media) {

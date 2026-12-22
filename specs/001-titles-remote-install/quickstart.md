@@ -52,7 +52,7 @@ E = try in the emulator first, C = console required.
 | 18 | Scan a QR code, switch camera | Prompt, installation | C |
 | 19 | Enter URL | Prompt, installation | C |
 | 20 | Cancel an installation | Stops, app usable | C |
-| 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates | C |
+| 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates. A system title offers only Launch | C |
 | 22 | Repeat 3-21 with buttons only | All possible (SC-007) | C |
 | 23 | Review both tabs | User approves the look (SC-008) | C |
 

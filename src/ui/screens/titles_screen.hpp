@@ -17,6 +17,9 @@ public:
     void draw_bottom(Canvas& canvas) override;
 
 private:
+    // Offers the actions of the selected title. Each one needs a confirmation.
+    void open_actions(App& app);
+
     titles::TitleList& list_;
     IconGrid grid_;
 };

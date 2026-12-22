@@ -118,4 +118,7 @@ Each step ends with something visible in the emulator or on the console.
 - 2026-12-22: SD browser: hidden files and folders are not listed, which is FBI's default; v1 has no option to show them. A file that the system cannot read as a CIA is listed, but cannot be installed. FBI's limit of 1024 entries per folder is gone. The bar with the path also works as B by touch (FR-003).
 - 2026-12-22: "Install and delete" for CIA files was added on the user's request. It was not in the first plan. FBI ignores a failed deletion; tman shows an error.
 - 2026-12-22: Installation from the SD card shares its code with installation from links (T047), so it installs firmware only for the two NATIVE_FIRM titles, as FBI does for links.
+- 2026-12-22: Title actions: when the title is deleted but its ticket is not, tman says so and refreshes the grid. FBI shows "Failed to delete title." and keeps the title in its list. The confirmation also shows the title's name.
+- 2026-12-22: On the user's decision, system titles cannot be deleted. FBI allows it. A system title has the category bit 0x0010, or 0x8000 with 0x0001 for DS titles (3dbrew, "Title list"). DSiWare stays deletable.
+- 2026-12-22: T055 is written but stays open. Launch and deletion passed in Azahar with SD titles. Not checked yet: the menu of a game card, NAND titles, and launch on the console.
 - 2026-12-22: Installation of firmware titles (T034) is migrated but not tested, because a test would change the console's firmware.
