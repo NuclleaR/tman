@@ -12,6 +12,7 @@
 #include "install/install_request.hpp"
 #include "system/handle.hpp"
 #include "system/network.hpp"
+#include "system/server_state.hpp"
 
 namespace tman::install {
 
@@ -21,7 +22,7 @@ class RemoteServer {
 public:
     static constexpr u16 kPort = 5000;
 
-    enum class State { Off, WaitingForWifi, Listening, Stopped, Failed };
+    using State = sys::ServerState;
 
     RemoteServer() = default;
     ~RemoteServer();

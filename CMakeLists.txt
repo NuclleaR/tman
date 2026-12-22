@@ -9,6 +9,7 @@ endif()
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
 
+add_subdirectory(third_party/ftpd)
 add_subdirectory(third_party/quirc)
 
 file(GLOB_RECURSE TMAN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
@@ -32,7 +33,7 @@ target_compile_features(tman PRIVATE cxx_std_23)
 target_compile_options(tman PRIVATE -Wall -Wextra -Werror -Wno-psabi)
 target_compile_definitions(tman PRIVATE TMAN_VERSION="${PROJECT_VERSION}")
 target_include_directories(tman PRIVATE src)
-target_link_libraries(tman PRIVATE quirc tman_icons citro2d citro3d PkgConfig::CURL)
+target_link_libraries(tman PRIVATE ftpd quirc tman_icons citro2d citro3d PkgConfig::CURL)
 
 include(cmake/cia.cmake)
 

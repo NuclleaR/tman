@@ -9,39 +9,77 @@
 namespace tman::ui {
 namespace {
 
-using install::RemoteServer;
+using sys::ServerState;
 
-const char* state_text(RemoteServer::State state) {
-    switch (state) {
-        case RemoteServer::State::Listening:
-            return "Ready to receive";
-        case RemoteServer::State::WaitingForWifi:
-            return "No Wi-Fi connection";
-        case RemoteServer::State::Failed:
-            return "Server failed";
-        default:
-            return "Servers stopped";
+bool is_off(ServerState state) {
+    return state == ServerState::Stopped || state == ServerState::Failed;
+}
+
+const char* state_text(ServerState remote, ServerState ftp) {
+    const auto any = [&](ServerState state) { return remote == state || ftp == state; };
+    if (any(ServerState::WaitingForWifi)) {
+        return "No Wi-Fi connection";
     }
+    if (any(ServerState::Listening)) {
+        return "Ready to receive";
+    }
+    return any(ServerState::Failed) ? "Servers failed" : "Servers stopped";
+}
+
+// Returns the position below the row.
+float draw_server(Canvas& canvas, float y, const char* name, u16 port, ServerState state, const std::string& error) {
+    constexpr float kRight = theme::kTopWidth - theme::kMargin;
+    constexpr std::size_t kMaxErrorLines = 2;
+
+    canvas.text(name, theme::kMargin, y, theme::kTextBody, theme::kSecondary);
+    canvas.text(std::to_string(port), kRight, y, theme::kTextBody, theme::kText, Align::Right);
+    y += 20;
+    if (state == ServerState::Failed) {
+        y += canvas.text_wrapped(error, theme::kMargin, y, kRight - theme::kMargin, theme::kTextSmall, theme::kError,
+                                 kMaxErrorLines);
+        y += 4;
+    }
+    return y;
 }
 
 }  // namespace
 
+RemoteScreen::RemoteScreen(titles::TitleList& list)
+    : list_(list), servers_button_{{theme::kMargin, 190, theme::kBottomWidth - 2 * theme::kMargin, 36}, ""} {}
+
+bool RemoteScreen::servers_off() const {
+    return is_off(remote_.state()) && is_off(ftp_.state());
+}
+
 void RemoteScreen::on_show(App&) {
-    // Only the first opening starts the server.
-    if (server_.state() == RemoteServer::State::Off) {
-        server_.start();
+    // Only the first opening starts the servers.
+    if (remote_.state() == ServerState::Off) {
+        remote_.start();
+        ftp_.start();
     }
 }
 
-void RemoteScreen::update(App& app, const Input&) {
-    server_.update(!app.busy());
+void RemoteScreen::update(App& app, const Input& input) {
+    remote_.update(!app.busy());
+    ftp_.update();
 
-    if (std::optional<std::string> rejection = server_.take_rejection()) {
+    button_held_ = input.held(servers_button_.area);
+    if (servers_button_.activated(input, true)) {
+        if (servers_off()) {
+            remote_.start();
+            ftp_.start();
+        } else {
+            remote_.stop();
+            ftp_.stop();
+        }
+    }
+
+    if (std::optional<std::string> rejection = remote_.take_rejection()) {
         app.show(DialogContent::message("Error", std::move(*rejection)));
     }
-    if (std::optional<install::InstallRequest> request = server_.take_request()) {
+    if (std::optional<install::InstallRequest> request = remote_.take_request()) {
         confirm_install(app, std::move(*request), "Install from the received URL(s)?", [this](bool installed) {
-            server_.finish_request();
+            remote_.finish_request();
             if (installed) {
                 list_.refresh();
             }
@@ -51,26 +89,22 @@ void RemoteScreen::update(App& app, const Input&) {
 
 void RemoteScreen::draw_top(Canvas& canvas) {
     constexpr float kTop = 60;
-    constexpr float kWidth = theme::kTopWidth - 2 * theme::kMargin;
-    constexpr float kRight = theme::kTopWidth - theme::kMargin;
-    constexpr std::size_t kMaxErrorLines = 5;
+    constexpr float kRows = kTop + 66;
 
-    const RemoteServer::State state = server_.state();
-    canvas.text(state_text(state), theme::kMargin, kTop, theme::kTextTitle, theme::kText);
-    if (state == RemoteServer::State::Listening && server_.address()) {
-        canvas.text(sys::address_text(*server_.address()), theme::kMargin, kTop + 28, theme::kTextTitle,
+    canvas.text(state_text(remote_.state(), ftp_.state()), theme::kMargin, kTop, theme::kTextTitle, theme::kText);
+    if (!servers_off() && remote_.address()) {
+        canvas.text(sys::address_text(*remote_.address()), theme::kMargin, kTop + 28, theme::kTextTitle,
                     theme::kAccent);
     }
 
-    constexpr float kRow = kTop + 74;
-    canvas.text("Remote Install", theme::kMargin, kRow, theme::kTextBody, theme::kSecondary);
-    canvas.text(std::to_string(RemoteServer::kPort), kRight, kRow, theme::kTextBody, theme::kText, Align::Right);
-    if (state == RemoteServer::State::Failed) {
-        canvas.text_wrapped(server_.error(), theme::kMargin, kRow + 20, kWidth, theme::kTextSmall, theme::kError,
-                            kMaxErrorLines);
-    }
+    const float next = draw_server(canvas, kRows, "Remote Install", install::RemoteServer::kPort, remote_.state(),
+                                   remote_.error());
+    draw_server(canvas, next, "FTP", ftp::Server::kPort, ftp_.state(), ftp_.error());
 }
 
-void RemoteScreen::draw_bottom(Canvas&) {}
+void RemoteScreen::draw_bottom(Canvas& canvas) {
+    servers_button_.label = servers_off() ? "Start servers" : "Stop servers";
+    servers_button_.draw(canvas, true, button_held_);
+}
 
 }  // namespace tman::ui

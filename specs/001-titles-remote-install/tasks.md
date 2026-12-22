@@ -97,12 +97,12 @@
 
 **Independent Test**: quickstart checks 11-16
 
-- [ ] T039 [P] [US3] Copy the Microsoft GSL 4.1.0 headers and licence to `third_party/gsl/`
-- [ ] T040 [US3] Copy the ftpd core listed in research R5 to `third_party/ftpd/` with a C++20 static library and `CLASSIC` in `third_party/ftpd/CMakeLists.txt`; add ftpd, its `posix` files and GSL to `THIRD_PARTY.md` (depends on T039)
-- [ ] T041 [US3] Make the five changes from research R5 in `third_party/ftpd/` and mark each changed file with a dated notice, as GPL-3.0 requires (depends on T040)
-- [ ] T042 [US3] Create the platform layer in `src/ftp/ftpd_platform.cpp`: thread, mutex, clock, and network functions that use `src/system/network.hpp` (ftpd: `source/3ds/platform.cpp`; depends on T031, T041)
-- [ ] T043 [US3] Create `src/ftp/ftp_server.{hpp,cpp}`: start, stop and status, data-model.md `Server.port` and `Server.state`, sleep lock while listening (depends on T010, T042)
-- [ ] T044 [US3] Add the FTP row, per-server errors and the Stop/Start button for both servers to `src/ui/screens/remote_screen.cpp`; stop both on exit in `src/main.cpp` (depends on T038, T043)
+- [X] T039 [P] [US3] Copy the Microsoft GSL 4.1.0 headers and licence to `third_party/gsl/`
+- [X] T040 [US3] Copy the ftpd core listed in research R5 to `third_party/ftpd/` with a C++20 static library and `CLASSIC` in `third_party/ftpd/CMakeLists.txt`; add ftpd, its `posix` files and GSL to `THIRD_PARTY.md` (depends on T039)
+- [X] T041 [US3] Make the five changes from research R5 in `third_party/ftpd/` and mark each changed file with a dated notice, as GPL-3.0 requires (depends on T040)
+- [X] T042 [US3] Create the platform layer in `src/ftp/ftpd_platform.cpp`: thread, mutex, clock, and network functions that use `src/system/network.hpp` (ftpd: `source/3ds/platform.cpp`; depends on T031, T041)
+- [X] T043 [US3] Create `src/ftp/ftp_server.{hpp,cpp}`: start, stop and status, data-model.md `Server.port` and `Server.state`, sleep lock while listening (depends on T010, T042)
+- [X] T044 [US3] Add the FTP row, per-server errors and the Stop/Start button for both servers to `src/ui/screens/remote_screen.cpp`; stop both on exit in `src/main.cpp` (depends on T038, T043)
 - [ ] T045 [US3] On the console, download through Remote Install during an FTP transfer; if `http:C` fails, remove the NDM lock in `src/system/network.cpp` and record the result in research R7 (depends on T044)
 
 **Checkpoint**: Files are identical after transfer (SC-005); the console does not sleep during a transfer

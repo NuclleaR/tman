@@ -1,16 +1,18 @@
 #pragma once
 
+#include "ftp/ftp_server.hpp"
 #include "install/remote_server.hpp"
 #include "titles/title_list.hpp"
 #include "ui/app.hpp"
+#include "ui/widgets/button.hpp"
 
 namespace tman::ui {
 
-// The Remote Install tab. Its server also works while the other tab is open.
+// The Remote Install tab. Its servers also work while the other tab is open, and stop with the app.
 class RemoteScreen : public Screen {
 public:
     // The list is loaded again after each installation.
-    explicit RemoteScreen(titles::TitleList& list) : list_(list) {}
+    explicit RemoteScreen(titles::TitleList& list);
 
     void on_show(App& app) override;
     void update(App& app, const Input& input) override;
@@ -18,8 +20,14 @@ public:
     void draw_bottom(Canvas& canvas) override;
 
 private:
+    bool servers_off() const;
+
     titles::TitleList& list_;
-    install::RemoteServer server_;
+    install::RemoteServer remote_;
+    ftp::Server ftp_;
+
+    Button servers_button_;
+    bool button_held_ = false;
 };
 
 }  // namespace tman::ui

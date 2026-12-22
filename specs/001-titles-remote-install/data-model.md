@@ -79,6 +79,7 @@ Top screen text:
 | Waiting for Wi-Fi | No Wi-Fi connection |
 | Stopped | Servers stopped |
 | One failed | Name and reason next to that server |
+| Both failed | Servers failed, with the reason next to each server |
 
 ## SdEntry
 
