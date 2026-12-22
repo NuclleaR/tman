@@ -4,6 +4,7 @@
 #include <format>
 #include <new>
 #include <utility>
+#include <vector>
 
 #include "system/error.hpp"
 
@@ -11,7 +12,6 @@ namespace tman::sys {
 namespace {
 
 constexpr std::size_t kStackSize = 0x10000;
-constexpr int kSystemCore = 1;
 
 // Signalled while workers may run.
 KernelHandle run_event;
@@ -53,7 +53,7 @@ Worker::~Worker() {
     join();
 }
 
-Result Worker::start(Job job, int priority) {
+Result Worker::start(Job job, int priority, int core) {
     cancel();
     join();
 
@@ -65,7 +65,7 @@ Result Worker::start(Job job, int priority) {
     job_ = std::move(job);
     running_.store(true, std::memory_order_release);
 
-    thread_ = threadCreate(entry, this, kStackSize, priority, kSystemCore, false);
+    thread_ = threadCreate(entry, this, kStackSize, priority, core, false);
     if (thread_ == nullptr) {
         running_.store(false, std::memory_order_release);
         result_ = kThreadCreateFailed;
@@ -97,10 +97,19 @@ void Worker::wait_if_paused() const {
 }
 
 bool Worker::wait_for(Handle event) const {
-    const Handle events[] = {cancel_event_.get(), event};
+    return wait_for_any({&event, 1}).has_value();
+}
+
+std::optional<std::size_t> Worker::wait_for_any(std::span<const Handle> events) const {
+    std::vector<Handle> handles = {cancel_event_.get()};
+    handles.insert(handles.end(), events.begin(), events.end());
+
     s32 index = 0;
-    const Result result = svcWaitSynchronizationN(&index, events, std::size(events), false, U64_MAX);
-    return R_SUCCEEDED(result) && index == 1;
+    const Result result = svcWaitSynchronizationN(&index, handles.data(), handles.size(), false, U64_MAX);
+    if (R_FAILED(result) || index < 1) {
+        return std::nullopt;
+    }
+    return index - 1;
 }
 
 void Worker::entry(void* self) {

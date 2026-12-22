@@ -3,9 +3,13 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "system/http.hpp"
 #include "system/network.hpp"
+#include "ui/keyboard.hpp"
 #include "ui/screens/install_screen.hpp"
+#include "ui/screens/qr_screen.hpp"
 #include "ui/screens/sd_screen.hpp"
 
 namespace tman::ui {
@@ -51,7 +55,11 @@ Rect button_area(float y) {
 }  // namespace
 
 RemoteScreen::RemoteScreen(titles::TitleList& list)
-    : list_(list), buttons_{{{button_area(44), "SD files"}, {button_area(190), ""}}} {}
+    : list_(list),
+      buttons_{{{button_area(44), "SD files"},
+                {button_area(86), "Scan QR code"},
+                {button_area(128), "Enter URL"},
+                {button_area(190), ""}}} {}
 
 bool RemoteScreen::servers_off() const {
     return is_off(remote_.state()) && is_off(ftp_.state());
@@ -106,6 +114,10 @@ void RemoteScreen::update(App& app, const Input& input) {
 void RemoteScreen::press(App& app, ButtonId button) {
     if (button == kSdFiles) {
         app.push(std::make_unique<SdScreen>(list_));
+    } else if (button == kQrCode) {
+        app.push(std::make_unique<QrScreen>(list_));
+    } else if (button == kUrl) {
+        enter_links(app);
     } else if (servers_off()) {
         remote_.start();
         ftp_.start();
@@ -113,6 +125,24 @@ void RemoteScreen::press(App& app, ButtonId button) {
         remote_.stop();
         ftp_.stop();
     }
+}
+
+void RemoteScreen::enter_links(App& app) {
+    const std::optional<std::string> text =
+        enter_text(app, "Enter URL(s)", install::kMaxLinks * (sys::kMaxUrlLength + 1));
+    if (!text) {
+        return;
+    }
+    std::vector<std::string> links = install::split_links(*text);
+    if (links.empty()) {
+        return;
+    }
+    confirm_install(app, {install::RequestSource::Typed, std::move(links)}, "Install from the entered URL(s)?",
+                    [this](bool installed) {
+                        if (installed) {
+                            list_.refresh();
+                        }
+                    });
 }
 
 void RemoteScreen::draw_top(Canvas& canvas) {

@@ -4,7 +4,10 @@
 #include <3ds.h>
 
 #include <atomic>
+#include <cstddef>
 #include <functional>
+#include <optional>
+#include <span>
 
 #include "system/handle.hpp"
 
@@ -24,9 +27,12 @@ public:
 // One background job. The destructor cancels the job and waits for its end.
 class Worker {
 public:
-    // System core priorities used by FBI.
+    // Priorities and cores used by FBI.
     static constexpr int kInstallPriority = 0x18;
     static constexpr int kListPriority = 0x19;
+    static constexpr int kCameraPriority = 0x1A;
+    static constexpr int kAppCore = 0;
+    static constexpr int kSystemCore = 1;
 
     // The job gets its own Worker, to call wait_if_paused() and cancelled().
     using Job = std::function<Result(Worker&)>;
@@ -38,7 +44,7 @@ public:
     Worker& operator=(const Worker&) = delete;
 
     // Cancels a running job first.
-    Result start(Job job, int priority);
+    Result start(Job job, int priority, int core = kSystemCore);
     void cancel();
     void join();
 
@@ -51,6 +57,8 @@ public:
     void wait_if_paused() const;
     // Waits for an event. Returns false when the job was cancelled first.
     bool wait_for(Handle event) const;
+    // Waits for one of a few events and returns its index. Returns nothing when the job was cancelled first.
+    std::optional<std::size_t> wait_for_any(std::span<const Handle> events) const;
 
 private:
     static void entry(void* self);

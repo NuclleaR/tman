@@ -23,10 +23,11 @@ public:
     void draw_bottom(Canvas& canvas) override;
 
 private:
-    enum ButtonId { kSdFiles, kServers, kButtonCount };
+    enum ButtonId { kSdFiles, kQrCode, kUrl, kServers, kButtonCount };
 
     bool servers_off() const;
     void press(App& app, ButtonId button);
+    void enter_links(App& app);
 
     titles::TitleList& list_;
     install::RemoteServer remote_;

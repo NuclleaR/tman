@@ -2,6 +2,8 @@
 #include "system/texture.hpp"
 
 #include <algorithm>
+#include <bit>
+#include <cstring>
 #include <utility>
 
 namespace tman::sys {
@@ -45,7 +47,29 @@ std::unique_ptr<Texture> Texture::create(const IconImage& image) {
     }
     C3D_TexUpload(tex.get(), image.texels.data());
     C3D_TexSetFilter(tex.get(), GPU_LINEAR, GPU_LINEAR);
-    return std::unique_ptr<Texture>(new Texture(std::move(tex), image.size));
+    return std::unique_ptr<Texture>(new Texture(std::move(tex), image.size, image.size));
+}
+
+std::unique_ptr<Texture> Texture::create(u16 width, u16 height) {
+    auto tex = std::make_unique<C3D_Tex>();
+    if (!C3D_TexInit(tex.get(), std::bit_ceil(width), std::bit_ceil(height), GPU_RGB565)) {
+        return nullptr;
+    }
+    std::memset(tex->data, 0, tex->size);
+    C3D_TexFlush(tex.get());
+    return std::unique_ptr<Texture>(new Texture(std::move(tex), width, height));
+}
+
+void Texture::update(const u16* pixels) {
+    const u32 tiles_per_row = tex_->width / kTile;
+    u16* texels = static_cast<u16*>(tex_->data);
+    for (u32 y = 0; y < height_; y++) {
+        for (u32 x = 0; x < width_; x++) {
+            const u32 tile = y / kTile * tiles_per_row + x / kTile;
+            texels[tile * kTilePixels + tile_offset(x % kTile, y % kTile)] = *pixels++;
+        }
+    }
+    C3D_TexFlush(tex_.get());
 }
 
 Texture::~Texture() {

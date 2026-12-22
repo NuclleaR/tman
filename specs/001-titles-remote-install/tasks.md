@@ -130,10 +130,10 @@
 
 **Independent Test**: quickstart checks 18 and 19
 
-- [ ] T050 [P] [US5] Migrate camera capture to `src/install/camera.{hpp,cpp}` (FBI: `source/core/task/capturecam.*`)
-- [ ] T051 [P] [US5] Migrate system keyboard input to `src/ui/keyboard.{hpp,cpp}` (FBI: `source/core/ui/kbd.*`)
-- [ ] T052 [US5] Create the scanner in `src/ui/screens/qr_screen.{hpp,cpp}`: camera picture, quirc decoding, X or button to switch camera (FBI: QR part of `source/fbi/remoteinstall.c`; depends on T002, T050)
-- [ ] T053 [US5] Connect the "Scan QR code" and "Enter URL" buttons in `src/ui/screens/remote_screen.cpp` to the shared confirmation and installation (depends on T051, T052)
+- [X] T050 [P] [US5] Migrate camera capture to `src/install/camera.{hpp,cpp}` (FBI: `source/core/task/capturecam.*`)
+- [X] T051 [P] [US5] Migrate system keyboard input to `src/ui/keyboard.{hpp,cpp}` (FBI: `source/core/ui/kbd.*`)
+- [X] T052 [US5] Create the scanner in `src/ui/screens/qr_screen.{hpp,cpp}`: camera picture, quirc decoding, X or button to switch camera (FBI: QR part of `source/fbi/remoteinstall.c`; depends on T002, T050)
+- [X] T053 [US5] Connect the "Scan QR code" and "Enter URL" buttons in `src/ui/screens/remote_screen.cpp` to the shared confirmation and installation (depends on T051, T052)
 
 **Checkpoint**: The same CIA installs from a QR code and from a typed link (SC-004)
 

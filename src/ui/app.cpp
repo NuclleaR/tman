@@ -64,6 +64,10 @@ bool App::busy() const {
     return !dialogs_.empty() || !stack_.empty() || !pushes_.empty();
 }
 
+bool App::uncovered(const Screen& screen) const {
+    return dialogs_.empty() && pushes_.empty() && &visible_screen() == &screen;
+}
+
 Screen& App::visible_screen() const {
     return stack_.empty() ? *tabs_[toolbar_.active()] : *stack_.back();
 }

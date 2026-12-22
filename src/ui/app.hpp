@@ -60,6 +60,8 @@ public:
 
     // True while a dialog or a screen above the tabs is open. Network requests wait then.
     bool busy() const;
+    // True while nothing covers the screen: no dialog and no other screen.
+    bool uncovered(const Screen& screen) const;
 
 private:
     struct WorkerQuestion {

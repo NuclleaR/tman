@@ -9,7 +9,7 @@ void draw_title_heading(Canvas& canvas, const TitleHeading& heading) {
     constexpr float kTextWidth = theme::kTopWidth - theme::kMargin - kTextX;
 
     canvas.rounded_rect({theme::kMargin, kTop, kCard, kCard}, theme::kSurface);
-    const float size = heading.icon != nullptr ? heading.icon->size() : heading.placeholder_size;
+    const float size = heading.icon != nullptr ? heading.icon->width() : heading.placeholder_size;
     const float x = theme::kMargin + (kCard - size) / 2;
     const float y = kTop + (kCard - size) / 2;
     if (heading.icon != nullptr) {

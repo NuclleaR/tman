@@ -107,8 +107,9 @@ void Canvas::icon(Icon icon, float x, float y, u32 color) {
 }
 
 void Canvas::image(const sys::Texture& texture, float x, float y) {
-    const float extent = static_cast<float>(texture.size()) / sys::IconImage::kTextureSize;
-    const Tex3DS_SubTexture part = {texture.size(), texture.size(), 0, 1, extent, 1 - extent};
+    const float right = static_cast<float>(texture.width()) / texture.get()->width;
+    const float bottom = 1 - static_cast<float>(texture.height()) / texture.get()->height;
+    const Tex3DS_SubTexture part = {texture.width(), texture.height(), 0, 1, right, bottom};
     C2D_DrawImageAt({texture.get(), &part}, x, y, kDepth);
 }
 

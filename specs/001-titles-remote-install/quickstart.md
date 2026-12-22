@@ -49,8 +49,8 @@ E = try in the emulator first, C = console required.
 | 15 | Press Stop, connect, press Start | Refused, then works | E, C |
 | 16 | Turn Wi-Fi off and on | State text changes, servers return | C |
 | 17 | SD files: nested folder, install CIA | Installed. File still on SD after Install, deleted after "Install and delete" | C |
-| 18 | Scan a QR code, switch camera | Prompt, installation | C |
-| 19 | Enter URL | Prompt, installation | C |
+| 18 | Scan a QR code with each camera | Prompt, installation; the buttons respond while scanning | E, C |
+| 19 | Enter URL: one link, then several, one per line | Prompt, installation | E, C |
 | 20 | Cancel an installation | Stops, app usable | C |
 | 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates. A system title offers only Launch | C |
 | 22 | Repeat 3-21 with buttons only | All possible (SC-007) | C |

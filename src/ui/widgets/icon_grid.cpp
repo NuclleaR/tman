@@ -114,7 +114,7 @@ void IconGrid::draw(Canvas& canvas, std::size_t count, std::size_t selected, con
         }
 
         const sys::Texture* icon = icon_of(i);
-        const float size = icon != nullptr ? icon->size() : kIconSize;
+        const float size = icon != nullptr ? icon->width() : kIconSize;
         const float x = area.x + (kCellSize - size) / 2;
         const float y = area.y + (kCellSize - size) / 2;
         // A card behind icons that are smaller than the cell, such as DS icons.

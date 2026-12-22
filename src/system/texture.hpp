@@ -31,22 +31,32 @@ class Texture {
 public:
     // Returns null when there is no memory.
     static std::unique_ptr<Texture> create(const IconImage& image);
+    // A black RGB565 picture of up to 1024x1024 pixels, for update().
+    static std::unique_ptr<Texture> create(u16 width, u16 height);
     ~Texture();
+
+    // Replaces an RGB565 picture. The pixels are row by row, without gaps.
+    // Call it while drawing, when the GPU does not use the texture.
+    void update(const u16* pixels);
 
     Texture(const Texture&) = delete;
     Texture& operator=(const Texture&) = delete;
 
     C3D_Tex* get() const { return tex_.get(); }
-    u16 size() const { return size_; }
+    // Size of the picture. The GPU texture around it can be larger.
+    u16 width() const { return width_; }
+    u16 height() const { return height_; }
 
     // Call when the GPU has finished the previous frame.
     static void delete_dropped();
 
 private:
-    Texture(std::unique_ptr<C3D_Tex> tex, u16 size) : tex_(std::move(tex)), size_(size) {}
+    Texture(std::unique_ptr<C3D_Tex> tex, u16 width, u16 height)
+        : tex_(std::move(tex)), width_(width), height_(height) {}
 
     std::unique_ptr<C3D_Tex> tex_;
-    u16 size_;
+    u16 width_;
+    u16 height_;
 };
 
 }  // namespace tman::sys
