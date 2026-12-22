@@ -4,22 +4,26 @@
 #include <3ds.h>
 
 #include <optional>
+#include <string>
 
+#include "system/version.hpp"
 #include "ui/canvas.hpp"
 
 namespace tman::ui {
 
-// App name, Wi-Fi and battery at the top of the top screen.
+// App name, version, Wi-Fi and battery at the top of the top screen.
 class StatusHeader {
 public:
     void update();
     void draw(Canvas& canvas) const;
 
 private:
+    const std::string version_ = sys::version_text();
     u64 next_update_ = 0;
     Icon wifi_ = Icon::WifiOff;
     Icon battery_ = Icon::Battery0;
-    // Missing when mcu::HWC is not available.
+    bool charging_ = false;
+    // Missing when mcu::HWC is not available. Then the icon shows the system's rough level.
     std::optional<u8> percent_;
 };
 

@@ -14,7 +14,7 @@
 
 namespace tman::titles {
 
-// Installed titles, without the firmware's modules that have no name and icon.
+// Installed titles, without the parts of the firmware that have nothing to show.
 // A worker reads them and the main thread adds them to the list.
 class TitleList {
 public:
@@ -52,6 +52,8 @@ private:
         Title title;
         // The main thread makes the texture from it.
         std::optional<sys::IconImage> icon;
+        // The icon has only one colour, so it shows nothing.
+        bool icon_is_blank = false;
     };
 
     struct Key {

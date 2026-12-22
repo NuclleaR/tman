@@ -55,7 +55,7 @@ Sources read: Steveice10/FBI, Steveice10/buildtools, mtheall/ftpd (v3.2.2), the 
 - **Sleep conflict**: ftpd blocks sleep while the network is active, and FBI allows sleep again after every installation. Together, an installation would let the console sleep while the servers run. A counted sleep lock replaces the direct calls in both.
 - **Effect**: The console does not sleep while the servers run. Closing the lid does not stop a transfer.
 - **Wi-Fi loss**: ftpd already closes its socket and listens again when Wi-Fi returns. Remote Install does the same. A manual Stop turns this off until Start.
-- **To verify on the console**: ftpd takes an exclusive NDM state and FBI downloads through `http:C`. ftpd does not use `http:C`, so the pair is untested. This matters without an FTP transfer too, because the lock is held while a server listens. If downloads fail, remove the NDM lock.
+- **Verified on the console (2026-12-22)**: ftpd takes an exclusive NDM state and FBI downloads through `http:C`. ftpd does not use `http:C`, so the pair was untested. The lock is held while a server listens. A CIA sent by FBI Sender installed with the servers on, so the lock stays.
 
 ## R8. Threads
 

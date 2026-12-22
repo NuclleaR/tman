@@ -211,6 +211,8 @@ Result TitleList::add_3ds(FS_MediaType media, u64 id) {
 
             loaded.icon.emplace(GPU_RGB565, kSmdhIconSize);
             loaded.icon->copy_tiled(smdh->large_icon);
+            loaded.icon_is_blank =
+                std::ranges::all_of(smdh->large_icon, [&](u16 pixel) { return pixel == smdh->large_icon[0]; });
         }
     }
 
@@ -263,8 +265,9 @@ Result TitleList::add_ds(FS_MediaType media, u64 id) {
 }
 
 void TitleList::hand_over(LoadedTitle loaded) {
-    // Modules of the firmware. Other titles without metadata stay, so that the user can delete them.
-    if (is_system_title(loaded.title.id) && !loaded.icon && sys::is_blank(loaded.title.name)) {
+    // Modules and applets of the firmware. Other titles like these stay, so that the user can delete them.
+    const bool has_nothing = !loaded.icon && sys::is_blank(loaded.title.name);
+    if (is_system_title(loaded.title.id) && (has_nothing || loaded.icon_is_blank)) {
         return;
     }
     const sys::LockGuard guard(lock_);

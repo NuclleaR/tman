@@ -40,7 +40,7 @@ E = try in the emulator first, C = console required.
 | # | Check | Expected | Where |
 |---|-------|----------|-------|
 | 1 | Open the app | Titles tab, progress while loading, then the complete grid | E, C |
-| 2 | Compare the grid and details with FBI | Same titles and values, without system modules that have no name and icon (SC-001) | C |
+| 2 | Compare the grid and details with FBI | Same titles and values, without the system titles that FR-006 leaves out (SC-001) | C |
 | 3 | Move with buttons, tap, drag | Selection and scrolling work; top screen follows | E, C |
 | 4 | Press L, R, tap tabs | Tab changes | E, C |
 | 5 | Open Remote Install | Servers start; IP, 5000 and 5021 shown | E, C |

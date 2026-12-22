@@ -103,7 +103,7 @@
 - [X] T042 [US3] Create the platform layer in `src/ftp/ftpd_platform.cpp`: thread, mutex, clock, and network functions that use `src/system/network.hpp` (ftpd: `source/3ds/platform.cpp`; depends on T031, T041)
 - [X] T043 [US3] Create `src/ftp/ftp_server.{hpp,cpp}`: start, stop and status, data-model.md `Server.port` and `Server.state`, sleep lock while listening (depends on T010, T042)
 - [X] T044 [US3] Add the FTP row, per-server errors and the Stop/Start button for both servers to `src/ui/screens/remote_screen.cpp`; stop both on exit in `src/main.cpp` (depends on T038, T043)
-- [ ] T045 [US3] On the console, download through Remote Install while the FTP server listens; if `http:C` fails, remove the NDM lock in `src/system/network.cpp` and record the result in research R7 (depends on T044)
+- [X] T045 [US3] On the console, download through Remote Install while the FTP server listens; if `http:C` fails, remove the NDM lock in `src/system/network.cpp` and record the result in research R7 (depends on T044)
 
 **Checkpoint**: Files are identical after transfer (SC-005); the console does not sleep during a transfer
 
@@ -161,8 +161,11 @@
 - [X] T061 [US1] Leave out system titles without a name and an icon in `src/titles/title_list.cpp` (FR-006)
 - [X] T062 [US1] Show a progress bar with a counter instead of the grid while titles load, in `src/titles/title_list.{hpp,cpp}` and `src/ui/screens/titles_screen.cpp`: at the start, after X, an installation and a deletion
 - [X] T063 [US6] Launch without a confirmation; ask only while an FTP transfer runs, and say that launching stops it, in `src/ui/screens/titles_screen.cpp` (FR-011)
+- [X] T064 [US1] Also leave out system titles whose icon has only one colour, in `src/titles/title_list.cpp` (FR-006)
+- [X] T065 Fill the battery icon by the exact percentage in `src/ui/widgets/status_header.cpp` (FR-004)
+- [X] T066 Show the version and build time next to the app name, in `src/system/version.{hpp,cpp}`, `src/ui/widgets/status_header.{hpp,cpp}` and `CMakeLists.txt` (FR-004)
 
-**Checkpoint**: The user accepts the three changes on the console
+**Checkpoint**: The user accepts the changes on the console
 
 ---
 

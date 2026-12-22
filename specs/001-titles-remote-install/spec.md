@@ -37,7 +37,7 @@ The toolbar with the two tabs sits at the top of the bottom screen, above the co
 - Q: What does the "Last" line show? → A: Nothing; ignore it.
 - Q: Can an installation and an FTP file transfer run together? → A: No; there is no use for it. The one that starts first runs, and the other is refused.
 - Q: Can the user delete system titles, as in FBI? → A: No.
-- Q: Which titles does the grid leave out? → A: System titles without a name and an icon. Titles on the SD card always stay.
+- Q: Which titles does the grid leave out? → A: System titles without a name and an icon, and system titles whose icon has only one colour. Titles on the SD card always stay.
 - Q: What does the user see while titles load? → A: Progress instead of a growing grid, also after a refresh, an installation and a deletion.
 - Q: Does launching need a confirmation? → A: Only while an FTP transfer runs, with a warning that launching stops it.
 - Q: Can the user install a CIA from the SD card and delete the file, as in FBI? → A: Yes, "Install and delete" is in v1.
@@ -157,7 +157,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **Wi-Fi drops**: the top screen stops showing "Ready to receive". The servers return when Wi-Fi returns, unless the user pressed Stop.
 - **The lid is closed while the servers run**: the console stays awake, so transfers continue.
 - **A server cannot start**: the app names the failed server and the reason; the other server still works.
-- **A title has no icon or name**: the grid shows a placeholder icon, and the title ID replaces the name, as in FBI. A system title without both is left out.
+- **A title has no icon or name**: the grid shows a placeholder icon, and the title ID replaces the name, as in FBI. A system title without both, or with an icon of only one colour, is left out.
 - **There are no titles to show or loading fails**: the grid shows an empty state or the error.
 - **An install fails or is cancelled**: the app shows the reason. As in FBI, an existing version is removed before the new one is written, so it is not restored.
 - **A CIA is meant for New 3DS and the console is an old model**: the app warns and asks whether to continue, as in FBI.
@@ -179,12 +179,12 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-001**: The app MUST have two tabs, Titles and Remote Install, in a toolbar at the top of the bottom screen.
 - **FR-002**: L MUST select the left tab and R the right tab. Touching a tab MUST select it.
 - **FR-003**: Every function MUST be usable with buttons, and every on-screen control MUST also respond to touch.
-- **FR-004**: The top screen MUST show the app name, Wi-Fi state and battery percentage.
+- **FR-004**: The top screen MUST show the app name, version, build time, Wi-Fi state and battery percentage.
 - **FR-005**: All screens, prompts, progress views and errors MUST use one restrained, modern visual style.
 
 **Titles**
 
-- **FR-006**: The app MUST show all titles from the SD card, system memory and an inserted game card, including DS titles, as an icon grid. It MUST leave out system titles that have no name and no icon.
+- **FR-006**: The app MUST show all titles from the SD card, system memory and an inserted game card, including DS titles, as an icon grid. It MUST leave out system titles that have no name and no icon, or an icon of only one colour.
 - **FR-007**: The grid MUST use FBI's default order: by media type, then by name.
 - **FR-008**: The top screen MUST show the selected title's details listed in User Story 1.
 - **FR-009**: Users MUST be able to refresh the title list. The list MUST also update after an install or deletion made in the app.
@@ -225,7 +225,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 
 ### Measurable Outcomes
 
-- **SC-001**: On the same console, the grid contains 100% of the titles that FBI lists with its default options, with matching details, except system titles without a name and an icon.
+- **SC-001**: On the same console, the grid contains 100% of the titles that FBI lists with its default options, with matching details, except the system titles that FR-006 leaves out.
 - **SC-002**: A user can go from the opening screen to a console ready to receive with one action.
 - **SC-003**: The PC scripts supplied with FBI complete an installation through tman without modification.
 - **SC-004**: A CIA that FBI installs successfully also installs through each of the four sources.
