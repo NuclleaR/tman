@@ -35,6 +35,7 @@ The toolbar with the two tabs sits at the top of the bottom screen, above the co
 - Q: When do the servers run? → A: They start when the Remote Install tab is opened and stop when the app exits. The user left the stop/restart control to the author; decision: one Stop/Start button, because FTP has no password and the user needs a way to close access.
 - Q: Does FTP need a login? → A: No password.
 - Q: What does the "Last" line show? → A: Nothing; ignore it.
+- Q: Can an installation and an FTP file transfer run together? → A: No; there is no use for it. The one that starts first runs, and the other is refused.
 - Q: Which theme? → A: Dark.
 - Q: Which package formats? → A: CIA and 3DSX.
 - Q: How is the app checked? → A: In the installed Azahar emulator, plus a real console for what the emulator cannot do.
@@ -155,6 +156,8 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **The free space is not enough or the file is damaged**: installation stops with an error and the app stays usable.
 - **A link request arrives while the Titles tab is open**: the confirmation appears over the current tab.
 - **A link request arrives during an installation**: it does not interrupt or change the current installation.
+- **A link request arrives during an FTP file transfer**: the app refuses it with a message, and the transfer continues.
+- **An FTP client starts a file transfer while an installation or its confirmation is open**: the client gets an error. It can still list files.
 - **The game card is inserted or removed**: the user can refresh the list, as in FBI.
 - **The user exits during an FTP transfer**: the servers stop and the client sees a closed connection.
 
@@ -187,6 +190,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-015**: Remote Install MUST accept requests from existing PC tools made for FBI without changes to those tools.
 - **FR-016**: FTP MUST let a client list, download, upload, rename and delete files and folders on the SD card without a password.
 - **FR-017**: FTP MUST NOT install received files.
+- **FR-017a**: An installation and an FTP file transfer MUST NOT run at the same time. The app MUST refuse the one that starts second.
 
 **Installation**
 

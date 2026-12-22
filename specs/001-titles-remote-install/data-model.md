@@ -50,6 +50,7 @@ States: `awaiting confirmation` → `accepted` or `declined`.
 States: `running` → `finished`, `failed` or `cancelled`. While `running`, it can wait for an answer: the New 3DS warning, or "Retry?" after an error.
 
 - Only one installation runs at a time.
+- An installation and an FTP file transfer never run at the same time.
 
 ## Server (one each for Remote Install and FTP)
 

@@ -15,6 +15,7 @@ Compatible with FBI. Taken from FBI `remoteinstall.c` and `servefiles.py`.
 - Length 131072 or more: rejected with an error on the console.
 - At most 128 links are used.
 - A request without links: rejected with an error on the console.
+- A request during an FTP file transfer: rejected with an error on the console.
 - An incomplete request does not block the UI and does not install anything. The next client replaces it.
 - The console downloads each link itself over HTTP or HTTPS, with up to 50 redirects.
 
@@ -24,5 +25,6 @@ Compatible with FBI. Taken from FBI `remoteinstall.c` and `servefiles.py`.
 - Root is the SD card.
 - Passive and active transfers work as in ftpd. Data connections use additional ports.
 - Supported: list, download, upload, resume, rename, delete, create and remove folders.
+- While an installation or its confirmation is open, `RETR`, `STOR` and `APPE` get reply 450. The file is not changed.
 - `SITE` is not supported.
 - Uploading a CIA only stores the file.

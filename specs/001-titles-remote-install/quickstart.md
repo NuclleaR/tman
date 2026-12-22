@@ -45,7 +45,7 @@ E = try in the emulator first, C = console required.
 | 11 | FTP upload and download of a large file, compare `sha256sum` | Identical (SC-005) | C |
 | 12 | FTP rename, delete, create folder | Work on the SD card | C |
 | 13 | Change tabs during an FTP transfer | Transfer continues | C |
-| 14 | Install a CIA during an FTP transfer, then wait | Console does not sleep, transfer ends correctly | C |
+| 14 | Send a CIA during an FTP transfer; start an FTP transfer during an installation | The second one is refused, the first one ends correctly | C |
 | 15 | Press Stop, connect, press Start | Refused, then works | E, C |
 | 16 | Turn Wi-Fi off and on | State text changes, servers return | C |
 | 17 | SD files: nested folder, install CIA | Installed, file still on SD | C |

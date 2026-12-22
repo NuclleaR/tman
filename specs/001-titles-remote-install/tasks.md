@@ -103,7 +103,7 @@
 - [X] T042 [US3] Create the platform layer in `src/ftp/ftpd_platform.cpp`: thread, mutex, clock, and network functions that use `src/system/network.hpp` (ftpd: `source/3ds/platform.cpp`; depends on T031, T041)
 - [X] T043 [US3] Create `src/ftp/ftp_server.{hpp,cpp}`: start, stop and status, data-model.md `Server.port` and `Server.state`, sleep lock while listening (depends on T010, T042)
 - [X] T044 [US3] Add the FTP row, per-server errors and the Stop/Start button for both servers to `src/ui/screens/remote_screen.cpp`; stop both on exit in `src/main.cpp` (depends on T038, T043)
-- [ ] T045 [US3] On the console, download through Remote Install during an FTP transfer; if `http:C` fails, remove the NDM lock in `src/system/network.cpp` and record the result in research R7 (depends on T044)
+- [ ] T045 [US3] On the console, download through Remote Install while the FTP server listens; if `http:C` fails, remove the NDM lock in `src/system/network.cpp` and record the result in research R7 (depends on T044)
 
 **Checkpoint**: Files are identical after transfer (SC-005); the console does not sleep during a transfer
 
@@ -156,7 +156,7 @@
 
 - [ ] T056 [P] Write `README.md`: purpose, build, installation, use, the open FTP access warning, credits, licence
 - [ ] T057 Add short transitions for tabs, selection and dialogs in `src/ui/app.cpp`, `src/ui/widgets/icon_grid.cpp` and `src/ui/widgets/dialog.cpp`
-- [ ] T058 Check on an old 3DS that the UI stays responsive during installation with FTP; adjust priorities in `src/system/task.cpp` and `src/ftp/ftpd_platform.cpp` if needed
+- [ ] T058 Check on an old 3DS that the UI stays responsive during an installation and during an FTP transfer; adjust priorities in `src/system/task.cpp` and `src/ftp/ftpd_platform.cpp` if needed
 - [ ] T059 Check that `THIRD_PARTY.md` covers every copied or linked library, including curl, mbedTLS, zlib, libctru, citro2d and citro3d
 - [ ] T060 Run all checks in `specs/001-titles-remote-install/quickstart.md`, get the user's approval of the look (SC-008), and record deviations in `specs/001-titles-remote-install/plan.md`
 

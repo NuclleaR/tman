@@ -34,6 +34,10 @@ public:
     // Call once per frame.
     void update();
 
+    // Refuses new file transfers until unblock_transfers(). Returns false when a transfer is running.
+    static bool block_transfers();
+    static void unblock_transfers();
+
     State state() const { return state_; }
     // The reason, when the state is Failed.
     const std::string& error() const { return error_; }

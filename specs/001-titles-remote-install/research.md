@@ -39,6 +39,7 @@ Sources read: Steveice10/FBI, Steveice10/buildtools, mtheall/ftpd (v3.2.2), the 
   3. mDNS is removed. It opens another port that the UI does not show and nobody asked for.
   4. `draw()` is removed and a status query (listening, address, session count, error) is added.
   5. The log is limited to a fixed number of messages. In ftpd only `drawLog()` trims it, so without drawing it would grow forever.
+  6. File transfers can be blocked, because an installation and an FTP transfer must not run together (FR-017a).
 - **Alternatives considered**: git submodule (the changes above need a fork).
 
 ## R6. Remote Install server
@@ -51,10 +52,10 @@ Sources read: Steveice10/FBI, Steveice10/buildtools, mtheall/ftpd (v3.2.2), the 
 ## R7. Network, sleep and Wi-Fi loss
 
 - **Decision**: One network module owns `soc:U`, the Wi-Fi check and the NDM lock for both servers.
-- **Sleep conflict**: ftpd blocks sleep while the network is active, and FBI allows sleep again after every installation. Together, an installation would let the console sleep during an FTP transfer. A counted sleep lock replaces the direct calls in both.
+- **Sleep conflict**: ftpd blocks sleep while the network is active, and FBI allows sleep again after every installation. Together, an installation would let the console sleep while the servers run. A counted sleep lock replaces the direct calls in both.
 - **Effect**: The console does not sleep while the servers run. Closing the lid does not stop a transfer.
 - **Wi-Fi loss**: ftpd already closes its socket and listens again when Wi-Fi returns. Remote Install does the same. A manual Stop turns this off until Start.
-- **To verify on the console**: ftpd takes an exclusive NDM state and FBI downloads through `http:C`. ftpd does not use `http:C`, so the pair is untested. If downloads fail, remove the NDM lock.
+- **To verify on the console**: ftpd takes an exclusive NDM state and FBI downloads through `http:C`. ftpd does not use `http:C`, so the pair is untested. This matters without an FTP transfer too, because the lock is held while a server listens. If downloads fail, remove the NDM lock.
 
 ## R8. Threads
 

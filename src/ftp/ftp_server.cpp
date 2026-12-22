@@ -46,4 +46,12 @@ void Server::update() {
     state_ = status.listening ? State::Listening : State::WaitingForWifi;
 }
 
+bool Server::block_transfers() {
+    return ::FtpSession::blockTransfers();
+}
+
+void Server::unblock_transfers() {
+    ::FtpSession::unblockTransfers();
+}
+
 }  // namespace tman::ftp

@@ -7,7 +7,8 @@
 //
 // Copyright (C) 2024 Michael Theall
 //
-// Modified for tman on 2026-12-22: drawing and the SITE command were removed.
+// Modified for tman on 2026-12-22: drawing and the SITE command were removed. File transfers can be
+// blocked.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -70,6 +71,14 @@ public:
 	/// \brief Poll for activity
 	/// \param sessions_ Sessions to poll
 	static bool poll (std::vector<UniqueFtpSession> const &sessions_);
+
+	/// \brief Refuse new file transfers in all sessions
+	/// \returns false without blocking when a file transfer is running
+	/// \note Can be called from any thread
+	static bool blockTransfers ();
+
+	/// \brief Allow file transfers again
+	static void unblockTransfers ();
 
 private:
 	/// \brief Command buffer size
@@ -191,6 +200,13 @@ private:
 	/// \param path_ Path name
 	/// \param type_ MLST type
 	int fillDirent (std::string const &path_, char const *type_ = nullptr);
+
+	/// \brief Register a file transfer
+	/// \returns false when transfers are blocked
+	bool beginTransfer ();
+
+	/// \brief Unregister the file transfer, if there is one
+	void endTransfer ();
 
 	/// \brief Transfer file
 	/// \param args_ Command arguments
@@ -321,6 +337,9 @@ private:
 
 	/// \brief Session state
 	State m_state = State::COMMAND;
+
+	/// \brief Whether this session has a registered file transfer
+	bool m_transferring = false;
 
 	/// \brief Quit state for the session
 	enum class QuitState

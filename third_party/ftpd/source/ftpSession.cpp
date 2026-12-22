@@ -8,6 +8,7 @@
 // Copyright (C) 2026 Michael Theall
 //
 // Modified for tman on 2026-12-22: drawing, free space and the SITE command were removed.
+// File transfers can be blocked.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -37,6 +38,7 @@
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <cerrno>
 #include <chrono>
@@ -66,6 +68,12 @@ using namespace std::chrono_literals;
 
 namespace
 {
+/// \brief Number of file transfers, or TRANSFERS_BLOCKED
+std::atomic_int s_transfers = 0;
+
+/// \brief Value of s_transfers when transfers are blocked
+constexpr int TRANSFERS_BLOCKED = -1;
+
 /// \brief Idle timeout
 constexpr auto IDLE_TIMEOUT = 60;
 
@@ -467,6 +475,7 @@ FtpSession::~FtpSession ()
 	closeCommand ();
 	closePasv ();
 	closeData ();
+	endTransfer ();
 }
 
 FtpSession::FtpSession (FtpConfig &config_, UniqueSocket commandSocket_)
@@ -753,6 +762,43 @@ bool FtpSession::poll (std::vector<UniqueFtpSession> const &sessions_)
 	return true;
 }
 
+bool FtpSession::blockTransfers ()
+{
+	int expected = 0;
+	return s_transfers.compare_exchange_strong (expected, TRANSFERS_BLOCKED);
+}
+
+void FtpSession::unblockTransfers ()
+{
+	int expected = TRANSFERS_BLOCKED;
+	s_transfers.compare_exchange_strong (expected, 0);
+}
+
+bool FtpSession::beginTransfer ()
+{
+	if (m_transferring)
+		return true;
+
+	int count = s_transfers;
+	do
+	{
+		if (count == TRANSFERS_BLOCKED)
+			return false;
+	} while (!s_transfers.compare_exchange_weak (count, count + 1));
+
+	m_transferring = true;
+	return true;
+}
+
+void FtpSession::endTransfer ()
+{
+	if (m_transferring)
+	{
+		m_transferring = false;
+		--s_transfers;
+	}
+}
+
 bool FtpSession::authorized () const
 {
 	return m_authorizedUser && m_authorizedPass;
@@ -790,6 +836,7 @@ void FtpSession::setState (State const state_, bool const closePasv_, bool const
 		m_file.close ();
 		m_dir.close ();
 		m_zStream.reset ();
+		endTransfer ();
 	}
 }
 
@@ -1264,6 +1311,20 @@ int FtpSession::fillDirent (std::string const &path_, char const *type_)
 
 void FtpSession::xferFile (char const *const args_, XferFileMode const mode_)
 {
+	// before the file is opened, because that can truncate it
+	if (!beginTransfer ())
+	{
+		sendResponse ("450 An installation is open on the console\r\n");
+		setState (State::COMMAND, true, true);
+		return;
+	}
+
+	// some errors below return without a state change
+	auto const cleanup = gsl::finally ([this] {
+		if (m_state == State::COMMAND)
+			endTransfer ();
+	});
+
 	auto const restartPosition = m_restartPosition.value_or (0);
 
 	m_zFlushed = false;

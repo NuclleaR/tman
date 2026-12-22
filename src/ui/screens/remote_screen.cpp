@@ -78,7 +78,14 @@ void RemoteScreen::update(App& app, const Input& input) {
         app.show(DialogContent::message("Error", std::move(*rejection)));
     }
     if (std::optional<install::InstallRequest> request = remote_.take_request()) {
+        // An installation and an FTP transfer never run together. The first one wins.
+        if (!ftp::Server::block_transfers()) {
+            remote_.finish_request();
+            app.show(DialogContent::message("Error", "An FTP transfer is running. Send the request again when it ends."));
+            return;
+        }
         confirm_install(app, std::move(*request), "Install from the received URL(s)?", [this](bool installed) {
+            ftp::Server::unblock_transfers();
             remote_.finish_request();
             if (installed) {
                 list_.refresh();
