@@ -8,6 +8,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "system/handle.hpp"
@@ -32,12 +33,16 @@ public:
     // Called every frame, also while the screen is covered or hidden. Then the input is empty.
     virtual void update(App& app, const Input& input) = 0;
     virtual void draw_top(Canvas& canvas) = 0;
+    // The content between the toolbar and the hint bar. A screen above the tabs also draws the toolbar's place.
     virtual void draw_bottom(Canvas& canvas) = 0;
+    // The buttons that work now, for the bar at the bottom.
+    virtual std::string hints() const { return {}; }
 };
 
 class App {
 public:
     using Answer = std::function<void(int option)>;
+    using ScreenFactory = std::function<std::unique_ptr<Screen>()>;
 
     App();
     ~App();
@@ -46,7 +51,7 @@ public:
     App& operator=(const App&) = delete;
 
     // Runs until START or until the system closes the app.
-    void run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab);
+    void run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const ScreenFactory& make_settings);
 
     // Main thread only. Opens a screen above the tabs, or closes the newest one after this frame.
     void push(std::unique_ptr<Screen> screen);
@@ -78,7 +83,7 @@ private:
         std::shared_ptr<WorkerQuestion> question;
     };
 
-    void update(const Input& input);
+    void update(const Input& input, const ScreenFactory& make_settings);
     void draw();
     void take_worker_questions();
     Screen& visible_screen() const;

@@ -41,6 +41,7 @@ enum class Icon {
     TitlePlaceholder,
     Folder,
     Cia,
+    Gear,
 };
 
 enum class Display { Top, Bottom };

@@ -1,5 +1,7 @@
 # Contract: UI
 
+Feature 002 changes the toolbar, the height of the content, the Remote Install tab and SELECT: see [its UI contract](../../002-settings-updates-releases/contracts/ui.md).
+
 ## Style
 
 Dark theme, chosen by the user. Values are the starting point; the user approves the final look on a console (SC-008).

@@ -6,15 +6,13 @@
 
 namespace tman::ftp {
 
-const u16 Server::kPort = FtpConfig::DEFAULT_PORT;
-
 Server::Server() = default;
 Server::~Server() = default;
 
-void Server::start() {
+void Server::start(u16 port) {
     if (server_ == nullptr) {
         error_.clear();
-        server_ = ::FtpServer::create();
+        server_ = ::FtpServer::create(port);
         state_ = State::WaitingForWifi;
     }
 }
@@ -23,6 +21,11 @@ void Server::stop() {
     server_.reset();
     network_lock_.reset();
     state_ = State::Stopped;
+}
+
+void Server::disable() {
+    stop();
+    state_ = State::Disabled;
 }
 
 void Server::update() {

@@ -1,5 +1,7 @@
 # Contract: Network
 
+5000 and 5021 are the standard ports. Since feature 002 the user can change them ([settings](../../002-settings-updates-releases/contracts/settings-file.md)).
+
 ## Remote Install - TCP 5000
 
 Compatible with FBI. Taken from FBI `remoteinstall.c` and `servefiles.py`.

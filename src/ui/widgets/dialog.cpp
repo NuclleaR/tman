@@ -43,7 +43,7 @@ Dialog::Layout Dialog::make_layout(const Canvas& canvas) const {
     const float options_height = rows * kOptionHeight + (rows - 1) * kGap;
     const float height = 2 * kPadding + title_height + text_height + options_height;
 
-    layout.card = {(theme::kBottomWidth - kCardWidth) / 2, (theme::kHeight - height) / 2, kCardWidth, height};
+    layout.card = {(theme::kBottomWidth - kCardWidth) / 2, (theme::kContentBottom - height) / 2, kCardWidth, height};
 
     const float x = layout.card.x + kPadding;
     const float y = layout.card.y + kPadding + title_height + text_height;

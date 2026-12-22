@@ -1,13 +1,23 @@
 #include "ui/widgets/toolbar.hpp"
 
 namespace tman::ui {
+namespace {
+
+constexpr float kGearWidth = 32;
+constexpr float kTabsWidth = theme::kBottomWidth - kGearWidth;
+constexpr Rect kGearArea = {kTabsWidth, 0, kGearWidth, theme::kToolbarHeight};
+
+}  // namespace
 
 Rect Toolbar::tab_area(std::size_t index) {
-    constexpr float kWidth = theme::kBottomWidth / 2;
+    constexpr float kWidth = kTabsWidth / 2;
     return {static_cast<float>(index) * kWidth, 0, kWidth, theme::kToolbarHeight};
 }
 
 void Toolbar::update(const Input& input) {
+    settings_chosen_ = input.button(KEY_SELECT) || input.tapped(kGearArea);
+    gear_held_ = input.held(kGearArea);
+
     if (input.button(KEY_L)) {
         active_ = 0;
     } else if (input.button(KEY_R)) {
@@ -23,6 +33,7 @@ void Toolbar::update(const Input& input) {
 
 void Toolbar::draw(Canvas& canvas) const {
     constexpr float kTextY = 6;
+    constexpr float kGearSize = 16;
     canvas.rect({0, 0, theme::kBottomWidth, theme::kToolbarHeight}, theme::kSurface);
 
     for (std::size_t i = 0; i < labels_.size(); i++) {
@@ -36,7 +47,13 @@ void Toolbar::draw(Canvas& canvas) const {
     }
 
     canvas.text("L", 8, kTextY + 1, theme::kTextSmall, theme::kSecondary);
-    canvas.text("R", theme::kBottomWidth - 8, kTextY + 1, theme::kTextSmall, theme::kSecondary, Align::Right);
+    canvas.text("R", kTabsWidth - 4, kTextY + 1, theme::kTextSmall, theme::kSecondary, Align::Right);
+
+    if (gear_held_) {
+        canvas.rect(kGearArea, theme::kPressed);
+    }
+    canvas.icon(Icon::Gear, kGearArea.x + (kGearWidth - kGearSize) / 2, (theme::kToolbarHeight - kGearSize) / 2,
+                theme::kSecondary);
 }
 
 }  // namespace tman::ui

@@ -8,7 +8,7 @@
 // Copyright (C) 2026 Michael Theall
 //
 // Modified for tman on 2026-12-22: only the 3DS code is left. The settings are constant except for
-// the deflate level; the configuration file and the setters were removed.
+// the deflate level; the configuration file and the setters were removed. The port is a parameter.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -36,13 +36,14 @@
 ///////////////////////////////////////////////////////////////////////////
 FtpConfig::~FtpConfig () = default;
 
-FtpConfig::FtpConfig () : m_deflateLevel (DEFAULT_DEFLATE_LEVEL)
+FtpConfig::FtpConfig (std::uint16_t const port_)
+    : m_port (port_), m_deflateLevel (DEFAULT_DEFLATE_LEVEL)
 {
 }
 
-UniqueFtpConfig FtpConfig::create ()
+UniqueFtpConfig FtpConfig::create (std::uint16_t const port_)
 {
-	return UniqueFtpConfig (new FtpConfig ());
+	return UniqueFtpConfig (new FtpConfig (port_));
 }
 
 std::scoped_lock<platform::Mutex> FtpConfig::lockGuard ()
@@ -62,7 +63,7 @@ std::string const &FtpConfig::pass () const
 
 std::uint16_t FtpConfig::port () const
 {
-	return DEFAULT_PORT;
+	return m_port;
 }
 
 int FtpConfig::deflateLevel () const

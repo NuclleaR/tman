@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include "ui/widgets/hint_bar.hpp"
+
 namespace tman::ui {
 
 App::App() {
@@ -10,7 +12,8 @@ App::App() {
 
 App::~App() = default;
 
-void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab) {
+void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab,
+              const ScreenFactory& make_settings) {
     tabs_ = {std::move(left_tab), std::move(right_tab)};
     tabs_[toolbar_.active()]->on_show(*this);
 
@@ -19,7 +22,7 @@ void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_ta
         if (!busy() && input.button(KEY_START)) {
             break;
         }
-        update(input);
+        update(input, make_settings);
         draw();
     }
 
@@ -80,7 +83,7 @@ void App::take_worker_questions() {
     questions_.clear();
 }
 
-void App::update(const Input& input) {
+void App::update(const Input& input, const ScreenFactory& make_settings) {
     header_.update();
     take_worker_questions();
     std::erase_if(dialogs_, [](const OpenDialog& open) { return open.question && open.question->abandoned; });
@@ -107,6 +110,10 @@ void App::update(const Input& input) {
         toolbar_.update(input);
         if (toolbar_.active() != before) {
             tabs_[toolbar_.active()]->on_show(*this);
+            screen_input = &none;
+        }
+        if (toolbar_.settings_chosen()) {
+            push(make_settings());
             screen_input = &none;
         }
     }
@@ -142,6 +149,7 @@ void App::draw() {
     if (stack_.empty()) {
         toolbar_.draw(canvas_);
     }
+    draw_hint_bar(canvas_, visible_screen().hints());
     if (!dialogs_.empty()) {
         dialogs_.front().dialog.draw(canvas_);
     }

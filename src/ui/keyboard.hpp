@@ -14,4 +14,7 @@ namespace tman::ui {
 // max_size is in bytes, with the terminator.
 std::optional<std::string> enter_text(App& app, const char* hint, std::size_t max_size);
 
+// The same with a number pad that starts with the given digits.
+std::optional<std::string> enter_number(App& app, const char* hint, std::size_t max_digits, const std::string& initial);
+
 }  // namespace tman::ui

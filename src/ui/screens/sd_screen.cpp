@@ -8,6 +8,7 @@
 #include "system/text.hpp"
 #include "titles/smdh.hpp"
 #include "ui/screens/install_screen.hpp"
+#include "ui/widgets/back_bar.hpp"
 #include "ui/widgets/info_rows.hpp"
 #include "ui/widgets/title_heading.hpp"
 
@@ -18,8 +19,7 @@ using install::CiaInfo;
 using install::SdBrowser;
 using install::SdEntry;
 
-constexpr Rect kPathBar = {0, 0, theme::kBottomWidth, theme::kToolbarHeight};
-constexpr Rect kListArea = {0, theme::kToolbarHeight, theme::kBottomWidth, theme::kHeight - theme::kToolbarHeight};
+constexpr Rect kListArea = {0, theme::kToolbarHeight, theme::kBottomWidth, theme::kContentHeight};
 
 Icon icon_of(const SdEntry& entry) {
     return entry.kind == SdEntry::Kind::Folder ? Icon::Folder : Icon::Cia;
@@ -36,8 +36,8 @@ void SdScreen::update(App& app, const Input& input) {
         app.show(DialogContent::message("Error", sys::error_text("Failed to populate file list.", browser_.error())));
     }
 
-    back_held_ = input.held(kPathBar);
-    if (input.button(KEY_B) || input.tapped(kPathBar)) {
+    back_held_ = input.held(kBackBar);
+    if (input.button(KEY_B) || input.tapped(kBackBar)) {
         go_back(app);
         return;
     }
@@ -132,9 +132,6 @@ void SdScreen::draw_top(Canvas& canvas) {
 }
 
 void SdScreen::draw_bottom(Canvas& canvas) {
-    constexpr float kTextY = 6;
-    constexpr float kPathX = 28;
-
     const auto& entries = browser_.entries();
     const char* message = "No folders or CIA files";
     if (browser_.state() == SdBrowser::State::Loading) {
@@ -146,10 +143,7 @@ void SdScreen::draw_bottom(Canvas& canvas) {
         canvas, entries.size(), browser_.selected_index(),
         [&](std::size_t index) { return List::Row{icon_of(entries[index]), entries[index].name}; }, message);
 
-    canvas.rect(kPathBar, back_held_ ? theme::kPressed : theme::kSurface);
-    canvas.text("B", 8, kTextY + 1, theme::kTextSmall, theme::kSecondary);
-    canvas.text_fit(browser_.folder(), kPathX, kTextY, theme::kBottomWidth - kPathX - 8, theme::kTextBody,
-                    theme::kText);
+    draw_back_bar(canvas, browser_.folder(), back_held_);
 }
 
 }  // namespace tman::ui

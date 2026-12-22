@@ -105,10 +105,18 @@ void List::draw(Canvas& canvas, std::size_t count, std::size_t selected, const R
         }
 
         const Row row = row_of(i);
-        const float text_x = area.x + kIconSize + 18;
-        canvas.icon(row.icon, area.x + 9, area.y + (kRowHeight - kIconSize) / 2, theme::kSecondary);
-        canvas.text_fit(row.text, text_x, area.y + (kRowHeight - theme::line_height(theme::kTextBody)) / 2,
-                        area.right() - 10 - text_x, theme::kTextBody, theme::kText);
+        const float text_y = area.y + (kRowHeight - theme::line_height(theme::kTextBody)) / 2;
+        float left = area.x + 10;
+        float right = area.right() - 10;
+        if (row.icon) {
+            canvas.icon(*row.icon, area.x + 9, area.y + (kRowHeight - kIconSize) / 2, theme::kSecondary);
+            left = area.x + kIconSize + 18;
+        }
+        if (!row.value.empty()) {
+            canvas.text(row.value, right, text_y, theme::kTextBody, theme::kSecondary, Align::Right);
+            right -= canvas.text_width(row.value, theme::kTextBody) + 10;
+        }
+        canvas.text_fit(row.text, left, text_y, right - left, theme::kTextBody, theme::kText);
     }
 
     draw_scroll_bar(canvas, area_, scroll_, max_scroll(count));

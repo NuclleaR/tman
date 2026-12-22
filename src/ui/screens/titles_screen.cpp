@@ -24,7 +24,7 @@ namespace {
 using titles::Title;
 using titles::TitleList;
 
-constexpr Rect kGridArea = {0, theme::kToolbarHeight, theme::kBottomWidth, theme::kHeight - theme::kToolbarHeight};
+constexpr Rect kGridArea = {0, theme::kToolbarHeight, theme::kBottomWidth, theme::kContentHeight};
 
 const char* media_text(FS_MediaType media) {
     switch (media) {
@@ -160,7 +160,7 @@ void confirm_delete(App& app, TitleList& list, const Target& target, bool with_t
 void draw_loading(Canvas& canvas, const TitleList::Progress& progress) {
     constexpr float kCenter = theme::kBottomWidth / 2;
     constexpr float kBarWidth = 200;
-    constexpr float kTop = 104;
+    constexpr float kTop = 94;
 
     canvas.text("Loading titles…", kCenter, kTop, theme::kTextBody, theme::kText, Align::Center);
     const bool counted = progress.total != 0;

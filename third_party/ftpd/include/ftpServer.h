@@ -8,7 +8,7 @@
 // Copyright (C) 2024 Michael Theall
 //
 // Modified for tman on 2026-12-22: only the 3DS code is left. Drawing, menus, log upload, mDNS and
-// free space were removed. A status query was added.
+// free space were removed. A status query was added. The port is a parameter.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -32,6 +32,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <memory>
 #include <string>
@@ -69,7 +70,8 @@ public:
 	Status status ();
 
 	/// \brief Create server
-	static UniqueFtpServer create ();
+	/// \param port_ Listen port
+	static UniqueFtpServer create (std::uint16_t port_);
 
 	/// \brief Server start time
 	static std::time_t startTime ();

@@ -19,17 +19,18 @@ class Server {
 public:
     using State = sys::ServerState;
 
-    static const u16 kPort;
-
     Server();
     ~Server();
 
     Server(const Server&) = delete;
     Server& operator=(const Server&) = delete;
 
-    void start();
+    // Does nothing while the server runs.
+    void start(u16 port);
     // Ends all transfers.
     void stop();
+    // Like stop(), for a server that the user turned off in the settings.
+    void disable();
 
     // Call once per frame.
     void update();

@@ -9,7 +9,7 @@
 
 namespace tman::ui {
 
-// Two tabs at the top of the bottom screen, changed with L, R or touch.
+// Two tabs at the top of the bottom screen, changed with L, R or touch, and a gear for the settings.
 class Toolbar {
 public:
     Toolbar(std::string left, std::string right) : labels_{std::move(left), std::move(right)} {}
@@ -18,12 +18,16 @@ public:
     void draw(Canvas& canvas) const;
 
     std::size_t active() const { return active_; }
+    // True in the frame when the user pressed SELECT or tapped the gear.
+    bool settings_chosen() const { return settings_chosen_; }
 
 private:
     static Rect tab_area(std::size_t index);
 
     std::array<std::string, 2> labels_;
     std::size_t active_ = 0;
+    bool settings_chosen_ = false;
+    bool gear_held_ = false;
 };
 
 }  // namespace tman::ui

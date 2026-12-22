@@ -1,0 +1,45 @@
+#pragma once
+
+#include <cstddef>
+#include <functional>
+#include <string>
+
+#include "system/settings.hpp"
+#include "ui/app.hpp"
+#include "ui/widgets/list.hpp"
+
+namespace tman::ui {
+
+// The settings, above the tabs. Each change is saved at once.
+class SettingsScreen : public Screen {
+public:
+    // restart_needed tells whether the servers run with other values than the saved ones.
+    SettingsScreen(sys::SettingsStore& store, std::function<bool()> restart_needed);
+
+    void update(App& app, const Input& input) override;
+    void draw_top(Canvas& canvas) override;
+    void draw_bottom(Canvas& canvas) override;
+    std::string hints() const override;
+
+private:
+    // In the order of the list.
+    enum Row { kRemotePort, kFtpEnabled, kFtpPort, kStartServers, kRowCount };
+
+    void change(App& app, Row row);
+    // Asks for a port and saves it. The other server's port is not allowed.
+    void change_port(App& app, u16 sys::Settings::* port, u16 other_port, const char* hint);
+    void save(App& app, const sys::Settings& settings);
+    void close(App& app);
+    std::string value_text(Row row) const;
+
+    sys::SettingsStore& store_;
+    std::function<bool()> restart_needed_;
+    // The values when the screen opened.
+    const sys::Settings before_;
+
+    List list_;
+    std::size_t selected_ = 0;
+    bool back_held_ = false;
+};
+
+}  // namespace tman::ui

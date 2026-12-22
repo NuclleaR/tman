@@ -20,8 +20,6 @@ namespace tman::install {
 // It works in short steps on the main thread, so a silent client does not stop the UI.
 class RemoteServer {
 public:
-    static constexpr u16 kPort = 5000;
-
     using State = sys::ServerState;
 
     RemoteServer() = default;
@@ -30,7 +28,8 @@ public:
     RemoteServer(const RemoteServer&) = delete;
     RemoteServer& operator=(const RemoteServer&) = delete;
 
-    void start();
+    // Does nothing while the server runs.
+    void start(u16 port);
     void stop();
 
     // Call once per frame. Without accept_requests, new clients wait in the system queue.
@@ -66,6 +65,7 @@ private:
 
     State state_ = State::Off;
     std::string error_;
+    u16 port_ = 0;
     std::optional<in_addr_t> address_;
     // True when the listener worked at least once after it was opened.
     bool listener_worked_ = false;

@@ -18,7 +18,7 @@ namespace {
 using sys::ServerState;
 
 bool is_off(ServerState state) {
-    return state == ServerState::Stopped || state == ServerState::Failed;
+    return state == ServerState::Stopped || state == ServerState::Failed || state == ServerState::Disabled;
 }
 
 const char* state_text(ServerState remote, ServerState ftp) {
@@ -33,12 +33,13 @@ const char* state_text(ServerState remote, ServerState ftp) {
 }
 
 // Returns the position below the row.
-float draw_server(Canvas& canvas, float y, const char* name, u16 port, ServerState state, const std::string& error) {
+float draw_server(Canvas& canvas, float y, const char* name, const std::string& port, ServerState state,
+                  const std::string& error) {
     constexpr float kRight = theme::kTopWidth - theme::kMargin;
     constexpr std::size_t kMaxErrorLines = 2;
 
     canvas.text(name, theme::kMargin, y, theme::kTextBody, theme::kSecondary);
-    canvas.text(std::to_string(port), kRight, y, theme::kTextBody, theme::kText, Align::Right);
+    canvas.text(port, kRight, y, theme::kTextBody, theme::kText, Align::Right);
     y += 20;
     if (state == ServerState::Failed) {
         y += canvas.text_wrapped(error, theme::kMargin, y, kRight - theme::kMargin, theme::kTextSmall, theme::kError,
@@ -54,22 +55,64 @@ Rect button_area(float y) {
 
 }  // namespace
 
-RemoteScreen::RemoteScreen(titles::TitleList& list)
+RemoteScreen::RemoteScreen(titles::TitleList& list, const sys::SettingsStore& settings)
     : list_(list),
-      buttons_{{{button_area(44), "SD files"},
-                {button_area(86), "Scan QR code"},
-                {button_area(128), "Enter URL"},
-                {button_area(190), ""}}} {}
+      settings_(settings),
+      config_(settings.get()),
+      buttons_{{{button_area(36), "SD files"},
+                {button_area(78), "Scan QR code"},
+                {button_area(120), "Enter URL"},
+                {button_area(176), ""}}} {
+    if (settings.get().start_servers_with_app) {
+        start_servers();
+    }
+}
 
 bool RemoteScreen::servers_off() const {
     return is_off(remote_.state()) && is_off(ftp_.state());
 }
 
+bool RemoteScreen::restart_needed() const {
+    return remote_.state() != ServerState::Off && !servers_off() && config_ != ServerConfig(settings_.get());
+}
+
+void RemoteScreen::start_servers() {
+    config_ = ServerConfig(settings_.get());
+    remote_.start(config_.remote_port);
+    if (config_.ftp_enabled) {
+        ftp_.start(config_.ftp_port);
+    } else {
+        ftp_.disable();
+    }
+}
+
+void RemoteScreen::stop_servers() {
+    remote_.stop();
+    ftp_.stop();
+}
+
+void RemoteScreen::restart_servers(App& app) {
+    // Both stop first, because one server can take the port of the other.
+    if (ftp::Server::block_transfers()) {
+        stop_servers();
+        start_servers();
+        ftp::Server::unblock_transfers();
+        return;
+    }
+    app.show(DialogContent::yes_no("Restart servers",
+                                   "An FTP transfer is running. Restarting the servers will stop it. Restart anyway?"),
+             [this](int answer) {
+                 if (answer == Dialog::kYes) {
+                     stop_servers();
+                     start_servers();
+                 }
+             });
+}
+
 void RemoteScreen::on_show(App&) {
     // Only the first opening starts the servers.
     if (remote_.state() == ServerState::Off) {
-        remote_.start();
-        ftp_.start();
+        start_servers();
     }
 }
 
@@ -119,11 +162,11 @@ void RemoteScreen::press(App& app, ButtonId button) {
     } else if (button == kUrl) {
         enter_links(app);
     } else if (servers_off()) {
-        remote_.start();
-        ftp_.start();
+        start_servers();
+    } else if (restart_needed()) {
+        restart_servers(app);
     } else {
-        remote_.stop();
-        ftp_.stop();
+        stop_servers();
     }
 }
 
@@ -155,13 +198,19 @@ void RemoteScreen::draw_top(Canvas& canvas) {
                     theme::kAccent);
     }
 
-    const float next = draw_server(canvas, kRows, "Remote Install", install::RemoteServer::kPort, remote_.state(),
-                                   remote_.error());
-    draw_server(canvas, next, "FTP", ftp::Server::kPort, ftp_.state(), ftp_.error());
+    // Stopped servers will use the saved settings. A failed one shows the port that failed.
+    const bool failed = remote_.state() == ServerState::Failed || ftp_.state() == ServerState::Failed;
+    const ServerConfig config = servers_off() && !failed ? ServerConfig(settings_.get()) : config_;
+    const float next = draw_server(canvas, kRows, "Remote Install", std::to_string(config.remote_port),
+                                   remote_.state(), remote_.error());
+    draw_server(canvas, next, "FTP", config.ftp_enabled ? std::to_string(config.ftp_port) : "Off", ftp_.state(),
+                ftp_.error());
 }
 
 void RemoteScreen::draw_bottom(Canvas& canvas) {
-    buttons_[kServers].label = servers_off() ? "Start servers" : "Stop servers";
+    buttons_[kServers].label = servers_off()      ? "Start servers"
+                               : restart_needed() ? "Restart servers"
+                                                  : "Stop servers";
     for (std::size_t i = 0; i < buttons_.size(); i++) {
         buttons_[i].draw(canvas, i == focused_, held_ == i);
     }

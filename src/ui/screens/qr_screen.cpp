@@ -32,8 +32,8 @@ QrScreen::QrScreen(titles::TitleList& list)
       texture_(sys::Texture::create(Camera::kWidth, Camera::kHeight)),
       quirc_(quirc_new()),
       code_(std::make_unique<Code>()),
-      switch_{button_area(144), "Switch camera"},
-      close_{button_area(188), "Close"} {
+      switch_{button_area(128), "Switch camera"},
+      close_{button_area(172), "Close"} {
     if (quirc_ && quirc_resize(quirc_.get(), Camera::kWidth, Camera::kHeight) != 0) {
         quirc_.reset();
     }

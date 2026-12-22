@@ -25,6 +25,9 @@ FS_Path binary_path(const void* data, u32 size);
 
 Result open_sd(Archive& archive);
 Result delete_sd_file(std::string_view path);
+// Puts a complete new file in the place of another one, which can be missing. The old file is
+// "<path>.old" for a moment and gets its name back when the new one cannot take it.
+Result replace_sd_file(const std::string& new_path, const std::string& path);
 bool is_directory(FS_Archive archive, std::string_view path);
 Result ensure_directory(FS_Archive archive, std::string_view path);
 

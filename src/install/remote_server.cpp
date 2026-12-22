@@ -31,8 +31,9 @@ RemoteServer::~RemoteServer() {
     release_client();
 }
 
-void RemoteServer::start() {
+void RemoteServer::start(u16 port) {
     if (state_ != State::WaitingForWifi && state_ != State::Listening) {
+        port_ = port;
         error_.clear();
         state_ = State::WaitingForWifi;
     }
@@ -92,7 +93,7 @@ void RemoteServer::open_listener(in_addr_t address) {
 
     sockaddr_in server{};
     server.sin_family = AF_INET;
-    server.sin_port = htons(kPort);
+    server.sin_port = htons(port_);
     server.sin_addr.s_addr = address;
     if (bind(listener.get(), reinterpret_cast<sockaddr*>(&server), sizeof(server)) < 0) {
         fail("Failed to bind server socket.", errno);

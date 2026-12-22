@@ -9,7 +9,7 @@
 //
 // Modified for tman on 2026-12-22: only the 3DS code is left. Drawing, menus, log upload, mDNS, free
 // space and the configuration file were removed. A status query was added. A failure to open the
-// port or a lack of memory stops the server instead of being ignored.
+// port or a lack of memory stops the server instead of being ignored. The port is a parameter.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -96,9 +96,9 @@ FtpServer::Status FtpServer::status ()
 	return status;
 }
 
-UniqueFtpServer FtpServer::create ()
+UniqueFtpServer FtpServer::create (std::uint16_t const port_)
 {
-	return UniqueFtpServer (new FtpServer (FtpConfig::create ()));
+	return UniqueFtpServer (new FtpServer (FtpConfig::create (port_)));
 }
 
 std::time_t FtpServer::startTime ()

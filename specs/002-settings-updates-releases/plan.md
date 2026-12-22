@@ -84,7 +84,7 @@ third_party/ftpd/                   # port as a parameter of FtpConfig
 Each step ends with something visible in the emulator, on the console or on GitHub.
 
 1. **Fresh build**: find why configuring a fresh copy does not find Ninja, and fix it (research R10).
-2. **Hint bar**: the bar and the changed layouts (User Story 4). First, because all later screens need the final space.
+2. **Hint bar**: the bar and the changed layouts. First, because all later screens need the final space. Its texts (User Story 4) come after step 5, when the screens exist.
 3. **Settings**: the file, the screen, the ports, FTP on or off, the start with the app, "Restart servers" (User Story 1).
 4. **Release workflow** (User Story 2).
 5. **Update**: the check, the mark, the CIA and the 3DSX (User Story 3).
@@ -106,4 +106,6 @@ The first published version should already contain step 5, so that its users can
 
 ## Deviations
 
-- 2026-12-22: None yet.
+- 2026-12-22: T001 needed no change in the project. The user's `PATH` has an entry with terminal colour codes, and the `[` in it breaks the list that devkitPro's CMake file builds. A fresh copy builds without that entry (research R10).
+- 2026-12-22: Until T031, only the settings screen has a text in the hint bar. The bar is empty on the other screens.
+- 2026-12-22: T017 passed in the emulator. Azahar's own keyboard window replaces the number pad and does not show the current port, so the console must confirm the number pad (T045).

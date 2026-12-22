@@ -71,7 +71,7 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 - **Files in the release**: `tman.cia`, `tman.3dsx`, `tman-qr.png` with the link to that version's CIA.
 - **Permissions**: read for the build, `contents: write` only for the job that publishes.
 - **To verify first**: the container has CMake, Ninja, curl for the 3DS and a GCC that builds the code. The local GCC is 16.1.
-- **Known problem**: configuring a fresh copy failed on this computer with "unable to find a build program corresponding to Ninja" until `PATH` was reduced to `/opt/devkitpro/tools/bin:/usr/bin`. `just build` in a fresh clone probably fails in the same way. Find the cause and fix it before the workflow.
+- **Fresh copy**: configuring failed on this computer with "unable to find a build program corresponding to Ninja". The cause is outside the project: `PATH` had an entry with terminal colour codes, and the `[` in it breaks the list in devkitPro's `dkp-toolchain-common.cmake`. Without that entry a fresh copy configures and builds both packages.
 
 ## R11. Tests
 

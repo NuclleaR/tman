@@ -1,4 +1,5 @@
-// Colours and sizes from specs/001-titles-remote-install/contracts/ui.md.
+// Colours and sizes from contracts/ui.md of specs/001-titles-remote-install and
+// specs/002-settings-updates-releases.
 #pragma once
 
 #include <citro2d.h>
@@ -23,6 +24,10 @@ inline constexpr float kRadius = 6;
 inline constexpr float kMargin = 16;
 inline constexpr float kHeaderHeight = 28;
 inline constexpr float kToolbarHeight = 28;
+inline constexpr float kHintBarHeight = 20;
+// The bottom screen between the toolbar and the hint bar.
+inline constexpr float kContentBottom = kHeight - kHintBarHeight;
+inline constexpr float kContentHeight = kContentBottom - kToolbarHeight;
 
 // Text scale of the system font. One line is 30 px high at scale 1.
 inline constexpr float kTextSmall = 0.45f;

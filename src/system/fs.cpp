@@ -34,6 +34,42 @@ Result delete_sd_file(std::string_view path) {
     return R_FAILED(result) ? result : FSUSER_DeleteFile(sd.get(), fs_path.get());
 }
 
+Result replace_sd_file(const std::string& new_path, const std::string& path) {
+    Archive sd;
+    Result result = open_sd(sd);
+    if (R_FAILED(result)) {
+        return result;
+    }
+
+    const Utf16Path source(new_path);
+    const Utf16Path target(path);
+    const Utf16Path backup(path + ".old");
+    const auto rename = [&](const Utf16Path& from, const Utf16Path& to) {
+        return FSUSER_RenameFile(sd.get(), from.get(), sd.get(), to.get());
+    };
+
+    File existing;
+    const bool replaces = R_SUCCEEDED(FSUSER_OpenFile(existing.out(), sd.get(), target.get(), FS_OPEN_READ, 0));
+    existing.reset();
+    if (replaces) {
+        // Left from an interrupted replacement. The system does not rename over a file.
+        FSUSER_DeleteFile(sd.get(), backup.get());
+        if (R_FAILED(result = rename(target, backup))) {
+            return result;
+        }
+    }
+
+    result = rename(source, target);
+    if (replaces) {
+        if (R_SUCCEEDED(result)) {
+            FSUSER_DeleteFile(sd.get(), backup.get());
+        } else {
+            rename(backup, target);
+        }
+    }
+    return result;
+}
+
 bool is_directory(FS_Archive archive, std::string_view path) {
     const Utf16Path fs_path(path);
     Directory directory;

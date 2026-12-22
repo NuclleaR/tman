@@ -78,7 +78,7 @@ void confirm_install(App& app, install::InstallRequest request, const std::strin
 InstallScreen::InstallScreen(App& app, install::InstallRequest request, std::function<void()> on_end)
     : file_to_delete_(request.delete_file ? request.items.front() : std::string()),
       on_end_(std::move(on_end)),
-      cancel_{{theme::kMargin, 188, theme::kBottomWidth - 2 * theme::kMargin, 36}, "Cancel"},
+      cancel_{{theme::kMargin, 172, theme::kBottomWidth - 2 * theme::kMargin, 36}, "Cancel"},
       installer_(make_installer(app, request)),
       operation_(transfer_of(request), request.items, *installer_, make_prompts(app)) {}
 

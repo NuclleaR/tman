@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include "ui/canvas.hpp"
@@ -10,13 +11,15 @@
 
 namespace tman::ui {
 
-// Rows with an icon and a text, with vertical scrolling.
+// Rows with a text, and with an icon or a value, with vertical scrolling.
 class List {
 public:
     struct Row {
         // 24x24 px.
-        Icon icon;
+        std::optional<Icon> icon;
         std::string_view text;
+        // At the right edge.
+        std::string value = {};
     };
     using RowSource = std::function<Row(std::size_t index)>;
 
