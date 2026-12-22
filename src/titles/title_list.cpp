@@ -1,0 +1,271 @@
+// Migrated from FBI (source/fbi/task/listtitles.*), MIT, Copyright (C) 2015-2019 Steveice10.
+#include "titles/title_list.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstring>
+#include <format>
+#include <memory>
+#include <utility>
+
+#include "system/fs.hpp"
+#include "system/handle.hpp"
+#include "system/text.hpp"
+#include "titles/ds_banner.hpp"
+#include "titles/smdh.hpp"
+
+namespace tman::titles {
+namespace {
+
+constexpr std::size_t kProductCodeSize = 0x10;
+constexpr std::size_t kDsHeaderSize = 0x3B4;
+
+std::string id_text(u64 id) {
+    return std::format("{:016X}", id);
+}
+
+std::string read_product_code(FS_MediaType media, u64 id) {
+    std::array<char, kProductCodeSize + 1> code{};
+    AM_GetTitleProductCode(media, id, code.data());
+    return code.data();
+}
+
+template <typename T>
+T read_field(const std::array<u8, kDsHeaderSize>& header, std::size_t offset) {
+    T value;
+    std::memcpy(&value, &header[offset], sizeof(value));
+    return value;
+}
+
+}  // namespace
+
+TitleList::TitleList() {
+    LightLock_Init(&lock_);
+}
+
+void TitleList::refresh() {
+    // Stop the old load before its results are dropped.
+    worker_.cancel();
+    worker_.join();
+    loaded_.clear();
+
+    // Without a move by the user, the first title stays selected.
+    // A wanted title that a cancelled load did not reach yet stays wanted.
+    if (const Title* title = selected(); title != nullptr && follow_title_) {
+        wanted_ = Key{title->id, title->media, selected_};
+    }
+
+    titles_.clear();
+    selected_ = 0;
+    follow_title_ = false;
+
+    const Result result =
+        worker_.start([this](sys::Worker& worker) { return load(worker); }, sys::Worker::kListPriority);
+    state_ = R_SUCCEEDED(result) ? State::Loading : State::Failed;
+}
+
+void TitleList::update() {
+    // Read this first: titles added before the end are then in this batch.
+    const bool finished = state_ == State::Loading && !worker_.running();
+
+    std::vector<LoadedTitle> batch;
+    {
+        const sys::LockGuard guard(lock_);
+        batch.swap(loaded_);
+    }
+    for (LoadedTitle& loaded : batch) {
+        insert(std::move(loaded));
+    }
+
+    if (finished) {
+        if (wanted_ && !titles_.empty()) {
+            // The title is gone: select the nearest position.
+            select(std::min(wanted_->index, titles_.size() - 1));
+        }
+        wanted_.reset();
+        state_ = R_SUCCEEDED(worker_.result()) ? State::Ready : State::Failed;
+    }
+}
+
+void TitleList::select(std::size_t index) {
+    if (index < titles_.size()) {
+        selected_ = index;
+        follow_title_ = true;
+        wanted_.reset();
+    }
+}
+
+void TitleList::insert(LoadedTitle loaded) {
+    if (loaded.icon) {
+        loaded.title.icon = sys::Texture::create(*loaded.icon);
+    }
+
+    const bool is_wanted = wanted_ && wanted_->id == loaded.title.id && wanted_->media == loaded.title.media;
+    const auto position = std::ranges::upper_bound(titles_, loaded.title, comes_before);
+    const std::size_t index = position - titles_.begin();
+    titles_.insert(position, std::move(loaded.title));
+
+    if (is_wanted) {
+        select(index);
+    } else if (follow_title_ && index <= selected_) {
+        selected_++;
+    }
+}
+
+Result TitleList::load(sys::Worker& worker) {
+    struct Source {
+        FS_MediaType media;
+        bool dsiware;
+    };
+    static constexpr Source kSources[] = {
+        {MEDIATYPE_GAME_CARD, false},
+        {MEDIATYPE_SD, false},
+        {MEDIATYPE_NAND, false},
+        {MEDIATYPE_NAND, true},
+    };
+
+    for (const Source& source : kSources) {
+        const Result result = load_from(worker, source.media, source.dsiware);
+        if (R_FAILED(result)) {
+            return result;
+        }
+    }
+    return 0;
+}
+
+Result TitleList::load_from(sys::Worker& worker, FS_MediaType media, bool dsiware) {
+    if (media == MEDIATYPE_GAME_CARD) {
+        bool inserted = false;
+        FS_CardType type = CARD_CTR;
+        if (R_FAILED(FSUSER_CardSlotIsInserted(&inserted)) || !inserted || R_FAILED(FSUSER_GetCardType(&type))) {
+            return 0;
+        }
+        if (type != CARD_CTR) {
+            return add_ds(media, 0);
+        }
+    }
+
+    u32 count = 0;
+    Result result = AM_GetTitleCount(media, &count);
+    if (R_FAILED(result)) {
+        return result;
+    }
+
+    std::vector<u64> ids(count);
+    result = AM_GetTitleList(&count, media, count, ids.data());
+    if (R_FAILED(result)) {
+        return result;
+    }
+    ids.resize(std::min<std::size_t>(count, ids.size()));
+    std::ranges::sort(ids);
+
+    for (const u64 id : ids) {
+        worker.wait_if_paused();
+        if (worker.cancelled()) {
+            break;
+        }
+
+        const bool is_dsiware = ((id >> 32) & 0x8000) != 0;
+        if (is_dsiware != dsiware) {
+            continue;
+        }
+
+        result = is_dsiware ? add_ds(media, id) : add_3ds(media, id);
+        if (R_FAILED(result)) {
+            return result;
+        }
+    }
+    return 0;
+}
+
+Result TitleList::add_3ds(FS_MediaType media, u64 id) {
+    AM_TitleEntry entry;
+    const Result result = AM_GetTitleInfo(media, 1, &id, &entry);
+    if (R_FAILED(result)) {
+        return result;
+    }
+
+    LoadedTitle loaded;
+    Title& title = loaded.title;
+    title.id = id;
+    title.media = media;
+    title.product_code = read_product_code(media, id);
+    title.version = entry.version;
+    title.size = entry.size;
+
+    static constexpr u32 kIconPath[5] = {0x00000000, 0x00000000, 0x00000002, 0x6E6F6369, 0x00000000};
+    const u32 archive_path[4] = {static_cast<u32>(id), static_cast<u32>(id >> 32), media, 0x00000000};
+
+    sys::File file;
+    if (R_SUCCEEDED(FSUSER_OpenFileDirectly(file.out(), ARCHIVE_SAVEDATA_AND_CONTENT,
+                                            sys::binary_path(archive_path, sizeof(archive_path)),
+                                            sys::binary_path(kIconPath, sizeof(kIconPath)), FS_OPEN_READ, 0))) {
+        const auto smdh = std::make_unique<Smdh>();
+        u32 bytes_read = 0;
+        if (R_SUCCEEDED(FSFILE_Read(file.get(), &bytes_read, 0, smdh.get(), sizeof(Smdh))) &&
+            bytes_read == sizeof(Smdh) && is_valid(*smdh)) {
+            const SmdhTitle& text = select_title(*smdh);
+            title.name = sys::to_utf8(text.short_description);
+            title.description = sys::to_utf8(text.long_description);
+            title.publisher = sys::to_utf8(text.publisher);
+            title.region = smdh->region;
+
+            loaded.icon.emplace(GPU_RGB565, kSmdhIconSize);
+            loaded.icon->copy_tiled(smdh->large_icon);
+        }
+    }
+
+    title.list_name = sys::is_blank(title.name) ? id_text(id) : title.name;
+    hand_over(std::move(loaded));
+    return 0;
+}
+
+Result TitleList::add_ds(FS_MediaType media, u64 id) {
+    std::array<u8, kDsHeaderSize> header{};
+    const Result header_result = FSUSER_GetLegacyRomHeader(media, id, header.data());
+
+    LoadedTitle loaded;
+    Title& title = loaded.title;
+    title.media = media;
+    title.is_ds = true;
+
+    AM_TitleEntry entry;
+    if (R_SUCCEEDED(AM_GetTitleInfo(media, 1, &id, &entry))) {
+        title.id = id;
+        title.product_code = read_product_code(media, id);
+        title.version = entry.version;
+        title.size = entry.size;
+    } else if (R_SUCCEEDED(header_result)) {
+        title.id = read_field<u64>(header, 0x230);
+        const char* code = reinterpret_cast<const char*>(header.data());
+        title.product_code.assign(code, strnlen(code, 0xC));
+        title.version = header[0x01E];
+        title.size = read_field<u32>(header, (header[0x012] & 0x2) != 0 ? 0x210 : 0x080);
+    } else {
+        return header_result;
+    }
+
+    const auto banner = std::make_unique<DsBanner>();
+    if (R_SUCCEEDED(FSUSER_GetLegacyBannerData(media, id, banner.get()))) {
+        DsText text = read_text(*banner);
+        title.list_name = std::move(text.list_name);
+        title.name = std::move(text.name);
+        title.description = std::move(text.description);
+        title.publisher = std::move(text.publisher);
+        title.region = R_SUCCEEDED(header_result) ? read_field<u32>(header, 0x1B0) : 0;
+        loaded.icon = read_icon(*banner);
+    }
+
+    if (sys::is_blank(title.list_name)) {
+        title.list_name = id_text(title.id);
+    }
+    hand_over(std::move(loaded));
+    return 0;
+}
+
+void TitleList::hand_over(LoadedTitle title) {
+    const sys::LockGuard guard(lock_);
+    loaded_.push_back(std::move(title));
+}
+
+}  // namespace tman::titles

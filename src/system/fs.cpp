@@ -1,0 +1,62 @@
+// Migrated from FBI (source/core/fs.*), MIT, Copyright (C) 2015-2019 Steveice10.
+#include "system/fs.hpp"
+
+#include <strings.h>
+
+#include <algorithm>
+
+namespace tman::sys {
+
+Utf16Path::Utf16Path(std::string_view path) {
+    const std::string terminated(path);
+    text_.resize(terminated.size());
+    const ssize_t length = utf8_to_utf16(reinterpret_cast<uint16_t*>(text_.data()),
+                                         reinterpret_cast<const uint8_t*>(terminated.c_str()), text_.size());
+    text_.resize(length > 0 ? std::min(static_cast<std::size_t>(length), text_.size()) : 0);
+}
+
+FS_Path Utf16Path::get() const {
+    return {PATH_UTF16, static_cast<u32>((text_.size() + 1) * sizeof(char16_t)), text_.c_str()};
+}
+
+FS_Path binary_path(const void* data, u32 size) {
+    return {PATH_BINARY, size, data};
+}
+
+Result open_sd(Archive& archive) {
+    return FSUSER_OpenArchive(archive.out(), ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""));
+}
+
+bool is_directory(FS_Archive archive, std::string_view path) {
+    const Utf16Path fs_path(path);
+    Directory directory;
+    return R_SUCCEEDED(FSUSER_OpenDirectory(directory.out(), archive, fs_path.get()));
+}
+
+Result ensure_directory(FS_Archive archive, std::string_view path) {
+    if (is_directory(archive, path)) {
+        return 0;
+    }
+
+    const Utf16Path fs_path(path);
+    FSUSER_DeleteFile(archive, fs_path.get());
+    return FSUSER_CreateDirectory(archive, fs_path.get(), 0);
+}
+
+FS_MediaType title_destination(u64 title_id) {
+    const u16 platform = static_cast<u16>(title_id >> 48);
+    const u16 category = static_cast<u16>(title_id >> 32);
+    const u8 variation = static_cast<u8>(title_id);
+
+    const bool dsiware = platform == 0x0003;
+    const bool system_or_dlp = (category & 0x8011) != 0;
+    const bool system_application = category == 0x0000 && variation == 0x02;
+
+    return dsiware || (platform == 0x0004 && (system_or_dlp || system_application)) ? MEDIATYPE_NAND : MEDIATYPE_SD;
+}
+
+bool is_cia_name(std::string_view name) {
+    return name.size() >= 4 && strncasecmp(name.data() + name.size() - 4, ".cia", 4) == 0;
+}
+
+}  // namespace tman::sys

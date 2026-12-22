@@ -1,0 +1,59 @@
+# Quickstart: build and validate tman v1
+
+## Prerequisites
+
+- devkitARM, libctru, citro2d, citro3d, 3ds-curl, 3ds-mbedtls, 3ds-zlib, tex3ds, bannertool, makerom, CMake, Ninja. All are installed on the development machine.
+- `DEVKITPRO` and `DEVKITARM` are set.
+- Azahar for UI checks. A 3DS with custom firmware for the full check.
+- A small homebrew CIA for tests, and an FTP client.
+
+## Build
+
+```bash
+cmake --preset 3ds
+cmake --build --preset 3ds
+```
+
+Expected: `build/tman.cia` and `build/tman.3dsx`, no warnings from tman code.
+
+## Run
+
+| Where | Command or action |
+|-------|-------------------|
+| Azahar | `flatpak run org.azahar_emu.Azahar build/tman.3dsx` |
+| Console, without installing | Open the Homebrew Launcher network loader, then `3dslink build/tman.3dsx` |
+| Console, installed | Install `build/tman.cia` with FBI |
+
+Azahar may need Flatpak permission to read the project folder.
+
+## Validation
+
+E = try in the emulator first, C = console required.
+
+| # | Check | Expected | Where |
+|---|-------|----------|-------|
+| 1 | Open the app | Titles tab, icons appear while loading | E, C |
+| 2 | Compare the grid and details with FBI | Same titles and values (SC-001) | C |
+| 3 | Move with buttons, tap, drag | Selection and scrolling work; top screen follows | E, C |
+| 4 | Press L, R, tap tabs | Tab changes | E, C |
+| 5 | Open Remote Install | Servers start; IP, 5000 and 5021 shown | E, C |
+| 6 | `python3 servefiles.py <ip> <cia>` from FBI | Prompt, installation, script ends by itself (SC-003) | C |
+| 7 | Send the same CIA with FBI Sender | Same result | C |
+| 8 | Send while on the Titles tab | Prompt appears over the grid | C |
+| 9 | Connect to port 5000 and send nothing | UI stays responsive | E, C |
+| 10 | Decline a request | Nothing installed, next request works | C |
+| 11 | FTP upload and download of a large file, compare `sha256sum` | Identical (SC-005) | C |
+| 12 | FTP rename, delete, create folder | Work on the SD card | C |
+| 13 | Change tabs during an FTP transfer | Transfer continues | C |
+| 14 | Install a CIA during an FTP transfer, then wait | Console does not sleep, transfer ends correctly | C |
+| 15 | Press Stop, connect, press Start | Refused, then works | E, C |
+| 16 | Turn Wi-Fi off and on | State text changes, servers return | C |
+| 17 | SD files: nested folder, install CIA | Installed, file still on SD | C |
+| 18 | Scan a QR code, switch camera | Prompt, installation | C |
+| 19 | Enter URL | Prompt, installation | C |
+| 20 | Cancel an installation | Stops, app usable | C |
+| 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates | C |
+| 22 | Repeat 3-21 with buttons only | All possible (SC-007) | C |
+| 23 | Review both tabs | User approves the look (SC-008) | C |
+
+Protocol and controls: [network.md](./contracts/network.md), [ui.md](./contracts/ui.md).

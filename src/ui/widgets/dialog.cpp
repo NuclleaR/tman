@@ -1,0 +1,115 @@
+#include "ui/widgets/dialog.hpp"
+
+#include <utility>
+
+#include "ui/widgets/button.hpp"
+
+namespace tman::ui {
+namespace {
+
+constexpr float kCardWidth = 288;
+constexpr float kPadding = 12;
+constexpr float kGap = 8;
+constexpr float kOptionHeight = 30;
+constexpr std::size_t kMaxTextLines = 9;
+
+}  // namespace
+
+DialogContent DialogContent::message(std::string title, std::string text) {
+    return {std::move(title), std::move(text), {"OK"}};
+}
+
+DialogContent DialogContent::yes_no(std::string title, std::string text) {
+    return {std::move(title), std::move(text), {"Yes", "No"}};
+}
+
+DialogContent DialogContent::choice(std::string title, std::vector<std::string> options) {
+    return {std::move(title), {}, std::move(options)};
+}
+
+Dialog::Dialog(DialogContent content) : content_(std::move(content)) {}
+
+Dialog::Layout Dialog::make_layout(const Canvas& canvas) const {
+    constexpr float kInner = kCardWidth - 2 * kPadding;
+
+    Layout layout;
+    layout.lines = canvas.wrap(content_.text, kInner, theme::kTextSmall, kMaxTextLines);
+
+    const float title_height = theme::line_height(theme::kTextBody) + kGap;
+    const float text_height =
+        layout.lines.empty() ? 0 : layout.lines.size() * theme::line_height(theme::kTextSmall) + kGap;
+    const std::size_t rows = side_by_side() ? 1 : content_.options.size();
+    const float options_height = rows * kOptionHeight + (rows - 1) * kGap;
+    const float height = 2 * kPadding + title_height + text_height + options_height;
+
+    layout.card = {(theme::kBottomWidth - kCardWidth) / 2, (theme::kHeight - height) / 2, kCardWidth, height};
+
+    const float x = layout.card.x + kPadding;
+    const float y = layout.card.y + kPadding + title_height + text_height;
+    for (std::size_t i = 0; i < content_.options.size(); i++) {
+        if (side_by_side()) {
+            const float width = (kInner - kGap) / 2;
+            layout.options.push_back({x + i * (width + kGap), y, width, kOptionHeight});
+        } else {
+            layout.options.push_back({x, y + i * (kOptionHeight + kGap), kInner, kOptionHeight});
+        }
+    }
+    return layout;
+}
+
+std::optional<int> Dialog::update(const Input& input) {
+    if (!layout_) {
+        return std::nullopt;
+    }
+
+    const u32 previous = side_by_side() ? KEY_LEFT : KEY_UP;
+    const u32 next = side_by_side() ? KEY_RIGHT : KEY_DOWN;
+    if (input.move(previous) && selected_ > 0) {
+        selected_--;
+    } else if (input.move(next) && selected_ + 1 < content_.options.size()) {
+        selected_++;
+    }
+
+    held_.reset();
+    for (std::size_t i = 0; i < layout_->options.size(); i++) {
+        if (input.tapped(layout_->options[i])) {
+            return static_cast<int>(i);
+        }
+        if (input.held(layout_->options[i])) {
+            held_ = i;
+        }
+    }
+
+    if (input.button(KEY_A)) {
+        return static_cast<int>(selected_);
+    }
+    if (input.button(KEY_B)) {
+        return kCancelled;
+    }
+    return std::nullopt;
+}
+
+void Dialog::draw(Canvas& canvas) {
+    if (!layout_) {
+        layout_ = make_layout(canvas);
+    }
+
+    canvas.rect({0, 0, theme::kBottomWidth, theme::kHeight}, theme::kShade);
+    canvas.rounded_rect(layout_->card, theme::kSurface);
+
+    const float x = layout_->card.x + kPadding;
+    float y = layout_->card.y + kPadding;
+    canvas.text_fit(content_.title, x, y, layout_->card.w - 2 * kPadding, theme::kTextBody, theme::kText);
+    y += theme::line_height(theme::kTextBody) + kGap;
+
+    for (const std::string& line : layout_->lines) {
+        canvas.text(line, x, y, theme::kTextSmall, theme::kSecondary);
+        y += theme::line_height(theme::kTextSmall);
+    }
+
+    for (std::size_t i = 0; i < layout_->options.size(); i++) {
+        Button{layout_->options[i], content_.options[i]}.draw(canvas, i == selected_, held_ == i);
+    }
+}
+
+}  // namespace tman::ui

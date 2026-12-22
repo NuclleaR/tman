@@ -1,0 +1,54 @@
+#pragma once
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "ui/canvas.hpp"
+#include "ui/input.hpp"
+
+namespace tman::ui {
+
+struct DialogContent {
+    std::string title;
+    std::string text;
+    std::vector<std::string> options;
+
+    static DialogContent message(std::string title, std::string text);
+    static DialogContent yes_no(std::string title, std::string text);
+    static DialogContent choice(std::string title, std::vector<std::string> options);
+};
+
+// A card over the bottom screen with a text and one or more options.
+class Dialog {
+public:
+    // Answer for B, or for a dialog that was closed without an option.
+    static constexpr int kCancelled = -1;
+    // Options of yes_no().
+    static constexpr int kYes = 0;
+    static constexpr int kNo = 1;
+
+    explicit Dialog(DialogContent content);
+
+    // Returns the option index or kCancelled when the user answered.
+    std::optional<int> update(const Input& input);
+    void draw(Canvas& canvas);
+
+private:
+    struct Layout {
+        Rect card;
+        std::vector<std::string> lines;
+        std::vector<Rect> options;
+    };
+
+    bool side_by_side() const { return content_.options.size() == 2 && !content_.text.empty(); }
+    Layout make_layout(const Canvas& canvas) const;
+
+    DialogContent content_;
+    // Needs text measurement, so the first draw fills it.
+    std::optional<Layout> layout_;
+    std::size_t selected_ = 0;
+    std::optional<std::size_t> held_;
+};
+
+}  // namespace tman::ui
