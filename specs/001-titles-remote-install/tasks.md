@@ -164,6 +164,7 @@
 - [X] T064 [US1] Also leave out system titles whose icon has only one colour, in `src/titles/title_list.cpp` (FR-006)
 - [X] T065 Fill the battery icon by the exact percentage in `src/ui/widgets/status_header.cpp` (FR-004)
 - [X] T066 Show the version and build time next to the app name, in `src/system/version.{hpp,cpp}`, `src/ui/widgets/status_header.{hpp,cpp}` and `CMakeLists.txt` (FR-004)
+- [X] T067 Add Cancel to the title actions, and close every dialog by a tap outside it, in `src/ui/widgets/dialog.{hpp,cpp}` (FR-003)
 
 **Checkpoint**: The user accepts the changes on the console
 

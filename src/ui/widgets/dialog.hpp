@@ -13,16 +13,19 @@ struct DialogContent {
     std::string title;
     std::string text;
     std::vector<std::string> options;
+    // The last option answers kCancelled.
+    bool last_cancels = false;
 
     static DialogContent message(std::string title, std::string text);
     static DialogContent yes_no(std::string title, std::string text);
+    // Adds "Cancel" after the options.
     static DialogContent choice(std::string title, std::vector<std::string> options);
 };
 
 // A card over the bottom screen with a text and one or more options.
 class Dialog {
 public:
-    // Answer for B, or for a dialog that was closed without an option.
+    // Answer for B, a tap outside the card, or a dialog that was closed without an option.
     static constexpr int kCancelled = -1;
     // Options of yes_no().
     static constexpr int kYes = 0;
@@ -41,6 +44,8 @@ private:
         std::vector<Rect> options;
     };
 
+    std::optional<int> update_touch(const Input& input);
+    int answer(std::size_t option) const;
     bool side_by_side() const { return content_.options.size() == 2 && !content_.text.empty(); }
     Layout make_layout(const Canvas& canvas) const;
 
@@ -49,6 +54,8 @@ private:
     std::optional<Layout> layout_;
     std::size_t selected_ = 0;
     std::optional<std::size_t> held_;
+    // False while the stylus is still down from before the dialog appeared.
+    bool accepts_touch_ = false;
 };
 
 }  // namespace tman::ui

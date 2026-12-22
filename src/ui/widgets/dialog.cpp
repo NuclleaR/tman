@@ -24,7 +24,8 @@ DialogContent DialogContent::yes_no(std::string title, std::string text) {
 }
 
 DialogContent DialogContent::choice(std::string title, std::vector<std::string> options) {
-    return {std::move(title), {}, std::move(options)};
+    options.push_back("Cancel");
+    return {std::move(title), {}, std::move(options), true};
 }
 
 Dialog::Dialog(DialogContent content) : content_(std::move(content)) {}
@@ -70,23 +71,42 @@ std::optional<int> Dialog::update(const Input& input) {
         selected_++;
     }
 
-    held_.reset();
-    for (std::size_t i = 0; i < layout_->options.size(); i++) {
-        if (input.tapped(layout_->options[i])) {
-            return static_cast<int>(i);
-        }
-        if (input.held(layout_->options[i])) {
-            held_ = i;
-        }
+    if (const std::optional<int> touched = update_touch(input)) {
+        return touched;
     }
-
     if (input.button(KEY_A)) {
-        return static_cast<int>(selected_);
+        return answer(selected_);
     }
     if (input.button(KEY_B)) {
         return kCancelled;
     }
     return std::nullopt;
+}
+
+std::optional<int> Dialog::update_touch(const Input& input) {
+    held_.reset();
+    if (!accepts_touch_) {
+        accepts_touch_ = !input.tap && !input.hold && !input.drag_start;
+        return std::nullopt;
+    }
+
+    for (std::size_t i = 0; i < layout_->options.size(); i++) {
+        if (input.tapped(layout_->options[i])) {
+            return answer(i);
+        }
+        if (input.held(layout_->options[i])) {
+            held_ = i;
+        }
+    }
+    if (input.tap && !input.tapped(layout_->card)) {
+        return kCancelled;
+    }
+    return std::nullopt;
+}
+
+int Dialog::answer(std::size_t option) const {
+    const bool cancels = content_.last_cancels && option + 1 == content_.options.size();
+    return cancels ? kCancelled : static_cast<int>(option);
 }
 
 void Dialog::draw(Canvas& canvas) {

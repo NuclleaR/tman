@@ -57,6 +57,7 @@ Dark theme, chosen by the user. Values are the starting point; the user approves
 ## Touch
 
 - Tap a tab, button, list row or dialog option: the same as A on it.
+- A tap outside a dialog is the same as B. A touch that began before the dialog appeared does nothing in it.
 - Titles: the first tap selects, a tap on the selected title opens its actions, a drag scrolls.
 - SD files: a tap on the path bar is the same as B.
 - QR: on-screen buttons for "Switch camera" and "Close".
@@ -69,7 +70,7 @@ Toolbar, IconGrid, List, Button, Dialog, ProgressView, StatusHeader, InfoRows. T
 
 | Event | Options |
 |-------|---------|
-| Title actions | Launch, Delete, Delete with ticket (only Launch for a game card or a system title) |
+| Title actions | Launch, Delete, Delete with ticket, Cancel (only Launch and Cancel for a game card or a system title) |
 | Confirm deletion, installation from links | Yes, No |
 | Launch while an FTP transfer runs | Yes, No |
 | Confirm installation from the SD card | Install, Install and delete, Cancel |
