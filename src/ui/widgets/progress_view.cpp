@@ -8,18 +8,23 @@
 
 namespace tman::ui {
 
+void draw_progress_bar(Canvas& canvas, float x, float y, float width, double fraction) {
+    constexpr float kHeight = kProgressBarHeight;
+
+    canvas.rounded_rect({x, y, width, kHeight}, theme::kPressed, kHeight / 2);
+    if (fraction > 0) {
+        const float done = std::max(static_cast<float>(width * fraction), kHeight);
+        canvas.rounded_rect({x, y, done, kHeight}, theme::kAccent, kHeight / 2);
+    }
+}
+
 void draw_progress(Canvas& canvas, const Rect& area, const install::Progress& progress) {
-    constexpr float kBarHeight = 8;
-    constexpr float kTextTop = kBarHeight + 10;
+    constexpr float kTextTop = kProgressBarHeight + 10;
 
     const double fraction =
         progress.total != 0 ? std::min(static_cast<double>(progress.done) / progress.total, 1.0) : 0.0;
 
-    canvas.rounded_rect({area.x, area.y, area.w, kBarHeight}, theme::kPressed, kBarHeight / 2);
-    if (fraction > 0) {
-        const float width = std::max(static_cast<float>(area.w * fraction), kBarHeight);
-        canvas.rounded_rect({area.x, area.y, width, kBarHeight}, theme::kAccent, kBarHeight / 2);
-    }
+    draw_progress_bar(canvas, area.x, area.y, area.w, fraction);
 
     const std::string size = progress.total != 0 ? std::format("{} / {}", sys::format_size(progress.done),
                                                                sys::format_size(progress.total))

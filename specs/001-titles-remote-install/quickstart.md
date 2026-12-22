@@ -10,8 +10,15 @@
 ## Build
 
 ```bash
+mise install   # once, installs just
+just build
+```
+
+Without mise and just:
+
+```bash
 cmake --preset 3ds
-cmake --build --preset 3ds
+cmake --build build
 ```
 
 Expected: `build/tman.cia` and `build/tman.3dsx`, no warnings from tman code.
@@ -32,8 +39,8 @@ E = try in the emulator first, C = console required.
 
 | # | Check | Expected | Where |
 |---|-------|----------|-------|
-| 1 | Open the app | Titles tab, icons appear while loading | E, C |
-| 2 | Compare the grid and details with FBI | Same titles and values (SC-001) | C |
+| 1 | Open the app | Titles tab, progress while loading, then the complete grid | E, C |
+| 2 | Compare the grid and details with FBI | Same titles and values, without system modules that have no name and icon (SC-001) | C |
 | 3 | Move with buttons, tap, drag | Selection and scrolling work; top screen follows | E, C |
 | 4 | Press L, R, tap tabs | Tab changes | E, C |
 | 5 | Open Remote Install | Servers start; IP, 5000 and 5021 shown | E, C |
@@ -52,11 +59,12 @@ E = try in the emulator first, C = console required.
 | 18 | Scan a QR code with each camera | Prompt, installation; the buttons respond while scanning | E, C |
 | 19 | Enter URL: one link, then several, one per line | Prompt, installation | E, C |
 | 20 | Cancel an installation | Stops, app usable | C |
-| 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates. A system title offers only Launch | C |
+| 21 | Launch, delete, delete with ticket on the test title | Launch starts at once; deletion asks first and the grid updates. A system title offers only Launch | E, C |
 | 22 | Repeat 3-21 with buttons only | All possible (SC-007) | C |
 | 23 | Review both tabs | User approves the look (SC-008) | C |
 | 24 | During an installation, press HOME and return, then close and open the lid | The installation continues; the console does not sleep | C |
 | 25 | Insert a DS card, press X, open its menu | Icon and name are correct; only Launch | C |
 | 26 | Install a title that uses a seed, then launch it | It starts | C |
+| 27 | Launch a title during an FTP transfer | A warning; No keeps the transfer, Yes launches | E, C |
 
 Protocol and controls: [network.md](./contracts/network.md), [ui.md](./contracts/ui.md).

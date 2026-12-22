@@ -3,6 +3,7 @@
 
 #include <3ds.h>
 
+#include <atomic>
 #include <cstddef>
 #include <optional>
 #include <vector>
@@ -13,10 +14,17 @@
 
 namespace tman::titles {
 
-// All installed titles. A worker reads them and the main thread adds them to the list.
+// Installed titles, without the firmware's modules that have no name and icon.
+// A worker reads them and the main thread adds them to the list.
 class TitleList {
 public:
     enum class State { Loading, Ready, Failed };
+
+    struct Progress {
+        std::size_t done;
+        // Zero until the titles are counted.
+        std::size_t total;
+    };
 
     TitleList();
 
@@ -26,9 +34,12 @@ public:
     void update();
 
     State state() const { return state_; }
+    // How many titles were read, also those that the list leaves out.
+    Progress progress() const { return {done_, total_}; }
     // The reason, when the state is Failed. Titles that were read before the error stay in the list.
     Result error() const { return worker_.result(); }
 
+    // Not complete while the state is Loading.
     const std::vector<Title>& titles() const { return titles_; }
 
     std::size_t selected_index() const { return selected_; }
@@ -49,12 +60,19 @@ private:
         std::size_t index;
     };
 
+    struct Source {
+        FS_MediaType media;
+        u64 id;
+        bool is_ds;
+    };
+
     // These run in the worker.
     Result load(sys::Worker& worker);
-    Result load_from(sys::Worker& worker, FS_MediaType media, bool dsiware);
     Result add_3ds(FS_MediaType media, u64 id);
     Result add_ds(FS_MediaType media, u64 id);
-    void hand_over(LoadedTitle title);
+    void hand_over(LoadedTitle loaded);
+
+    static Result find_titles(FS_MediaType media, std::vector<Source>& found);
 
     void insert(LoadedTitle loaded);
 
@@ -65,6 +83,9 @@ private:
     bool follow_title_ = false;
     // The title to select again after a refresh.
     std::optional<Key> wanted_;
+
+    std::atomic<std::size_t> done_ = 0;
+    std::atomic<std::size_t> total_ = 0;
 
     LightLock lock_;
     std::vector<LoadedTitle> loaded_;

@@ -148,11 +148,25 @@
 - [X] T054 [P] [US6] Migrate launch, delete and delete with ticket to `src/titles/title_actions.{hpp,cpp}` (FBI: `source/fbi/action/launchtitle.c`, `source/fbi/action/deletetitle.c`)
 - [X] T055 [US6] Add the action dialog, confirmation, result and refresh to `src/ui/screens/titles_screen.cpp`; only Launch for a game card or a system title (depends on T054)
 
-**Checkpoint**: No action runs without confirmation (SC-006)
+**Checkpoint**: No deletion runs without confirmation (SC-006)
 
 ---
 
-## Phase 9: Polish
+## Phase 9: Release feedback
+
+**Goal**: Changes that the user asked for after trying the app on a console
+
+**Independent Test**: quickstart checks 1, 2, 21 and 27
+
+- [X] T061 [US1] Leave out system titles without a name and an icon in `src/titles/title_list.cpp` (FR-006)
+- [X] T062 [US1] Show a progress bar with a counter instead of the grid while titles load, in `src/titles/title_list.{hpp,cpp}` and `src/ui/screens/titles_screen.cpp`: at the start, after X, an installation and a deletion
+- [X] T063 [US6] Launch without a confirmation; ask only while an FTP transfer runs, and say that launching stops it, in `src/ui/screens/titles_screen.cpp` (FR-011)
+
+**Checkpoint**: The user accepts the three changes on the console
+
+---
+
+## Phase 10: Polish
 
 - [ ] T056 [P] Write `README.md`: purpose, build, installation, use, the open FTP access warning, credits, licence
 - [ ] T057 Add short transitions for tabs, selection and dialogs in `src/ui/app.cpp`, `src/ui/widgets/icon_grid.cpp` and `src/ui/widgets/dialog.cpp`

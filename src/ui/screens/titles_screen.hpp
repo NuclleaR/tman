@@ -17,7 +17,7 @@ public:
     void draw_bottom(Canvas& canvas) override;
 
 private:
-    // Offers the actions of the selected title. Each one needs a confirmation.
+    // Offers the actions of the selected title. Deletion needs a confirmation.
     void open_actions(App& app);
 
     titles::TitleList& list_;

@@ -121,5 +121,7 @@ Each step ends with something visible in the emulator or on the console.
 - 2026-12-22: "Install and delete" for CIA files was added on the user's request. It was not in the first plan. FBI ignores a failed deletion; tman shows an error.
 - 2026-12-22: Installation from the SD card shares its code with installation from links (T047), so it installs firmware only for the two NATIVE_FIRM titles, as FBI does for links.
 - 2026-12-22: Title actions: when the title is deleted but its ticket is not, tman says so and refreshes the grid. FBI shows "Failed to delete title." and keeps the title in its list. The confirmation also shows the title's name.
+- 2026-12-22: Release feedback from the user (T061-T063): system titles without a name and an icon are left out, progress replaces the growing grid, and launching asks only during an FTP transfer. FBI shows all titles, fills its list while loading and always asks. All titles are now counted before the first one is read. X does nothing while titles load. Checked in Azahar, not yet on the console.
+- 2026-12-22: A real DS card stays unchecked (quickstart check 25), because the user has none.
 - 2026-12-22: On the user's decision, system titles cannot be deleted. FBI allows it. A system title has the category bit 0x0010, or 0x8000 with 0x0001 for DS titles (3dbrew, "Title list"). DSiWare stays deletable.
 - 2026-12-22: Installation of firmware titles (T034) is migrated but not tested, because a test would change the console's firmware.

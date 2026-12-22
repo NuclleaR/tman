@@ -30,7 +30,7 @@ Dark theme, chosen by the user. Values are the starting point; the user approves
 └──────────────────────────────────┘
 ```
 
-- **Titles**: 5 columns, 48x48 icons, 60 px cells, vertical scrolling, thin scroll indicator.
+- **Titles**: 5 columns, 48x48 icons, 60 px cells, vertical scrolling, thin scroll indicator. While titles load: a progress bar and "120 of 300" instead of the grid, and only the header on the top screen.
 - **SD files**: a bar with the path instead of the toolbar, then a list of folders and CIA files, 34 px rows.
 - **Remote Install**: buttons "SD files", "Scan QR code", "Enter URL", and "Stop servers" / "Start servers".
 
@@ -70,7 +70,8 @@ Toolbar, IconGrid, List, Button, Dialog, ProgressView, StatusHeader, InfoRows. T
 | Event | Options |
 |-------|---------|
 | Title actions | Launch, Delete, Delete with ticket (only Launch for a game card or a system title) |
-| Confirm launch, deletion, installation from links | Yes, No |
+| Confirm deletion, installation from links | Yes, No |
+| Launch while an FTP transfer runs | Yes, No |
 | Confirm installation from the SD card | Install, Install and delete, Cancel |
 | New 3DS title on an older model | Yes, No |
 | Installation item failed | Error text, then Retry: Yes, No |

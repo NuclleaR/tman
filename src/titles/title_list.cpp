@@ -58,6 +58,8 @@ void TitleList::refresh() {
     titles_.clear();
     selected_ = 0;
     follow_title_ = false;
+    done_ = 0;
+    total_ = 0;
 
     const Result result =
         worker_.start([this](sys::Worker& worker) { return load(worker); }, sys::Worker::kListPriority);
@@ -113,27 +115,32 @@ void TitleList::insert(LoadedTitle loaded) {
 }
 
 Result TitleList::load(sys::Worker& worker) {
-    struct Source {
-        FS_MediaType media;
-        bool dsiware;
-    };
-    static constexpr Source kSources[] = {
-        {MEDIATYPE_GAME_CARD, false},
-        {MEDIATYPE_SD, false},
-        {MEDIATYPE_NAND, false},
-        {MEDIATYPE_NAND, true},
-    };
+    std::vector<Source> found;
+    Result find_result = 0;
+    for (const FS_MediaType media : {MEDIATYPE_GAME_CARD, MEDIATYPE_SD, MEDIATYPE_NAND}) {
+        if (R_FAILED(find_result = find_titles(media, found))) {
+            break;
+        }
+    }
+    total_ = found.size();
 
-    for (const Source& source : kSources) {
-        const Result result = load_from(worker, source.media, source.dsiware);
+    for (const Source& source : found) {
+        worker.wait_if_paused();
+        if (worker.cancelled()) {
+            return 0;
+        }
+
+        const Result result = source.is_ds ? add_ds(source.media, source.id) : add_3ds(source.media, source.id);
         if (R_FAILED(result)) {
             return result;
         }
+        done_++;
     }
-    return 0;
+    // The titles that were found before the error are in the list now.
+    return find_result;
 }
 
-Result TitleList::load_from(sys::Worker& worker, FS_MediaType media, bool dsiware) {
+Result TitleList::find_titles(FS_MediaType media, std::vector<Source>& found) {
     if (media == MEDIATYPE_GAME_CARD) {
         bool inserted = false;
         FS_CardType type = CARD_CTR;
@@ -141,7 +148,8 @@ Result TitleList::load_from(sys::Worker& worker, FS_MediaType media, bool dsiwar
             return 0;
         }
         if (type != CARD_CTR) {
-            return add_ds(media, 0);
+            found.push_back({media, 0, true});
+            return 0;
         }
     }
 
@@ -160,19 +168,10 @@ Result TitleList::load_from(sys::Worker& worker, FS_MediaType media, bool dsiwar
     std::ranges::sort(ids);
 
     for (const u64 id : ids) {
-        worker.wait_if_paused();
-        if (worker.cancelled()) {
-            break;
-        }
-
+        // As in FBI, DSiWare is only looked for in system memory.
         const bool is_dsiware = ((id >> 32) & 0x8000) != 0;
-        if (is_dsiware != dsiware) {
-            continue;
-        }
-
-        result = is_dsiware ? add_ds(media, id) : add_3ds(media, id);
-        if (R_FAILED(result)) {
-            return result;
+        if (!is_dsiware || media == MEDIATYPE_NAND) {
+            found.push_back({media, id, is_dsiware});
         }
     }
     return 0;
@@ -263,9 +262,13 @@ Result TitleList::add_ds(FS_MediaType media, u64 id) {
     return 0;
 }
 
-void TitleList::hand_over(LoadedTitle title) {
+void TitleList::hand_over(LoadedTitle loaded) {
+    // Modules of the firmware. Other titles without metadata stay, so that the user can delete them.
+    if (is_system_title(loaded.title.id) && !loaded.icon && sys::is_blank(loaded.title.name)) {
+        return;
+    }
     const sys::LockGuard guard(lock_);
-    loaded_.push_back(std::move(title));
+    loaded_.push_back(std::move(loaded));
 }
 
 }  // namespace tman::titles

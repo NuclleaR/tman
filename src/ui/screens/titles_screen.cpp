@@ -8,12 +8,14 @@
 #include <utility>
 #include <vector>
 
+#include "ftp/ftp_server.hpp"
 #include "system/error.hpp"
 #include "system/task.hpp"
 #include "system/text.hpp"
 #include "titles/smdh.hpp"
 #include "titles/title_actions.hpp"
 #include "ui/widgets/info_rows.hpp"
+#include "ui/widgets/progress_view.hpp"
 #include "ui/widgets/title_heading.hpp"
 
 namespace tman::ui {
@@ -119,19 +121,30 @@ private:
     sys::Worker worker_;
 };
 
-void confirm_launch(App& app, const Target& target) {
-    app.show(DialogContent::yes_no("Launch", "Launch the selected title?\n" + target.name), [&app, target](int answer) {
-        if (answer != Dialog::kYes) {
-            return;
-        }
-        const Result result = titles::launch_title(target.media, target.id);
-        if (R_FAILED(result)) {
-            app.show(DialogContent::message("Error", sys::error_text("Failed to launch title.", result)));
-            return;
-        }
-        // Stays until the system closes the app.
-        app.push(std::make_unique<ActionScreen>("Launching", target));
-    });
+void launch(App& app, const Target& target) {
+    const Result result = titles::launch_title(target.media, target.id);
+    if (R_FAILED(result)) {
+        ftp::Server::unblock_transfers();
+        app.show(DialogContent::message("Error", sys::error_text("Failed to launch title.", result)));
+        return;
+    }
+    // Stays until the system closes the app.
+    app.push(std::make_unique<ActionScreen>("Launching", target));
+}
+
+// Launching closes the app and its servers, so it asks only when that stops an FTP transfer.
+void start_launch(App& app, const Target& target) {
+    if (ftp::Server::block_transfers()) {
+        launch(app, target);
+        return;
+    }
+    app.show(DialogContent::yes_no(
+                 "Launch", "An FTP transfer is running. Launching this title will stop it. Launch anyway?"),
+             [&app, target](int answer) {
+                 if (answer == Dialog::kYes) {
+                     launch(app, target);
+                 }
+             });
 }
 
 void confirm_delete(App& app, TitleList& list, const Target& target, bool with_ticket) {
@@ -142,6 +155,21 @@ void confirm_delete(App& app, TitleList& list, const Target& target, bool with_t
                      app.push(std::make_unique<DeleteScreen>(list, target, with_ticket));
                  }
              });
+}
+
+void draw_loading(Canvas& canvas, const TitleList::Progress& progress) {
+    constexpr float kCenter = theme::kBottomWidth / 2;
+    constexpr float kBarWidth = 200;
+    constexpr float kTop = 104;
+
+    canvas.text("Loading titles…", kCenter, kTop, theme::kTextBody, theme::kText, Align::Center);
+    const bool counted = progress.total != 0;
+    draw_progress_bar(canvas, kCenter - kBarWidth / 2, kTop + 26, kBarWidth,
+                      counted ? static_cast<double>(progress.done) / progress.total : 0);
+    if (counted) {
+        canvas.text(std::format("{} of {}", progress.done, progress.total), kCenter, kTop + 44, theme::kTextSmall,
+                    theme::kSecondary, Align::Center);
+    }
 }
 
 }  // namespace
@@ -155,6 +183,11 @@ void TitlesScreen::update(App& app, const Input& input) {
     list_.update();
     if (before == TitleList::State::Loading && list_.state() == TitleList::State::Failed) {
         app.show(DialogContent::message("Error", sys::error_text("Failed to load titles.", list_.error())));
+    }
+
+    // Only the progress is visible until the list is complete.
+    if (list_.state() == TitleList::State::Loading) {
+        return;
     }
 
     if (input.button(KEY_X)) {
@@ -189,7 +222,7 @@ void TitlesScreen::open_actions(App& app) {
     app.show(DialogContent::choice(target.name, std::move(options)), [this, &app, target](int action) {
         switch (action) {
             case kLaunch:
-                confirm_launch(app, target);
+                start_launch(app, target);
                 break;
             case kDelete:
             case kDeleteWithTicket:
@@ -203,7 +236,7 @@ void TitlesScreen::open_actions(App& app) {
 
 void TitlesScreen::draw_top(Canvas& canvas) {
     const Title* title = list_.selected();
-    if (title == nullptr) {
+    if (title == nullptr || list_.state() == TitleList::State::Loading) {
         return;
     }
 
@@ -224,13 +257,14 @@ void TitlesScreen::draw_top(Canvas& canvas) {
 }
 
 void TitlesScreen::draw_bottom(Canvas& canvas) {
-    const auto& titles = list_.titles();
-    const char* message = "No titles";
     if (list_.state() == TitleList::State::Loading) {
-        message = "Loading titles…";
-    } else if (list_.state() == TitleList::State::Failed) {
-        message = "Titles could not be loaded. Press X to retry.";
+        draw_loading(canvas, list_.progress());
+        return;
     }
+
+    const auto& titles = list_.titles();
+    const char* message =
+        list_.state() == TitleList::State::Failed ? "Titles could not be loaded. Press X to retry." : "No titles";
 
     grid_.draw(
         canvas, titles.size(), list_.selected_index(), [&](std::size_t index) { return titles[index].icon.get(); },

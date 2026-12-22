@@ -37,6 +37,9 @@ The toolbar with the two tabs sits at the top of the bottom screen, above the co
 - Q: What does the "Last" line show? → A: Nothing; ignore it.
 - Q: Can an installation and an FTP file transfer run together? → A: No; there is no use for it. The one that starts first runs, and the other is refused.
 - Q: Can the user delete system titles, as in FBI? → A: No.
+- Q: Which titles does the grid leave out? → A: System titles without a name and an icon. Titles on the SD card always stay.
+- Q: What does the user see while titles load? → A: Progress instead of a growing grid, also after a refresh, an installation and a deletion.
+- Q: Does launching need a confirmation? → A: Only while an FTP transfer runs, with a warning that launching stops it.
 - Q: Can the user install a CIA from the SD card and delete the file, as in FBI? → A: Yes, "Install and delete" is in v1.
 - Q: Which theme? → A: Dark.
 - Q: Which package formats? → A: CIA and 3DSX.
@@ -58,7 +61,7 @@ The user opens tman and sees every title on the console as a grid of icons on th
 1. **Given** titles on the SD card, in system memory and on an inserted game card, **When** the app opens, **Then** the Titles tab is active and the grid contains all of them.
 2. **Given** a filled grid, **When** the user selects a title with the buttons or by touch, **Then** the top screen shows its icon, name, description, publisher, title ID, media type, version, product code, region and size.
 3. **Given** more titles than fit on the screen, **When** the user moves past the visible area or drags the grid, **Then** the grid scrolls.
-4. **Given** titles are still loading, **When** the user looks at the grid, **Then** loaded titles are visible and usable, and the app shows that loading continues.
+4. **Given** titles are still loading, **When** the user looks at the Titles tab, **Then** the app shows how many titles are read out of how many, and the complete grid appears at the end. The other tab stays usable.
 
 ---
 
@@ -143,8 +146,10 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 
 1. **Given** a selected title, **When** the user opens its actions, **Then** the app offers Launch, Delete, and Delete with ticket.
 2. **Given** a game card title or a system title, **When** the user opens its actions, **Then** only Launch is offered.
-3. **Given** the user chooses an action, **When** the confirmation appears, **Then** nothing happens until they confirm.
+3. **Given** the user chooses a deletion, **When** the confirmation appears, **Then** nothing happens until they confirm.
 4. **Given** a confirmed deletion succeeds, **When** the grid is shown again, **Then** the title is not in it.
+5. **Given** no FTP transfer runs, **When** the user chooses Launch, **Then** the title starts at once.
+6. **Given** an FTP transfer runs, **When** the user chooses Launch, **Then** the app warns that launching stops the transfer and asks whether to continue.
 
 ### Edge Cases
 
@@ -152,7 +157,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **Wi-Fi drops**: the top screen stops showing "Ready to receive". The servers return when Wi-Fi returns, unless the user pressed Stop.
 - **The lid is closed while the servers run**: the console stays awake, so transfers continue.
 - **A server cannot start**: the app names the failed server and the reason; the other server still works.
-- **A title has no icon or name**: the grid shows a placeholder icon, and the title ID replaces the name, as in FBI.
+- **A title has no icon or name**: the grid shows a placeholder icon, and the title ID replaces the name, as in FBI. A system title without both is left out.
 - **There are no titles to show or loading fails**: the grid shows an empty state or the error.
 - **An install fails or is cancelled**: the app shows the reason. As in FBI, an existing version is removed before the new one is written, so it is not restored.
 - **A CIA is meant for New 3DS and the console is an old model**: the app warns and asks whether to continue, as in FBI.
@@ -179,12 +184,12 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 
 **Titles**
 
-- **FR-006**: The app MUST show all titles from the SD card, system memory and an inserted game card, including DS titles, as an icon grid.
+- **FR-006**: The app MUST show all titles from the SD card, system memory and an inserted game card, including DS titles, as an icon grid. It MUST leave out system titles that have no name and no icon.
 - **FR-007**: The grid MUST use FBI's default order: by media type, then by name.
 - **FR-008**: The top screen MUST show the selected title's details listed in User Story 1.
 - **FR-009**: Users MUST be able to refresh the title list. The list MUST also update after an install or deletion made in the app.
 - **FR-010**: Users MUST be able to launch a title, delete it, and delete it with its ticket. Deletion MUST NOT be offered for game cards and system titles.
-- **FR-011**: Launch and deletion MUST require confirmation.
+- **FR-011**: Deletion MUST require confirmation. Launch MUST require it only while an FTP file transfer runs, with a warning that launching stops the transfer.
 
 **Servers**
 
@@ -220,12 +225,12 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 
 ### Measurable Outcomes
 
-- **SC-001**: On the same console, the grid contains 100% of the titles that FBI lists with its default options, with matching details.
+- **SC-001**: On the same console, the grid contains 100% of the titles that FBI lists with its default options, with matching details, except system titles without a name and an icon.
 - **SC-002**: A user can go from the opening screen to a console ready to receive with one action.
 - **SC-003**: The PC scripts supplied with FBI complete an installation through tman without modification.
 - **SC-004**: A CIA that FBI installs successfully also installs through each of the four sources.
 - **SC-005**: Files sent over FTP in either direction match the originals in 100% of test transfers.
-- **SC-006**: No title is launched, deleted or installed without confirmation on the console.
+- **SC-006**: No title is deleted or installed without confirmation on the console, and no launch stops an FTP transfer without it.
 - **SC-007**: Every v1 function can be completed with buttons only.
 - **SC-008**: The user approves the look of both tabs on a real console before v1 is accepted.
 
