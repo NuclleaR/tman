@@ -70,7 +70,7 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 - **Decision**: `.github/workflows/release.yml` on tags `v*`, based on `3DSaveSync`: the container `devkitpro/devkitarm:20260610`, a cached build of makerom and bannertool with `tools/build-cia-tools.sh`, a build, and `gh release create --verify-tag --generate-notes`. From `fbi-sender` it takes the two checks: the tag is on the default branch and matches the version, here the one in `CMakeLists.txt`.
 - **Files in the release**: `tman.cia`, `tman.3dsx`, `tman-qr.png` with the link to that version's CIA.
 - **Permissions**: read for the build, `contents: write` only for the job that publishes.
-- **To verify first**: the container has CMake, Ninja, curl for the 3DS and a GCC that builds the code. The local GCC is 16.1.
+- **Verified on 2026-12-23**: tman builds in the container without changes, and its 3DSX starts in the emulator. The container has the same GCC 16.1 and libraries as this computer, except libctru 2.7.0 instead of 2.7.1.
 - **Fresh copy**: configuring failed on this computer with "unable to find a build program corresponding to Ninja". The cause is outside the project: `PATH` had an entry with terminal colour codes, and the `[` in it breaks the list in devkitPro's `dkp-toolchain-common.cmake`. Without that entry a fresh copy configures and builds both packages.
 
 ## R11. Tests

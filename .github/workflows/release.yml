@@ -1,0 +1,108 @@
+# Pushing a tag v* (e.g. v0.1.0) builds tman and publishes tman.cia and tman.3dsx
+# as a GitHub release named after the tag, with a QR code that FBI
+# (Remote Install → Scan QR Code) can scan to install that version.
+# The app looks for its updates in these releases:
+# specs/002-settings-updates-releases/contracts/release.md
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the tag
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check the tag is on the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch origin "$DEFAULT_BRANCH"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on $DEFAULT_BRANCH"
+            exit 1
+          fi
+      - name: Check the tag matches CMakeLists.txt
+        run: |
+          version=$(sed -n 's/^project(tman VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in CMakeLists.txt"
+            exit 1
+          fi
+
+  build:
+    name: Build
+    needs: check
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v7
+      - name: Restore makerom and bannertool
+        id: tools
+        uses: actions/cache@v6
+        with:
+          path: /opt/cia-tools
+          key: cia-tools-${{ hashFiles('tools/build-cia-tools.sh') }}
+      - name: Build makerom and bannertool
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: bash tools/build-cia-tools.sh /opt/cia-tools
+      - name: Build tman
+        run: |
+          export PATH="/opt/cia-tools:$PATH"
+          cmake --preset 3ds
+          cmake --build --preset 3ds
+      # The upload fails only when both files are missing.
+      - name: Check both packages exist
+        run: |
+          test -s build/tman.cia
+          test -s build/tman.3dsx
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            build/tman.cia
+            build/tman.3dsx
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      CIA_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/tman.cia
+      QR_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/tman-qr.png
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+      - name: Install qrencode
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qrencode
+      - name: Make the QR code for FBI
+        run: qrencode -s 8 -m 2 -o tman-qr.png "$CIA_URL"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Install on the console: FBI → Remote Install → Scan QR Code."
+            echo
+            echo "![QR code for FBI]($QR_URL)"
+            echo
+            echo "Direct link: $CIA_URL"
+            echo
+            echo "For the Homebrew Launcher, copy \`tman.3dsx\` to the \`3ds\` folder of the SD card."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" tman.cia tman.3dsx tman-qr.png \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md --generate-notes

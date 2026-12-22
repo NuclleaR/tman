@@ -29,4 +29,4 @@ The app sends no data about the user or the console. The request has only the us
 
 ## Release notes
 
-How to install, the QR code, the direct link to the CIA, and GitHub's generated list of changes.
+How to install the CIA and the 3DSX, the QR code, the direct link to the CIA, and GitHub's generated list of changes.

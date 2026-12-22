@@ -64,10 +64,10 @@
 
 **Independent Test**: Push a tag that matches the version, then install the release by its QR code.
 
-- [ ] T018 [P] [US2] Copy `tools/build-cia-tools.sh` from the user's `3DSaveSync` (makerom 0.19.0 and bannertool at the same commit)
-- [ ] T019 [US2] Build tman in the container `devkitpro/devkitarm:20260610` on this computer; fix differences from the local tools in `CMakeLists.txt` or `cmake/cia.cmake`, or choose another container version with the user (after T001, T018)
-- [ ] T020 [US2] Write `.github/workflows/release.yml`: the tag checks with the messages from `contracts/release.md` (`data-model.md` `Release.tag`), the build, a check that both packages exist, the QR code, the notes, and `gh release create --verify-tag --generate-notes`; only the last job can write (`data-model.md` `Release.files`) (after T019)
-- [ ] T021 [US2] Run the two tag checks locally against a right tag, a wrong version and a commit outside `main`, without pushing anything (after T020)
+- [X] T018 [P] [US2] Copy `tools/build-cia-tools.sh` from the user's `3DSaveSync` (makerom 0.19.0 and bannertool at the same commit)
+- [X] T019 [US2] Build tman in the container `devkitpro/devkitarm:20260610` on this computer; fix differences from the local tools in `CMakeLists.txt` or `cmake/cia.cmake`, or choose another container version with the user (after T001, T018)
+- [X] T020 [US2] Write `.github/workflows/release.yml`: the tag checks with the messages from `contracts/release.md` (`data-model.md` `Release.tag`), the build, a check that both packages exist, the QR code, the notes, and `gh release create --verify-tag --generate-notes`; only the last job can write (`data-model.md` `Release.files`) (after T019)
+- [X] T021 [US2] Run the two tag checks locally against a right tag, a wrong version and a commit outside `main`, without pushing anything (after T020)
 
 **Checkpoint**: The workflow is ready. Its first real run is in Phase 9.
 
