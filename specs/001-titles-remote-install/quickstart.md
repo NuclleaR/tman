@@ -55,5 +55,8 @@ E = try in the emulator first, C = console required.
 | 21 | Launch, delete, delete with ticket on the test title | Each asks first; grid updates. A system title offers only Launch | C |
 | 22 | Repeat 3-21 with buttons only | All possible (SC-007) | C |
 | 23 | Review both tabs | User approves the look (SC-008) | C |
+| 24 | During an installation, press HOME and return, then close and open the lid | The installation continues; the console does not sleep | C |
+| 25 | Insert a DS card, press X, open its menu | Icon and name are correct; only Launch | C |
+| 26 | Install a title that uses a seed, then launch it | It starts | C |
 
 Protocol and controls: [network.md](./contracts/network.md), [ui.md](./contracts/ui.md).

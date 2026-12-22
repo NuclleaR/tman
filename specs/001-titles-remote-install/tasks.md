@@ -35,9 +35,9 @@
 - [X] T007 [P] Create `src/system/handle.hpp`: RAII owners for `Handle`, `FS_Archive`, FS file and linear memory
 - [X] T008 [P] Migrate result codes and the result-to-text table to `src/system/error.{hpp,cpp}` (FBI: `source/core/error.*`, `source/core/ui/error.c`)
 - [X] T009 [P] Migrate string helpers to `src/system/text.{hpp,cpp}`, including size, unit and time formatting (FBI: `source/core/stringutil.*`, end of `source/core/ui/ui.c`)
-- [ ] T010 [P] Create the counted sleep lock in `src/system/sleep_lock.{hpp,cpp}` (research R7)
+- [X] T010 [P] Create the counted sleep lock in `src/system/sleep_lock.{hpp,cpp}` (research R7)
 - [X] T011 Migrate start and exit of system services, the `am:net` fallback and the CPU time limit to `src/system/services.{hpp,cpp}`; add `mcu::HWC` as optional (FBI: `source/fbi/main.c`; depends on T008)
-- [ ] T012 Migrate the pause, suspend and quit events and add a worker thread class with `std::bad_alloc` handling in `src/system/task.{hpp,cpp}` (FBI: `source/core/task/task.*`; research R8, R10; depends on T007, T008)
+- [X] T012 Migrate the pause, suspend and quit events and add a worker thread class with `std::bad_alloc` handling in `src/system/task.{hpp,cpp}` (FBI: `source/core/task/task.*`; research R8, R10; depends on T007, T008)
 - [X] T013 Migrate file helpers to `src/system/fs.{hpp,cpp}` (FBI: `source/core/fs.*`; depends on T007, T008)
 - [X] T014 [P] Create theme colours and sizes from contracts/ui.md in `src/ui/theme.hpp`
 - [X] T015 Create the citro2d layer in `src/ui/canvas.{hpp,cpp}`: both screens, rounded rectangles, icons, clipping, one-line, shortened and wrapped text, texture ownership with deletion between frames (research R4; depends on T014)
@@ -59,12 +59,12 @@
 
 **Independent Test**: quickstart checks 1-4
 
-- [ ] T023 [P] [US1] Migrate SMDH and DS banner parsing to `src/titles/smdh.{hpp,cpp}` and `src/titles/ds_banner.{hpp,cpp}` (FBI: `source/core/data/smdh.*`, `source/core/data/bnr.*`)
+- [X] T023 [P] [US1] Migrate SMDH and DS banner parsing to `src/titles/smdh.{hpp,cpp}` and `src/titles/ds_banner.{hpp,cpp}` (FBI: `source/core/data/smdh.*`, `source/core/data/bnr.*`)
 - [X] T024 [P] [US1] Create the title type in `src/titles/title.hpp`: data-model.md `Title.id`, `Title.media`, `Title.name`, `Title.icon` and the title order defined under data-model.md "Title"
 - [X] T025 [US1] Migrate title loading to `src/titles/title_list.{hpp,cpp}`: worker, cancel, batches through a locked queue, states and selection from data-model.md "TitleList" (FBI: `source/fbi/task/listtitles.*`, compare function in `source/fbi/titles.c`; depends on T012, T013, T023, T024)
 - [X] T026 [P] [US1] Create the icon grid in `src/ui/widgets/icon_grid.{hpp,cpp}`: 5 columns, scrolling, drag, tap, placeholder icon, empty and loading states
 - [X] T027 [P] [US1] Create label and value rows in `src/ui/widgets/info_rows.{hpp,cpp}`
-- [ ] T028 [US1] Create the Titles tab in `src/ui/screens/titles_screen.{hpp,cpp}`: grid, details as in FBI `task_draw_title_info`, X refresh, load error; connect it in `src/main.cpp` (depends on T025, T026, T027)
+- [X] T028 [US1] Create the Titles tab in `src/ui/screens/titles_screen.{hpp,cpp}`: grid, details as in FBI `task_draw_title_info`, X refresh, load error; connect it in `src/main.cpp` (depends on T025, T026, T027)
 
 **Checkpoint**: The grid matches FBI on the console (SC-001)
 
@@ -77,12 +77,12 @@
 **Independent Test**: quickstart checks 5-10 and 20
 
 - [X] T029 [P] [US2] Migrate CIA, TMD and ticket parsing to `src/titles/cia.{hpp,cpp}` (FBI: `source/core/data/{cia,tmd,ticket}.*`)
-- [ ] T030 [P] [US2] Migrate downloads and the seed request to `src/system/http.{hpp,cpp}` without the JSON function (FBI: `source/core/http.*`)
-- [ ] T031 [P] [US2] Create `src/system/network.{hpp,cpp}`: Wi-Fi check, IP address and NDM lock for both servers (ftpd: `source/3ds/platform.cpp`; research R7)
+- [X] T030 [P] [US2] Migrate downloads and the seed request to `src/system/http.{hpp,cpp}` without the JSON function (FBI: `source/core/http.*`)
+- [X] T031 [P] [US2] Create `src/system/network.{hpp,cpp}`: Wi-Fi check, IP address and NDM lock for both servers (ftpd: `source/3ds/platform.cpp`; research R7)
 - [X] T032 [P] [US2] Create the request type and link splitting in `src/install/install_request.{hpp,cpp}`: data-model.md `InstallRequest.source` and `InstallRequest.items`
-- [ ] T033 [US2] Migrate the copy and download worker to `src/install/data_operation.{hpp,cpp}` with cancel, speed, remaining time, retry question and sleep lock: data-model.md `Installation.state` (FBI: `source/core/task/dataop.*`; depends on T010, T012, T030)
+- [X] T033 [US2] Migrate the copy and download worker to `src/install/data_operation.{hpp,cpp}` with cancel, speed, remaining time, retry question and sleep lock: data-model.md `Installation.state` (FBI: `source/core/task/dataop.*`; depends on T010, T012, T030)
 - [X] T034 [US2] Migrate link installation to `src/install/install_links.{hpp,cpp}`: data-model.md `Installation.content`, New 3DS question, removal of the old version, firmware titles (FBI: `source/fbi/action/installurl.c`; depends on T029, T032, T033)
-- [ ] T035 [US2] Create the Remote Install server in `src/install/remote_server.{hpp,cpp}`: contracts/network.md "Remote Install", reading in steps (research R6), data-model.md `Server.port` and `Server.state` (FBI: `source/fbi/remoteinstall.c`; depends on T031, T032)
+- [X] T035 [US2] Create the Remote Install server in `src/install/remote_server.{hpp,cpp}`: contracts/network.md "Remote Install", reading in steps (research R6), data-model.md `Server.port` and `Server.state` (FBI: `source/fbi/remoteinstall.c`; depends on T031, T032)
 - [X] T036 [P] [US2] Create the progress view in `src/ui/widgets/progress_view.{hpp,cpp}`
 - [X] T037 [US2] Create the installation screen in `src/ui/screens/install_screen.{hpp,cpp}`: current item, item count, progress, speed, time, B to cancel, result, refresh of the title list (depends on T034, T036)
 - [X] T038 [US2] Create the Remote Install tab in `src/ui/screens/remote_screen.{hpp,cpp}`: state text from data-model.md "Server", IP, port 5000; start on first opening; connect requests to the confirmation and installation screens on both tabs in `src/main.cpp` (depends on T035, T037)
@@ -146,7 +146,7 @@
 **Independent Test**: quickstart check 21
 
 - [X] T054 [P] [US6] Migrate launch, delete and delete with ticket to `src/titles/title_actions.{hpp,cpp}` (FBI: `source/fbi/action/launchtitle.c`, `source/fbi/action/deletetitle.c`)
-- [ ] T055 [US6] Add the action dialog, confirmation, result and refresh to `src/ui/screens/titles_screen.cpp`; only Launch for a game card or a system title (depends on T054)
+- [X] T055 [US6] Add the action dialog, confirmation, result and refresh to `src/ui/screens/titles_screen.cpp`; only Launch for a game card or a system title (depends on T054)
 
 **Checkpoint**: No action runs without confirmation (SC-006)
 
