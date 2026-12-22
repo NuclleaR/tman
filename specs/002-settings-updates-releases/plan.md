@@ -1,0 +1,109 @@
+# Implementation Plan: Settings, updates and releases
+
+**Branch**: `main` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
+
+## Summary
+
+tman gets a settings screen, a hint bar, its own update, and a GitHub workflow that publishes a release for each version tag. The settings are a text file on the SD card. The update finds the newest release by GitHub's redirect and uses the existing link installation for the CIA. The workflow follows the user's `3DSaveSync` and `fbi-sender`.
+
+## Technical Context
+
+**Language/Version**: C++23 (devkitARM GCC 16.1); YAML and shell for the workflow
+
+**Primary Dependencies**: As in 001. No new library
+
+**Storage**: `/3ds/tman/settings.ini` on the SD card
+
+**Testing**: Azahar for the UI, settings and servers; a real console for the update; GitHub for the workflow ([quickstart.md](./quickstart.md))
+
+**Target Platform**: Nintendo 3DS family with custom firmware; `.cia` and `.3dsx`; GitHub Actions for releases
+
+**Project Type**: Single native console application
+
+**Performance Goals**: The check at start does not delay the first frame, the title list or the servers noticeably
+
+**Constraints**: Those of 001; 192 px of content between the toolbar and the hint bar
+
+**Scale/Scope**: 7 settings, 2 new screens (Settings, About), 1 workflow
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+`.specify/memory/constitution.md` is still the empty template, so it defines no gates. **Pass**, before and after design.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/002-settings-updates-releases/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── release.md
+│   ├── settings-file.md
+│   └── ui.md
+├── checklists/requirements.md
+└── tasks.md             # created by /speckit-tasks
+```
+
+### Source Code (repository root)
+
+```text
+.github/workflows/release.yml       # new: build and publish for a tag v*
+tools/build-cia-tools.sh            # new, from 3DSaveSync: makerom and bannertool
+gfx/                                # new icon: gear
+src/
+├── main.cpp                        # loads settings, passes argv[0]
+├── system/
+│   ├── settings.{hpp,cpp}          # new: read, check and save
+│   ├── version.{hpp,cpp}           # parse and compare versions
+│   ├── http.{hpp,cpp}              # last address of a redirect
+│   └── fs.{hpp,cpp}                # rename a file, date of a file
+├── update/                         # new
+│   ├── update_check.{hpp,cpp}      # background check and its state
+│   └── replace_3dsx.{hpp,cpp}      # download to a new file, then rename
+├── titles/title_list.{hpp,cpp}     # hidden titles, dates, order
+├── install/remote_server.{hpp,cpp} # port as a parameter
+├── ftp/ftp_server.{hpp,cpp}        # port as a parameter, Disabled
+└── ui/
+    ├── app.{hpp,cpp}               # hint bar, SELECT, gear
+    ├── widgets/                    # toolbar with the gear, hint_bar
+    └── screens/                    # settings_screen, about_screen; hints for all
+third_party/ftpd/                   # port as a parameter of FtpConfig
+```
+
+**Structure Decision**: As in 001: `system/`, `update/`, `titles/` and `install/` do not include `ui/`. The settings are one object in `main.cpp` that is passed to the parts that need it. The updater has its own folder, because it uses both the HTTP code and the installation.
+
+## Implementation Order
+
+Each step ends with something visible in the emulator, on the console or on GitHub.
+
+1. **Fresh build**: find why configuring a fresh copy does not find Ninja, and fix it (research R10).
+2. **Hint bar**: the bar and the changed layouts (User Story 4). First, because all later screens need the final space.
+3. **Settings**: the file, the screen, the ports, FTP on or off, the start with the app, "Restart servers" (User Story 1).
+4. **Release workflow** (User Story 2).
+5. **Update**: the check, the mark, the CIA and the 3DSX (User Story 3).
+6. **Grid settings**: hidden titles, order by size and by date (User Story 5).
+7. **About** (User Story 6), after `THIRD_PARTY.md` of 001 (T059).
+
+The first published version should already contain step 5, so that its users can update from the app.
+
+## Risks
+
+| Risk | Handling |
+|------|----------|
+| A failed CIA update leaves the console without tman | The confirmation warns; "Retry?" stays available while the app runs; the QR code of the release installs it again through FBI (R3) |
+| The system refuses GitHub's TLS | The existing curl fallback; check on the console (R1) |
+| GitHub changes the redirect | The check fails with a reason; the rest of the app is not affected |
+| A copied SD card gives titles the date of the copy | Accepted; new installations get the right date (R9) |
+| The CI container differs from the local tools | Build once in the same container before the first tag (R10) |
+| The hint bar makes screens too full | Checks 10 and 11 on every screen; the user approves the look |
+
+## Deviations
+
+- 2026-12-22: None yet.
