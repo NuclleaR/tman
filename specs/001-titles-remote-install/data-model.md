@@ -31,6 +31,7 @@ States: `loading` → `ready` or `failed`.
 |-------|---------|
 | source | network, QR, typed, SD file |
 | items | 1 to 128 links, or one CIA path |
+| delete_file | SD file only: delete the CIA after a successful installation |
 
 - Links are split by line. A link without `http://` or `https://` gets `http://`. One link has at most 1023 characters.
 - A network payload of 128 × 1024 bytes or more is rejected.

@@ -48,7 +48,7 @@ E = try in the emulator first, C = console required.
 | 14 | Send a CIA during an FTP transfer; start an FTP transfer during an installation | The second one is refused, the first one ends correctly | C |
 | 15 | Press Stop, connect, press Start | Refused, then works | E, C |
 | 16 | Turn Wi-Fi off and on | State text changes, servers return | C |
-| 17 | SD files: nested folder, install CIA | Installed, file still on SD | C |
+| 17 | SD files: nested folder, install CIA | Installed. File still on SD after Install, deleted after "Install and delete" | C |
 | 18 | Scan a QR code, switch camera | Prompt, installation | C |
 | 19 | Enter URL | Prompt, installation | C |
 | 20 | Cancel an installation | Stops, app usable | C |

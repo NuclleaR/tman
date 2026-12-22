@@ -30,6 +30,9 @@ std::string escape_file_name(std::string_view name);
 // 1536 -> "1.50 KiB"
 std::string format_size(u64 bytes);
 
+// 1026 -> "1026 (1.0.2)"
+std::string format_version(u16 version);
+
 // 3661 -> "01:01:01"
 std::string format_duration(u32 seconds);
 

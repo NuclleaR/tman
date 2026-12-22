@@ -1,10 +1,12 @@
 #include "ui/screens/remote_screen.hpp"
 
+#include <memory>
 #include <string>
 #include <utility>
 
 #include "system/network.hpp"
 #include "ui/screens/install_screen.hpp"
+#include "ui/screens/sd_screen.hpp"
 
 namespace tman::ui {
 namespace {
@@ -42,10 +44,14 @@ float draw_server(Canvas& canvas, float y, const char* name, u16 port, ServerSta
     return y;
 }
 
+Rect button_area(float y) {
+    return {theme::kMargin, y, theme::kBottomWidth - 2 * theme::kMargin, 36};
+}
+
 }  // namespace
 
 RemoteScreen::RemoteScreen(titles::TitleList& list)
-    : list_(list), servers_button_{{theme::kMargin, 190, theme::kBottomWidth - 2 * theme::kMargin, 36}, ""} {}
+    : list_(list), buttons_{{{button_area(44), "SD files"}, {button_area(190), ""}}} {}
 
 bool RemoteScreen::servers_off() const {
     return is_off(remote_.state()) && is_off(ftp_.state());
@@ -63,34 +69,49 @@ void RemoteScreen::update(App& app, const Input& input) {
     remote_.update(!app.busy());
     ftp_.update();
 
-    button_held_ = input.held(servers_button_.area);
-    if (servers_button_.activated(input, true)) {
-        if (servers_off()) {
-            remote_.start();
-            ftp_.start();
-        } else {
-            remote_.stop();
-            ftp_.stop();
+    if (input.move(KEY_UP) && focused_ > 0) {
+        focused_--;
+    } else if (input.move(KEY_DOWN) && focused_ + 1 < buttons_.size()) {
+        focused_++;
+    }
+
+    held_.reset();
+    std::optional<std::size_t> pressed;
+    for (std::size_t i = 0; i < buttons_.size(); i++) {
+        if (input.held(buttons_[i].area)) {
+            held_ = i;
         }
+        if (buttons_[i].activated(input, i == focused_)) {
+            pressed = i;
+        }
+    }
+    if (pressed) {
+        focused_ = *pressed;
+        press(app, static_cast<ButtonId>(*pressed));
     }
 
     if (std::optional<std::string> rejection = remote_.take_rejection()) {
         app.show(DialogContent::message("Error", std::move(*rejection)));
     }
     if (std::optional<install::InstallRequest> request = remote_.take_request()) {
-        // An installation and an FTP transfer never run together. The first one wins.
-        if (!ftp::Server::block_transfers()) {
-            remote_.finish_request();
-            app.show(DialogContent::message("Error", "An FTP transfer is running. Send the request again when it ends."));
-            return;
-        }
         confirm_install(app, std::move(*request), "Install from the received URL(s)?", [this](bool installed) {
-            ftp::Server::unblock_transfers();
             remote_.finish_request();
             if (installed) {
                 list_.refresh();
             }
         });
+    }
+}
+
+void RemoteScreen::press(App& app, ButtonId button) {
+    if (button == kSdFiles) {
+        app.push(std::make_unique<SdScreen>(list_));
+    } else if (servers_off()) {
+        remote_.start();
+        ftp_.start();
+    } else {
+        remote_.stop();
+        ftp_.stop();
     }
 }
 
@@ -110,8 +131,10 @@ void RemoteScreen::draw_top(Canvas& canvas) {
 }
 
 void RemoteScreen::draw_bottom(Canvas& canvas) {
-    servers_button_.label = servers_off() ? "Start servers" : "Stop servers";
-    servers_button_.draw(canvas, true, button_held_);
+    buttons_[kServers].label = servers_off() ? "Start servers" : "Stop servers";
+    for (std::size_t i = 0; i < buttons_.size(); i++) {
+        buttons_[i].draw(canvas, i == focused_, held_ == i);
+    }
 }
 
 }  // namespace tman::ui

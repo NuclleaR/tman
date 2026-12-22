@@ -16,6 +16,8 @@ struct InstallRequest {
     RequestSource source;
     // Links, or one path for SdFile.
     std::vector<std::string> items;
+    // Only for SdFile: deletes the CIA after a successful installation.
+    bool delete_file = false;
 };
 
 // One link per line. A link without http:// or https:// gets http://.

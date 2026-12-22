@@ -40,6 +40,15 @@ bool is_running_app(u64 title_id, FS_MediaType media) {
 
 }  // namespace
 
+bool is_cia(std::span<const u8> data) {
+    u16 magic = 0;
+    if (data.size() < sizeof(magic)) {
+        return false;
+    }
+    std::memcpy(&magic, data.data(), sizeof(magic));
+    return magic == kCiaMagic;
+}
+
 ContentInstaller::ContentInstaller(std::vector<std::string> links, Prompts prompts)
     : links_(std::move(links)), prompts_(std::move(prompts)) {}
 
@@ -54,7 +63,7 @@ Result ContentInstaller::open(const sys::Worker& worker, std::size_t index, std:
     }
     std::memcpy(&magic, first_block.data(), sizeof(magic));
 
-    if (static_cast<u16>(magic) == kCiaMagic) {
+    if (is_cia(first_block)) {
         return open_cia(worker, first_block, handle);
     }
     if (static_cast<u16>(magic) == kTicketMagic) {
@@ -160,11 +169,7 @@ Result ContentInstaller::abort(Handle handle) {
             return AMNET_InstallTicketAbort(handle);
         default: {
             const Result result = FSFILE_Close(handle);
-            sys::Archive sd;
-            if (R_SUCCEEDED(sys::open_sd(sd))) {
-                const sys::Utf16Path path(path_);
-                FSUSER_DeleteFile(sd.get(), path.get());
-            }
+            sys::delete_sd_file(path_);
             return result;
         }
     }

@@ -8,6 +8,7 @@
 #include "system/text.hpp"
 #include "titles/smdh.hpp"
 #include "ui/widgets/info_rows.hpp"
+#include "ui/widgets/title_heading.hpp"
 
 namespace tman::ui {
 namespace {
@@ -26,32 +27,6 @@ const char* media_text(FS_MediaType media) {
         default:
             return "Game Card";
     }
-}
-
-std::string version_text(u16 version) {
-    return std::format("{} ({}.{}.{})", version, (version >> 10) & 0x3F, (version >> 4) & 0x3F, version & 0xF);
-}
-
-void draw_heading(Canvas& canvas, const Title& title) {
-    constexpr float kTop = 38;
-    constexpr float kCard = 56;
-    constexpr float kTextX = theme::kMargin + kCard + 12;
-    constexpr float kTextWidth = theme::kTopWidth - theme::kMargin - kTextX;
-
-    canvas.rounded_rect({theme::kMargin, kTop, kCard, kCard}, theme::kSurface);
-    const float size = title.icon != nullptr ? title.icon->size() : 48;
-    const float x = theme::kMargin + (kCard - size) / 2;
-    const float y = kTop + (kCard - size) / 2;
-    if (title.icon != nullptr) {
-        canvas.image(*title.icon, x, y);
-    } else {
-        canvas.icon(Icon::TitlePlaceholder, x, y, theme::kSecondary);
-    }
-
-    const std::string& name = sys::is_blank(title.name) ? title.list_name : title.name;
-    canvas.text_fit(name, kTextX, kTop - 1, kTextWidth, theme::kTextTitle, theme::kText);
-    canvas.text_fit(title.description, kTextX, kTop + 21, kTextWidth, theme::kTextSmall, theme::kSecondary);
-    canvas.text_fit(title.publisher, kTextX, kTop + 38, kTextWidth, theme::kTextSmall, theme::kSecondary);
 }
 
 }  // namespace
@@ -84,17 +59,20 @@ void TitlesScreen::draw_top(Canvas& canvas) {
         return;
     }
 
-    draw_heading(canvas, *title);
+    draw_title_heading(canvas, {.icon = title->icon.get(),
+                                .name = sys::is_blank(title->name) ? title->list_name : title->name,
+                                .description = title->description,
+                                .publisher = title->publisher});
 
     const std::array<InfoRow, 6> rows = {{
         {"Title ID", std::format("{:016X}", title->id)},
         {"Media Type", media_text(title->media)},
-        {"Version", version_text(title->version)},
+        {"Version", sys::format_version(title->version)},
         {"Product Code", title->product_code},
         {"Region", titles::region_text(title->region)},
         {"Size", sys::format_size(title->size)},
     }};
-    draw_info_rows(canvas, {theme::kMargin, 112, theme::kTopWidth - 2 * theme::kMargin, 108}, rows);
+    draw_info_rows(canvas, {theme::kMargin, kDetailsTop, theme::kTopWidth - 2 * theme::kMargin, 108}, rows);
 }
 
 void TitlesScreen::draw_bottom(Canvas& canvas) {

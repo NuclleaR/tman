@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "ui/widgets/scroll_bar.hpp"
+
 namespace tman::ui {
 namespace {
 
@@ -9,7 +11,6 @@ constexpr std::size_t kColumns = 5;
 constexpr float kCellSize = 60;
 constexpr float kIconSize = 48;
 constexpr float kPadding = 6;
-constexpr float kMinThumb = 16;
 
 }  // namespace
 
@@ -127,13 +128,7 @@ void IconGrid::draw(Canvas& canvas, std::size_t count, std::size_t selected, con
         }
     }
 
-    const float range = max_scroll(count);
-    if (range > 0) {
-        const float track = area_.h - 2 * kPadding;
-        const float thumb = std::max(kMinThumb, track * area_.h / (area_.h + range));
-        const float y = area_.y + kPadding + (track - thumb) * scroll_ / range;
-        canvas.rounded_rect({area_.right() - 5, y, 3, thumb}, theme::kSecondary, 1.5f);
-    }
+    draw_scroll_bar(canvas, area_, scroll_, max_scroll(count));
 }
 
 }  // namespace tman::ui

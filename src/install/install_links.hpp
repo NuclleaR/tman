@@ -3,12 +3,16 @@
 
 #include <3ds.h>
 
+#include <span>
 #include <string>
 #include <vector>
 
 #include "install/data_operation.hpp"
 
 namespace tman::install {
+
+// The data can be only the start of the file.
+bool is_cia(std::span<const u8> data);
 
 // Installs CIA files and tickets, and stores 3DSX and SMDH files in /3ds/.
 class ContentInstaller : public Destination {

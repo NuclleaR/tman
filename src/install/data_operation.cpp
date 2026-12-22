@@ -13,7 +13,8 @@
 namespace tman::install {
 namespace {
 
-constexpr u32 kBlockSize = 128 * 1024;
+constexpr u32 kDownloadBlockSize = 128 * 1024;
+constexpr u32 kCopyBlockSize = 256 * 1024;
 constexpr u64 kMeterIntervalMs = 1000;
 
 Result check_running(const sys::Worker& worker) {
@@ -100,7 +101,7 @@ Result DataOperation::download_item(const sys::Worker& worker, std::size_t index
     callbacks.check_running = [&] { return check_running(worker); };
     callbacks.on_progress = [this](u64 total, u64 done) { update_progress(total, done); };
 
-    Result result = sys::download(items_[index], kBlockSize, callbacks);
+    Result result = sys::download(items_[index], kDownloadBlockSize, callbacks);
     if (R_SUCCEEDED(result) && first_block) {
         // The server sent no data, or did not send its size.
         result = sys::kBadData;
@@ -121,12 +122,16 @@ Result DataOperation::copy_item(const sys::Worker& worker, std::size_t index) {
         return sys::kBadData;
     }
 
-    std::vector<u8> block(kBlockSize);
+    std::vector<u8> block(kCopyBlockSize);
     Handle handle = 0;
     u64 done = 0;
     while (done < total && R_SUCCEEDED(result = check_running(worker))) {
         u32 bytes_read = 0;
         if (R_FAILED(result = FSFILE_Read(source.get(), &bytes_read, done, block.data(), block.size()))) {
+            break;
+        }
+        if (bytes_read == 0) {
+            result = sys::kBadData;
             break;
         }
         const std::span<const u8> data(block.data(), bytes_read);

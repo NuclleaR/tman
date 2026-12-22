@@ -38,7 +38,7 @@
 - [ ] T010 [P] Create the counted sleep lock in `src/system/sleep_lock.{hpp,cpp}` (research R7)
 - [X] T011 Migrate start and exit of system services, the `am:net` fallback and the CPU time limit to `src/system/services.{hpp,cpp}`; add `mcu::HWC` as optional (FBI: `source/fbi/main.c`; depends on T008)
 - [ ] T012 Migrate the pause, suspend and quit events and add a worker thread class with `std::bad_alloc` handling in `src/system/task.{hpp,cpp}` (FBI: `source/core/task/task.*`; research R8, R10; depends on T007, T008)
-- [ ] T013 Migrate file helpers to `src/system/fs.{hpp,cpp}` (FBI: `source/core/fs.*`; depends on T007, T008)
+- [X] T013 Migrate file helpers to `src/system/fs.{hpp,cpp}` (FBI: `source/core/fs.*`; depends on T007, T008)
 - [X] T014 [P] Create theme colours and sizes from contracts/ui.md in `src/ui/theme.hpp`
 - [X] T015 Create the citro2d layer in `src/ui/canvas.{hpp,cpp}`: both screens, rounded rectangles, icons, clipping, one-line, shortened and wrapped text, texture ownership with deletion between frames (research R4; depends on T014)
 - [X] T016 Create `src/ui/input.{hpp,cpp}`: button repeat, tap and drag detection
@@ -76,7 +76,7 @@
 
 **Independent Test**: quickstart checks 5-10 and 20
 
-- [ ] T029 [P] [US2] Migrate CIA, TMD and ticket parsing to `src/titles/cia.{hpp,cpp}` (FBI: `source/core/data/{cia,tmd,ticket}.*`)
+- [X] T029 [P] [US2] Migrate CIA, TMD and ticket parsing to `src/titles/cia.{hpp,cpp}` (FBI: `source/core/data/{cia,tmd,ticket}.*`)
 - [ ] T030 [P] [US2] Migrate downloads and the seed request to `src/system/http.{hpp,cpp}` without the JSON function (FBI: `source/core/http.*`)
 - [ ] T031 [P] [US2] Create `src/system/network.{hpp,cpp}`: Wi-Fi check, IP address and NDM lock for both servers (ftpd: `source/3ds/platform.cpp`; research R7)
 - [X] T032 [P] [US2] Create the request type and link splitting in `src/install/install_request.{hpp,cpp}`: data-model.md `InstallRequest.source` and `InstallRequest.items`
@@ -115,10 +115,10 @@
 
 **Independent Test**: quickstart check 17
 
-- [ ] T046 [P] [US4] Migrate folder reading to `src/install/sd_browser.{hpp,cpp}`: folders and CIA files, CIA information on selection, data-model.md `SdEntry.kind` and `SdEntry.cia` (FBI: `source/fbi/task/listfiles.*`)
-- [ ] T047 [P] [US4] Migrate CIA file installation to `src/install/install_file.{hpp,cpp}` without the delete option (FBI: `source/fbi/action/installcias.c`)
-- [ ] T048 [P] [US4] Create the scrolling list in `src/ui/widgets/list.{hpp,cpp}`
-- [ ] T049 [US4] Create the browser in `src/ui/screens/sd_screen.{hpp,cpp}` and open it from the "SD files" button in `src/ui/screens/remote_screen.cpp` (depends on T046, T047, T048)
+- [X] T046 [P] [US4] Migrate folder reading to `src/install/sd_browser.{hpp,cpp}`: folders and CIA files, CIA information on selection, data-model.md `SdEntry.kind` and `SdEntry.cia` (FBI: `source/fbi/task/listfiles.*`)
+- [X] T047 [P] [US4] Migrate CIA file installation to `src/install/install_file.{hpp,cpp}`, with "Install and delete" (FBI: `source/fbi/action/installcias.c`)
+- [X] T048 [P] [US4] Create the scrolling list in `src/ui/widgets/list.{hpp,cpp}`
+- [X] T049 [US4] Create the browser in `src/ui/screens/sd_screen.{hpp,cpp}` and open it from the "SD files" button in `src/ui/screens/remote_screen.cpp` (depends on T046, T047, T048)
 
 **Checkpoint**: A CIA in a nested folder installs and stays on the SD card
 

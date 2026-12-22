@@ -27,6 +27,13 @@ Result open_sd(Archive& archive) {
     return FSUSER_OpenArchive(archive.out(), ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""));
 }
 
+Result delete_sd_file(std::string_view path) {
+    Archive sd;
+    const Result result = open_sd(sd);
+    const Utf16Path fs_path(path);
+    return R_FAILED(result) ? result : FSUSER_DeleteFile(sd.get(), fs_path.get());
+}
+
 bool is_directory(FS_Archive archive, std::string_view path) {
     const Utf16Path fs_path(path);
     Directory directory;

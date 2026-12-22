@@ -24,6 +24,7 @@ private:
 FS_Path binary_path(const void* data, u32 size);
 
 Result open_sd(Archive& archive);
+Result delete_sd_file(std::string_view path);
 bool is_directory(FS_Archive archive, std::string_view path);
 Result ensure_directory(FS_Archive archive, std::string_view path);
 

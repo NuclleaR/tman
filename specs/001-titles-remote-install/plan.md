@@ -108,11 +108,14 @@ Each step ends with something visible in the emulator or on the console.
 - 2026-12-22: makerom 0.19.0 clears the minor part of the title version, so the CIA of 0.1.0 has version 0.0.0. Not solved yet.
 - 2026-12-22: The Remote Install server drops a client with an incomplete request when the next one connects, rejects a request without links, and sets `SO_REUSEADDR`. FBI does none of these.
 - 2026-12-22: A download that ends before its announced size is an error. Up to 50 redirects are followed; FBI stops at 32.
-- 2026-12-22: T010, T012, T013, T023 and T028 are written but stay open. Not checked yet: the effect of the sleep lock, the file helpers for SD files (first used in US4), pause by HOME and sleep, DS banners, and the title load error. HOME, sleep and DS cards need the console.
-- 2026-12-22: T029, T030, T031, T033 and T035 are written but stay open. Not checked yet: reading an SMDH from a CIA and copying from the SD card (first used in US4), seeds, "Retry?" with Yes, and loss of Wi-Fi.
+- 2026-12-22: T010, T012, T023 and T028 are written but stay open. Not checked yet: the effect of the sleep lock, pause by HOME and sleep, DS banners, and the title load error. HOME, sleep and DS cards need the console.
+- 2026-12-22: T030, T031, T033 and T035 are written but stay open. Not checked yet: seeds, "Retry?" with Yes, and loss of Wi-Fi.
 - 2026-12-22: Azahar gives no data for responses with `Content-Encoding: gzip`, so decompression was tested with a temporary build that ignored the header. The curl fallback was also tested with a temporary build, because Azahar does not return the system's TLS error. Both need a check on the console.
 - 2026-12-22: More changes to ftpd than R5 lists: the free space query is removed, because only drawing used it; code for other consoles is removed from the rewritten files (`ftpServer`, `ftpConfig`, `log`, `platform.h`); a failure to open the port or a lack of memory stops the server with an error, while ftpd tries again without end.
 - 2026-12-22: When both servers fail, the top screen shows "Servers failed". data-model.md had no text for this.
 - 2026-12-22: T045 is open: Azahar only stubs the NDM lock, so a download while the servers listen passed there but proves nothing for the console. ftpd's own detection of lost Wi-Fi also needs the console.
 - 2026-12-22: On the user's decision, an installation and an FTP file transfer cannot run together (FR-017a). At first both were allowed.
+- 2026-12-22: SD browser: hidden files and folders are not listed, which is FBI's default; v1 has no option to show them. A file that the system cannot read as a CIA is listed, but cannot be installed. FBI's limit of 1024 entries per folder is gone. The bar with the path also works as B by touch (FR-003).
+- 2026-12-22: "Install and delete" for CIA files was added on the user's request. It was not in the first plan. FBI ignores a failed deletion; tman shows an error.
+- 2026-12-22: Installation from the SD card shares its code with installation from links (T047), so it installs firmware only for the two NATIVE_FIRM titles, as FBI does for links.
 - 2026-12-22: Installation of firmware titles (T034) is migrated but not tested, because a test would change the console's firmware.

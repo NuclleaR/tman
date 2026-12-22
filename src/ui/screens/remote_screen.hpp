@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <optional>
+
 #include "ftp/ftp_server.hpp"
 #include "install/remote_server.hpp"
 #include "titles/title_list.hpp"
@@ -20,14 +23,18 @@ public:
     void draw_bottom(Canvas& canvas) override;
 
 private:
+    enum ButtonId { kSdFiles, kServers, kButtonCount };
+
     bool servers_off() const;
+    void press(App& app, ButtonId button);
 
     titles::TitleList& list_;
     install::RemoteServer remote_;
     ftp::Server ftp_;
 
-    Button servers_button_;
-    bool button_held_ = false;
+    std::array<Button, kButtonCount> buttons_;
+    std::size_t focused_ = kSdFiles;
+    std::optional<std::size_t> held_;
 };
 
 }  // namespace tman::ui

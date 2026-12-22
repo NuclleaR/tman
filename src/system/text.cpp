@@ -61,6 +61,10 @@ std::string format_size(u64 bytes) {
     return std::format("{:.2f} {}", value, kUnits[unit]);
 }
 
+std::string format_version(u16 version) {
+    return std::format("{} ({}.{}.{})", version, (version >> 10) & 0x3F, (version >> 4) & 0x3F, version & 0xF);
+}
+
 std::string format_duration(u32 seconds) {
     return std::format("{:02}:{:02}:{:02}", seconds / 3600, seconds / 60 % 60, seconds % 60);
 }

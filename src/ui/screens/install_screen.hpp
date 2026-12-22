@@ -2,18 +2,20 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "install/data_operation.hpp"
-#include "install/install_links.hpp"
 #include "install/install_request.hpp"
 #include "ui/app.hpp"
 #include "ui/widgets/button.hpp"
 
 namespace tman::ui {
 
-// Asks whether to install the links, and then installs them on a screen above the tabs.
-// on_end gets false when the user declined.
+// Asks whether to install the items, and then installs them on a screen above the others.
+// For a file on the SD card, the user can also choose to delete it after the installation.
+// An installation and an FTP transfer never run together, so it refuses while a transfer runs.
+// on_end gets false when nothing was started.
 void confirm_install(App& app, install::InstallRequest request, const std::string& question,
                      std::function<void(bool installed)> on_end);
 
@@ -30,13 +32,15 @@ public:
 private:
     void finish(App& app, Result result);
 
+    // The file to delete after a successful installation, or empty.
+    std::string file_to_delete_;
     std::function<void()> on_end_;
     bool ended_ = false;
     bool cancelling_ = false;
     Button cancel_;
     bool cancel_held_ = false;
 
-    install::ContentInstaller installer_;
+    std::unique_ptr<install::Destination> installer_;
     // After the installer, which it uses.
     install::DataOperation operation_;
 };

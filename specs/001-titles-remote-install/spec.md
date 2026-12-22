@@ -36,6 +36,7 @@ The toolbar with the two tabs sits at the top of the bottom screen, above the co
 - Q: Does FTP need a login? → A: No password.
 - Q: What does the "Last" line show? → A: Nothing; ignore it.
 - Q: Can an installation and an FTP file transfer run together? → A: No; there is no use for it. The one that starts first runs, and the other is refused.
+- Q: Can the user install a CIA from the SD card and delete the file, as in FBI? → A: Yes, "Install and delete" is in v1.
 - Q: Which theme? → A: Dark.
 - Q: Which package formats? → A: CIA and 3DSX.
 - Q: How is the app checked? → A: In the installed Azahar emulator, plus a real console for what the emulator cannot do.
@@ -109,6 +110,7 @@ The user presses "SD files", finds a CIA and installs it.
 1. **Given** the Remote Install tab, **When** the user presses "SD files", **Then** the app shows folders and CIA files, starting at the SD root.
 2. **Given** a selected CIA, **When** the user looks at the top screen, **Then** it shows the CIA information that FBI shows.
 3. **Given** a selected CIA, **When** the user chooses to install and confirms, **Then** it installs with progress and cancel, and the CIA file stays on the SD card.
+4. **Given** a selected CIA, **When** the user chooses "Install and delete", **Then** the CIA file is deleted after a successful installation. It stays when the installation fails or is cancelled.
 
 ---
 
@@ -157,6 +159,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **A link request arrives while the Titles tab is open**: the confirmation appears over the current tab.
 - **A link request arrives during an installation**: it does not interrupt or change the current installation.
 - **A link request arrives during an FTP file transfer**: the app refuses it with a message, and the transfer continues.
+- **The user starts an installation from the SD card during an FTP file transfer**: the app refuses it with a message.
 - **An FTP client starts a file transfer while an installation or its confirmation is open**: the client gets an error. It can still list files.
 - **The game card is inserted or removed**: the user can refresh the list, as in FBI.
 - **The user exits during an FTP transfer**: the servers stop and the client sees a closed connection.

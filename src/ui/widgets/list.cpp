@@ -1,0 +1,117 @@
+#include "ui/widgets/list.hpp"
+
+#include <algorithm>
+
+#include "ui/widgets/scroll_bar.hpp"
+
+namespace tman::ui {
+namespace {
+
+constexpr float kRowHeight = 34;
+constexpr float kPadding = 4;
+constexpr float kIconSize = 24;
+
+}  // namespace
+
+float List::max_scroll(std::size_t count) const {
+    return std::max(0.0f, count * kRowHeight + 2 * kPadding - area_.h);
+}
+
+Rect List::row_area(std::size_t index) const {
+    constexpr float kSide = 8;
+    return {area_.x + kSide, area_.y + kPadding + index * kRowHeight - scroll_, area_.w - 2 * kSide, kRowHeight};
+}
+
+void List::scroll_to(std::size_t index) {
+    const Rect target = row_area(index);
+    if (target.y < area_.y + kPadding) {
+        scroll_ -= area_.y + kPadding - target.y;
+    } else if (target.bottom() > area_.bottom() - kPadding) {
+        scroll_ += target.bottom() - (area_.bottom() - kPadding);
+    }
+}
+
+List::Event List::update(const Input& input, std::size_t count, std::size_t selected) {
+    Event event;
+    held_.reset();
+    if (count == 0) {
+        scroll_ = 0;
+        shown_selection_ = 0;
+        return event;
+    }
+
+    // Other content, with another selection.
+    if (selected != shown_selection_) {
+        scroll_to(selected);
+    }
+
+    const auto row_at = [&](const std::optional<Point>& point) -> std::optional<std::size_t> {
+        if (point && area_.contains(point->x, point->y)) {
+            for (std::size_t i = 0; i < count; i++) {
+                if (row_area(i).contains(point->x, point->y)) {
+                    return i;
+                }
+            }
+        }
+        return std::nullopt;
+    };
+
+    std::size_t target = selected;
+    if (input.move(KEY_UP) && target > 0) {
+        target--;
+    } else if (input.move(KEY_DOWN) && target + 1 < count) {
+        target++;
+    } else if (const std::optional<std::size_t> tapped = row_at(input.tap)) {
+        target = *tapped;
+        event.activate = true;
+    } else if (input.dragged(area_)) {
+        scroll_ -= input.drag_dy;
+    } else {
+        event.activate = input.button(KEY_A);
+        held_ = row_at(input.hold);
+    }
+
+    if (target != selected) {
+        event.select = target;
+        scroll_to(target);
+    }
+    shown_selection_ = target;
+    scroll_ = std::clamp(scroll_, 0.0f, max_scroll(count));
+    return event;
+}
+
+void List::draw(Canvas& canvas, std::size_t count, std::size_t selected, const RowSource& row_of,
+                std::string_view empty_message) const {
+    if (count == 0) {
+        canvas.text(empty_message, area_.x + area_.w / 2, area_.y + area_.h / 2 - 8, theme::kTextBody,
+                    theme::kSecondary, Align::Center);
+        return;
+    }
+
+    const Canvas::Clip clip(canvas, area_);
+
+    for (std::size_t i = 0; i < count; i++) {
+        const Rect area = row_area(i);
+        if (area.bottom() <= area_.y || area.y >= area_.bottom()) {
+            continue;
+        }
+
+        const Rect card = area.inset(1);
+        if (i == selected) {
+            canvas.rounded_rect(card, theme::kAccent);
+            canvas.rounded_rect(card.inset(2), theme::kSurface, theme::kRadius - 2);
+        } else if (held_ == i) {
+            canvas.rounded_rect(card, theme::kPressed);
+        }
+
+        const Row row = row_of(i);
+        const float text_x = area.x + kIconSize + 18;
+        canvas.icon(row.icon, area.x + 9, area.y + (kRowHeight - kIconSize) / 2, theme::kSecondary);
+        canvas.text_fit(row.text, text_x, area.y + (kRowHeight - theme::line_height(theme::kTextBody)) / 2,
+                        area.right() - 10 - text_x, theme::kTextBody, theme::kText);
+    }
+
+    draw_scroll_bar(canvas, area_, scroll_, max_scroll(count));
+}
+
+}  // namespace tman::ui
