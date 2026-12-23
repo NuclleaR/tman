@@ -28,26 +28,11 @@ void UpdateCheck::start(bool at_app_start) {
 }
 
 void UpdateCheck::update() {
-    if (state_ != State::Checking) {
-        return;
-    }
-
     if (waiting_for_wifi_) {
-        const sys::WifiState wifi = sys::wifi_state();
-        waiting_for_wifi_ = wifi == sys::WifiState::Connecting;
-        if (wifi == sys::WifiState::Connected) {
-            start_worker();
-        } else if (wifi == sys::WifiState::Disconnected) {
-            if (at_app_start_) {
-                state_ = State::NotChecked;
-            } else {
-                fail("No Wi-Fi connection.");
-            }
-        }
+        wait_for_wifi();
         return;
     }
-
-    if (worker_.running()) {
+    if (state_ != State::Checking || worker_.running()) {
         return;
     }
     if (R_FAILED(worker_.result())) {
@@ -58,6 +43,27 @@ void UpdateCheck::update() {
         state_ = State::Available;
     } else {
         state_ = State::Latest;
+    }
+}
+
+void UpdateCheck::wait_for_wifi() {
+    switch (sys::wifi_state()) {
+        case sys::WifiState::Connecting:
+            break;
+        case sys::WifiState::Connected:
+            waiting_for_wifi_ = false;
+            state_ = State::Checking;
+            start_worker();
+            break;
+        case sys::WifiState::Disconnected:
+            if (at_app_start_) {
+                // Wireless that was just turned on needs time to connect, so keep waiting without showing it.
+                state_ = State::NotChecked;
+            } else {
+                waiting_for_wifi_ = false;
+                fail("No Wi-Fi connection.");
+            }
+            break;
     }
 }
 

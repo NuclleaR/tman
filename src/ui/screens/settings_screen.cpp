@@ -259,18 +259,18 @@ void SettingsScreen::draw_bottom(Canvas& canvas) {
 
 std::string SettingsScreen::hints() const {
     if (selected_ == kAbout) {
-        return "A: Open, B: Back";
+        return "A: Open, B: Back, START: Exit";
     }
     if (selected_ != kUpdate) {
-        return "A: Change, B: Back";
+        return "A: Change, B: Back, START: Exit";
     }
     switch (check_.state()) {
         case CheckState::Checking:
-            return "B: Back";
+            return "B: Back, START: Exit";
         case CheckState::Available:
-            return "A: Update, B: Back";
+            return "A: Update, B: Back, START: Exit";
         default:
-            return "A: Check, B: Back";
+            return "A: Check, B: Back, START: Exit";
     }
 }
 

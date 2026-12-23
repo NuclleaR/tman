@@ -18,7 +18,7 @@ void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_ta
 
     while (aptMainLoop()) {
         const Input input = input_.read();
-        if (!busy() && input.button(KEY_START)) {
+        if (input.button(KEY_START) && start_exits()) {
             break;
         }
         update(input, settings);
@@ -65,6 +65,10 @@ int App::ask(const sys::Worker& worker, DialogContent content) {
 
 bool App::busy() const {
     return !dialogs_.empty() || !stack_.empty() || !pushes_.empty();
+}
+
+bool App::start_exits() const {
+    return dialogs_.empty() && pushes_.empty() && (stack_.empty() || stack_.back()->start_exits());
 }
 
 bool App::uncovered(const Screen& screen) const {

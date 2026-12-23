@@ -38,7 +38,7 @@ The values that the running servers use: remote_port, ftp_port, ftp_enabled. Cop
 Transitions: `not checked` → `checking` → `latest installed`, `available` or `failed`. The check button starts `checking` again from every state except `checking`.
 
 - The mark on the gear is visible only in `available`.
-- A check at start without Wi-Fi leaves `not checked`.
+- A check at start without Wi-Fi stays `not checked`, and starts when Wi-Fi connects.
 - "Nothing is published" counts as `latest installed`.
 
 ## Release

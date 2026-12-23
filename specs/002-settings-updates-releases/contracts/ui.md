@@ -20,8 +20,8 @@ Changes to [the UI contract of 001](../../001-titles-remote-install/contracts/ui
 | SD files | A: Open or A: Install, B: Back; in an empty folder only B: Back |
 | QR | X: Switch camera, B: Close |
 | Installation | B: Cancel; nothing after it is pressed |
-| Settings | A: Change, B: Back. About: A: Open. Check for updates: A: Check or A: Update, and nothing for A during a check |
-| About | B: Back |
+| Settings | A: Change, B: Back, START: Exit. About: A: Open. Check for updates: A: Check or A: Update, and nothing for A during a check |
+| About | B: Back, START: Exit |
 | Dialog | B: Cancel; for a message only A: OK |
 
 L and R are already shown in the toolbar. A is left out where it only selects, because that is clear.

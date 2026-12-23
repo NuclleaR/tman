@@ -133,7 +133,8 @@ The user opens "About" in the settings and sees the version, the project address
 - **The settings cannot be saved**: the app shows the reason, and the old values stay.
 - **Both servers get the same port, or the value is not a port**: the app refuses the value and says why.
 - **The new port cannot be opened**: the app names the failed server and the reason, as it does now.
-- **There is no Wi-Fi at start**: the check at start is skipped without a message.
+- **There is no Wi-Fi at start**: the check at start waits for it without a message.
+- **Wireless communication is off at start**: the app turns it on, and off again when it closes. If the console refuses, the app works without Wi-Fi as before.
 - **The check at start fails**: there is no message. Only the check button shows the reason.
 - **The installed version is newer than the published one**: the app does not offer an update.
 - **The newest release has no file for this package format**: the app shows an error and changes nothing.
@@ -148,7 +149,7 @@ The user opens "About" in the settings and sees the version, the project address
 **Settings**
 
 - **FR-001**: SELECT and a gear icon in the toolbar MUST open the settings from both tabs.
-- **FR-002**: Every setting MUST be usable with buttons and by touch.
+- **FR-002**: Every setting MUST be usable with buttons and by touch. A setting that is on or off MUST be shown as a switch.
 - **FR-003**: The settings MUST contain: the Remote Install port, the FTP port, FTP on or off, starting the servers with the app, the update check at start, showing hidden titles, the grid order, the update, and "About".
 - **FR-004**: Until the user changes them, the values MUST match the present behaviour: ports 5000 and 5021, FTP on, servers start with the Remote Install tab, hidden titles not shown, order by name. The update check at start MUST be on.
 - **FR-005**: The app MUST keep the settings between starts and after an update.
@@ -174,7 +175,8 @@ The user opens "About" in the settings and sees the version, the project address
 
 **Hints**
 
-- **FR-019**: Every screen MUST show a bar at the bottom of the bottom screen with the buttons that work there and their actions.
+- **FR-019**: Every screen MUST show a bar at the bottom of the bottom screen with the buttons that work there and their actions. A MUST be left out where it only selects.
+- **FR-024**: START MUST close the app from both tabs, the settings and "About", but not while a dialog is open.
 
 **Grid**
 
@@ -184,6 +186,10 @@ The user opens "About" in the settings and sees the version, the project address
 **About**
 
 - **FR-022**: "About" MUST show the version, project address, licence, and the authors and licences of the code that tman uses.
+
+**Wireless**
+
+- **FR-023**: If wireless communication is off when the app starts, the app MUST turn it on, and MUST turn it off when it closes. If it was on, the app MUST leave it on. On an Old 3DS, which has a switch for wireless, the app MUST NOT change it.
 
 ### Key Entities
 

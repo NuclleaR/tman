@@ -37,6 +37,8 @@ public:
     virtual void draw_bottom(Canvas& canvas) = 0;
     // The buttons that work now, for the bar at the bottom. A is left out when it only selects.
     virtual std::string hints() const { return {}; }
+    // Whether START closes the app from this screen above the tabs. It always does from a tab.
+    virtual bool start_exits() const { return false; }
 };
 
 class App {
@@ -91,6 +93,7 @@ private:
 
     void update(const Input& input, const Settings& settings);
     void draw();
+    bool start_exits() const;
     void take_worker_questions();
     Screen& visible_screen() const;
 

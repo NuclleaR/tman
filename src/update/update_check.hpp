@@ -18,7 +18,8 @@ class UpdateCheck {
 public:
     enum class State { NotChecked, Checking, Latest, Available, Failed };
 
-    // Without Wi-Fi, a check at the start of the app ends without an error. Does nothing during a check.
+    // Without Wi-Fi, a check at the start of the app waits for it in the state NotChecked, and another check fails.
+    // Does nothing during a check.
     void start(bool at_app_start = false);
     // Call once per frame on the main thread.
     void update();
@@ -30,6 +31,7 @@ public:
     const std::string& error() const { return error_; }
 
 private:
+    void wait_for_wifi();
     void fail(std::string reason);
     void start_worker();
     // Runs in the worker.

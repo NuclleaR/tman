@@ -4,6 +4,7 @@
 #include "system/services.hpp"
 #include "system/settings.hpp"
 #include "system/task.hpp"
+#include "system/wireless.hpp"
 #include "titles/title_list.hpp"
 #include "ui/app.hpp"
 #include "ui/screens/remote_screen.hpp"
@@ -14,6 +15,8 @@
 
 int main(int argc, char** argv) {
     const tman::sys::Services services;
+    // Goes away after everything that uses the network.
+    const tman::sys::Wireless wireless;
     const tman::sys::TaskSystem tasks;
     tman::sys::SettingsStore settings;
     const tman::update::Package package = tman::update::running_package(argc, argv);

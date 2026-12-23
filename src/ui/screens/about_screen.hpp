@@ -13,6 +13,7 @@ public:
     void draw_top(Canvas& canvas) override;
     void draw_bottom(Canvas& canvas) override;
     std::string hints() const override;
+    bool start_exits() const override { return true; }
 
 private:
     bool back_held_ = false;

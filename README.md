@@ -36,6 +36,8 @@ L and R change the tab. The servers start when you open the Remote Install tab f
 
 An installation and an FTP transfer cannot run at the same time.
 
+If wireless communication is off, tman turns it on at start and off again when it closes. This works on the New 3DS and New 2DS models. On the older ones, use the switch on the console.
+
 ### Settings
 
 Press SELECT or tap the gear.

@@ -62,7 +62,7 @@ void AboutScreen::draw_bottom(Canvas& canvas) {
 }
 
 std::string AboutScreen::hints() const {
-    return "B: Back";
+    return "B: Back, START: Exit";
 }
 
 }  // namespace tman::ui

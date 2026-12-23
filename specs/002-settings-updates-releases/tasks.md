@@ -157,6 +157,27 @@
 
 ---
 
+## Phase 11: Requests after the first release
+
+**Purpose**: What the user asked for on 2026-12-23, after using 0.1.0 on the console
+
+### Published in 0.1.1
+
+- [X] T048 Draw a switch for the settings that are on or off, in `src/ui/widgets/list.{hpp,cpp}`, `src/ui/theme.hpp` and `src/ui/screens/settings_screen.{hpp,cpp}` (FR-002)
+- [X] T049 Show only the version in the header and in "About", without the build time, in `src/system/version.{hpp,cpp}`, `src/ui/widgets/status_header.hpp`, `src/ui/screens/about_screen.cpp` and `CMakeLists.txt` (FR-022)
+- [X] T050 Show an arrow instead of "B" next to the name of a screen, in `src/ui/widgets/back_bar.cpp`
+- [X] T051 Leave A out of the hints where it only selects, in `src/ui/screens/titles_screen.cpp`, `src/ui/screens/remote_screen.cpp` and `src/ui/widgets/dialog.cpp` (FR-019)
+
+### For 0.1.2
+
+- [X] T052 Let START close the app from the settings and "About" too, in `src/ui/app.{hpp,cpp}` and both screens, and check in the emulator that a change made just before is saved and that START does nothing in a dialog (FR-024)
+- [X] T053 Create `src/system/wireless.{hpp,cpp}`, which turns wireless on at start and off at exit only if it was off, and only on New 3DS models, and use it in `src/main.cpp` (FR-023)
+- [X] T054 Let the update check at start wait until Wi-Fi connects, in `src/update/update_check.{hpp,cpp}` (after T053)
+- [X] T055 Check in the emulator: start, update check and exit with Wi-Fi on; an update check without Wi-Fi; and an update check when Wi-Fi connects later
+- [ ] T056 The user checks on the console, with wireless off and then on before the start: Wi-Fi connects, the servers and the update check work, and after START, after closing from the HOME Menu and after launching a title wireless is as it was before (FR-023)
+
+---
+
 ## Dependencies & Execution Order
 
 - **Setup → Foundational → stories.** Phase 2 blocks all stories except User Story 2, which needs only T001.
