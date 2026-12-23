@@ -66,6 +66,7 @@ The bar with an arrow and "Settings" at the top of the bottom screen works as B 
 | 3DSX not on the SD card | "This copy of tman was not started from the SD card, so it cannot be updated." | OK |
 | Update during an FTP transfer | As for other installations in 001 | OK |
 | Actions of a game or demo | The name of the title | Launch, Delete, Delete with ticket, Cancel |
+| Deletion of a game with an update or DLC | The name of the game, the sizes of the update and DLC, the total, and that tickets are deleted too if so | Delete all, Only the game, Cancel |
 | Actions of an update or DLC | The name of the title | Delete, Delete with ticket, Cancel |
 | Actions of a game card or system application | The name of the title | Launch, Cancel |
 | Actions of another part of the system | "This part of the system cannot be launched or deleted." | OK |

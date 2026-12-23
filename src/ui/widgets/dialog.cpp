@@ -24,9 +24,9 @@ DialogContent DialogContent::yes_no(std::string title, std::string text) {
     return {std::move(title), std::move(text), {"Yes", "No"}};
 }
 
-DialogContent DialogContent::choice(std::string title, std::vector<std::string> options) {
+DialogContent DialogContent::choice(std::string title, std::vector<std::string> options, std::string text) {
     options.push_back("Cancel");
-    return {std::move(title), {}, std::move(options), true};
+    return {std::move(title), std::move(text), std::move(options), true};
 }
 
 Dialog::Dialog(DialogContent content) : content_(std::move(content)) {}

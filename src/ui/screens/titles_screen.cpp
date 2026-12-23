@@ -70,10 +70,14 @@ private:
     std::string heading_;
 };
 
+// Deletes the first title and then the others, which are parts of it.
 class DeleteScreen : public ActionScreen {
 public:
-    DeleteScreen(TitleList& list, Target target, bool with_ticket)
-        : ActionScreen("Deleting", std::move(target)), list_(list), with_ticket_(with_ticket) {}
+    DeleteScreen(TitleList& list, std::vector<Target> targets, bool with_tickets)
+        : ActionScreen("Deleting", targets.front()),
+          list_(list),
+          targets_(std::move(targets)),
+          with_tickets_(with_tickets) {}
 
     void on_show(App& app) override {
         const Result result = worker_.start([this](sys::Worker&) { return run(); }, sys::Worker::kListPriority);
@@ -89,32 +93,60 @@ public:
     }
 
 private:
-    // Runs in the worker.
+    // Runs in the worker. Returns the first error.
     Result run() {
-        const Result result = titles::delete_title(target_.media, target_.id);
-        title_deleted_ = R_SUCCEEDED(result);
-        return title_deleted_ && with_ticket_ ? titles::delete_ticket(target_.id) : result;
+        Result first_error = 0;
+        const auto check = [&first_error](Result result) {
+            if (R_FAILED(result) && R_SUCCEEDED(first_error)) {
+                first_error = result;
+            }
+            return R_SUCCEEDED(result);
+        };
+
+        for (const Target& target : targets_) {
+            if (check(titles::delete_title(target.media, target.id))) {
+                deleted_++;
+                if (with_tickets_) {
+                    check(titles::delete_ticket(target.id));
+                }
+            } else if (deleted_ == 0) {
+                // The game is still there, so its parts stay too.
+                break;
+            }
+        }
+        return first_error;
     }
 
     void finish(App& app, Result result) {
         ended_ = true;
         app.pop();
 
-        if (title_deleted_) {
+        if (deleted_ > 0) {
             list_.refresh();
         }
         if (R_SUCCEEDED(result)) {
-            app.show(DialogContent::message("Success", "Title deleted."));
+            app.show(DialogContent::message(
+                "Success", targets_.size() == 1 ? "Title deleted." : std::format("{} titles deleted.", deleted_)));
         } else {
-            const char* what = title_deleted_ ? "Title deleted, but its ticket could not be deleted."
-                                              : "Failed to delete title.";
-            app.show(DialogContent::message("Error", sys::error_text(what, result)));
+            app.show(DialogContent::message("Error", sys::error_text(error_message(), result)));
         }
     }
 
+    std::string error_message() const {
+        if (deleted_ == 0) {
+            return "Failed to delete title.";
+        }
+        if (deleted_ < targets_.size()) {
+            return std::format("Only {} of {} titles deleted.", deleted_, targets_.size());
+        }
+        return targets_.size() == 1 ? "Title deleted, but its ticket could not be deleted."
+                                    : "Titles deleted, but not all of their tickets.";
+    }
+
     TitleList& list_;
-    const bool with_ticket_;
-    bool title_deleted_ = false;
+    const std::vector<Target> targets_;
+    const bool with_tickets_;
+    std::size_t deleted_ = 0;
     bool ended_ = false;
 
     // Last member: its destructor waits for the thread that uses the others.
@@ -151,12 +183,57 @@ void start_launch(App& app, sys::Wireless& wireless, const Target& target) {
              });
 }
 
+// The update and DLC of a game are useless without it, so the user can delete them together.
+void confirm_delete_game(App& app, TitleList& list, std::vector<Target> targets, std::string text, bool with_tickets) {
+    enum { kAll, kOnlyGame };
+
+    std::string name = targets.front().name;
+    app.show(DialogContent::choice(std::move(name), {"Delete all", "Only the game"}, std::move(text)),
+             [&app, &list, targets = std::move(targets), with_tickets](int answer) {
+                 if (answer == kAll) {
+                     app.push(std::make_unique<DeleteScreen>(list, targets, with_tickets));
+                 } else if (answer == kOnlyGame) {
+                     app.push(std::make_unique<DeleteScreen>(list, std::vector{targets.front()}, with_tickets));
+                 }
+             });
+}
+
 void confirm_delete(App& app, TitleList& list, const Target& target, bool with_ticket) {
+    std::vector<Target> targets = {target};
+    u64 total = 0;
+    u64 update = 0;
+    u64 dlc = 0;
+    for (const Title& title : list.titles()) {
+        if (title.id == target.id && title.media == target.media) {
+            total += title.size;
+        } else if (title.media == target.media && titles::is_part_of_game(title.id, target.id)) {
+            targets.push_back({.id = title.id, .media = title.media, .name = title.list_name});
+            total += title.size;
+            (titles::is_update(title.id) ? update : dlc) += title.size;
+        }
+    }
+    if (targets.size() > 1) {
+        // Short, because a longer text does not fit above three options.
+        std::string text;
+        if (update != 0) {
+            text += std::format("Update: {}\n", sys::format_size(update));
+        }
+        if (dlc != 0) {
+            text += std::format("DLC: {}\n", sys::format_size(dlc));
+        }
+        text += std::format("Total with the game: {}", sys::format_size(total));
+        if (with_ticket) {
+            text += "\nTickets are deleted too.";
+        }
+        confirm_delete_game(app, list, std::move(targets), std::move(text), with_ticket);
+        return;
+    }
+
     const char* question = with_ticket ? "Delete the selected title and ticket?\n" : "Delete the selected title?\n";
     app.show(DialogContent::yes_no("Delete", question + target.name),
-             [&app, &list, target, with_ticket](int answer) {
+             [&app, &list, targets = std::move(targets), with_ticket](int answer) {
                  if (answer == Dialog::kYes) {
-                     app.push(std::make_unique<DeleteScreen>(list, target, with_ticket));
+                     app.push(std::make_unique<DeleteScreen>(list, targets, with_ticket));
                  }
              });
 }

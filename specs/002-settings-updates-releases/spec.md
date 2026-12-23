@@ -194,6 +194,7 @@ The user opens "About" in the settings and sees the version, the project address
 **Title actions**
 
 - **FR-025**: The app MUST offer Launch only for applications: games, demos, system applications, DSiWare and game cards. Updates, DLC, system data, applets and modules MUST NOT offer it. For a title without any action, the app MUST say so.
+- **FR-026**: When the user deletes a game that has an update or DLC installed, the app MUST show their sizes and the total, and offer to delete all, only the game, or nothing. It MUST NOT delete the update or DLC without this choice. If the game cannot be deleted, its update and DLC MUST stay. Deleting an update or DLC alone MUST NOT change the game.
 
 ### Key Entities
 

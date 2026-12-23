@@ -19,7 +19,7 @@ struct DialogContent {
     static DialogContent message(std::string title, std::string text);
     static DialogContent yes_no(std::string title, std::string text);
     // Adds "Cancel" after the options.
-    static DialogContent choice(std::string title, std::vector<std::string> options);
+    static DialogContent choice(std::string title, std::vector<std::string> options, std::string text = {});
 };
 
 // A card over the bottom screen with a text and one or more options.

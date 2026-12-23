@@ -182,12 +182,17 @@
 - [X] T058 Fix the hang of the console after closing the app from the HOME Menu, in `src/ui/canvas.cpp`, and check it in the emulator in the same state with the old and the new code
 - [X] T059 The user checks on the console that closing from the HOME Menu works after tman turned wireless on, and turns it off again (FR-023)
 
-### For 0.1.4
+### Published in 0.1.4
 
 - [X] T060 Turn wireless off before a title is launched, and on again if the launch fails, in `src/system/wireless.{hpp,cpp}`, `src/ui/screens/titles_screen.{hpp,cpp}` and `src/main.cpp`, because it stayed on in 0.1.3 (FR-023)
 - [ ] T061 The user checks on the console: launching a title works after tman turned wireless on and turns it off again, START still does so too, and wireless that was on before the start stays on (FR-023)
 - [X] T062 Offer Launch only for titles that the console can launch, in `src/titles/title.hpp` and `src/ui/screens/titles_screen.cpp`, because launching an update crashed the console, and check in the emulator the menus of an application, an update, DLC, a system application and an applet (FR-025)
 - [ ] T063 The user checks on the console that an update and DLC do not offer Launch, and that a game, a system application and DSiWare still do (FR-025)
+
+### For 0.1.5
+
+- [X] T064 Offer to delete the update and DLC together with their game, in `src/titles/title.hpp`, `src/ui/widgets/dialog.{hpp,cpp}` and `src/ui/screens/titles_screen.cpp`, and check in the emulator all choices, with and without tickets, and that titles of other games and a demo stay (FR-026)
+- [ ] T065 The user checks on the console that deleting a game offers its update and DLC, and that each choice deletes only what it says (FR-026)
 
 ---
 

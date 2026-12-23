@@ -60,6 +60,28 @@ constexpr bool is_launchable(u64 id) {
     return (category & (kCannotExecute | kFirmwarePart)) == 0;
 }
 
+constexpr bool is_update(u64 id) {
+    return static_cast<u32>(id >> 32) == 0x0004000E;
+}
+
+// Whether a title is the update or DLC of a game. They have the unique ID of the game, and an update also has its
+// variation. In DLC the variation is an index, so one game can have several DLC titles.
+constexpr bool is_part_of_game(u64 id, u64 game) {
+    constexpr u32 kGame = 0x00040000;
+    constexpr u32 kDlc = 0x0004008C;
+    constexpr u32 kVariationBits = 8;
+
+    // A demo can have the unique ID of the full game, so only the game itself owns the parts.
+    if (static_cast<u32>(game >> 32) != kGame) {
+        return false;
+    }
+    const u32 category = static_cast<u32>(id >> 32);
+    const u32 low = static_cast<u32>(id);
+    const u32 game_low = static_cast<u32>(game);
+    return (is_update(id) && low == game_low) ||
+           (category == kDlc && low >> kVariationBits == game_low >> kVariationBits);
+}
+
 // Game card, SD, NAND; 3DS before DS; titles with a name first; then the name without case.
 inline bool comes_before_by_name(const Title& a, const Title& b) {
     if (a.media != b.media) {

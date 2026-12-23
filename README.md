@@ -4,7 +4,7 @@ A title manager for the Nintendo 3DS with custom firmware. It shows the installe
 
 ## Functions
 
-- **Titles**: a grid of all installed titles with their details. Launch or delete a title. System titles cannot be deleted.
+- **Titles**: a grid of all installed titles with their details. Launch or delete a title, a game also together with its update and DLC. System titles cannot be deleted.
 - **Remote Install**: receives links from a PC, like FBI. FBI's `servefiles.py` and FBI Sender work with it.
 - **QR code** and **Enter URL**: install from one or more links.
 - **SD files**: find a CIA on the SD card and install it, with or without deleting the file.
