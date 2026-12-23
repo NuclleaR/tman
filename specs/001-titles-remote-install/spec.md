@@ -188,7 +188,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-007**: The grid MUST use FBI's default order: by media type, then by name.
 - **FR-008**: The top screen MUST show the selected title's details listed in User Story 1.
 - **FR-009**: Users MUST be able to refresh the title list. The list MUST also update after an install or deletion made in the app.
-- **FR-010**: Users MUST be able to launch a title, delete it, and delete it with its ticket. Deletion MUST NOT be offered for game cards and system titles.
+- **FR-010**: Users MUST be able to launch a title, delete it, and delete it with its ticket. Launch is limited to applications by FR-025 of feature 002. Deletion MUST NOT be offered for game cards and system titles.
 - **FR-011**: Deletion MUST require confirmation. Launch MUST require it only while an FTP file transfer runs, with a warning that launching stops the transfer.
 
 **Servers**

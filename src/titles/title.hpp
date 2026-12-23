@@ -50,6 +50,16 @@ constexpr bool is_system_title(u64 id) {
     return (category & kSystem) != 0 || ((category & kDs) != 0 && (category & kDsSystem) != 0);
 }
 
+// Updates, DLC and system data have a flag against execution. Applets and modules of the firmware are programs,
+// but not applications. The console can crash when one of these is launched.
+constexpr bool is_launchable(u64 id) {
+    constexpr u32 kCannotExecute = 0x0008;
+    constexpr u32 kFirmwarePart = 0x0020;
+
+    const u32 category = static_cast<u32>(id >> 32) & 0xFFFF;
+    return (category & (kCannotExecute | kFirmwarePart)) == 0;
+}
+
 // Game card, SD, NAND; 3DS before DS; titles with a name first; then the name without case.
 inline bool comes_before_by_name(const Title& a, const Title& b) {
     if (a.media != b.media) {

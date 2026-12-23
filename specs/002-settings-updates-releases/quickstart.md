@@ -23,7 +23,7 @@ Build and install as in [the quickstart of 001](../001-titles-remote-install/qui
 | 9 | Turn on the start with the app, open the app, stay on Titles | A PC tool can send a link | E, C |
 | 10 | Compare the hint bar with the buttons on every screen and dialog | Each listed button does what it says (SC-007) | E, C |
 | 11 | Scroll the grid, the SD browser and the settings to the end | The bar covers nothing | E, C |
-| 12 | Show hidden titles; open the menu of one | Modules appear; only Launch and Cancel | E, C |
+| 12 | Show hidden titles; open the menu of one | Modules appear; a message says that a module cannot be launched or deleted | E, C |
 | 13 | Order by size and by date | Order as in data-model.md; the selection stays | E, C |
 | 14 | Push a tag on another branch, and a tag with a wrong version | The run fails with the reason, no release (SC-004) | G |
 | 15 | Push the right tag | Release with the CIA, 3DSX, QR code and notes | G |

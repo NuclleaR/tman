@@ -65,6 +65,10 @@ The bar with an arrow and "Settings" at the top of the bottom screen works as B 
 | Update succeeded | "tman <new> is installed. Close tman and open it again to use it." | OK |
 | 3DSX not on the SD card | "This copy of tman was not started from the SD card, so it cannot be updated." | OK |
 | Update during an FTP transfer | As for other installations in 001 | OK |
+| Actions of a game or demo | The name of the title | Launch, Delete, Delete with ticket, Cancel |
+| Actions of an update or DLC | The name of the title | Delete, Delete with ticket, Cancel |
+| Actions of a game card or system application | The name of the title | Launch, Cancel |
+| Actions of another part of the system | "This part of the system cannot be launched or deleted." | OK |
 
 The message about the restart appears once for each visit to the settings, when the user leaves them.
 

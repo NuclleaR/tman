@@ -37,7 +37,7 @@ const char* media_text(FS_MediaType media) {
     }
 }
 
-// Options of the action dialog, in its order.
+// Options of the action dialog. A title offers only those that are possible for it.
 enum Action { kLaunch, kDelete, kDeleteWithTicket };
 
 // The title that an action works on.
@@ -121,9 +121,13 @@ private:
     sys::Worker worker_;
 };
 
-void launch(App& app, const Target& target) {
+void launch(App& app, sys::Wireless& wireless, const Target& target) {
+    const bool turned_off = wireless.restore();
     const Result result = titles::launch_title(target.media, target.id);
     if (R_FAILED(result)) {
+        if (turned_off) {
+            wireless.turn_on();
+        }
         ftp::Server::unblock_transfers();
         app.show(DialogContent::message("Error", sys::error_text("Failed to launch title.", result)));
         return;
@@ -133,16 +137,16 @@ void launch(App& app, const Target& target) {
 }
 
 // Launching closes the app and its servers, so it asks only when that stops an FTP transfer.
-void start_launch(App& app, const Target& target) {
+void start_launch(App& app, sys::Wireless& wireless, const Target& target) {
     if (ftp::Server::block_transfers()) {
-        launch(app, target);
+        launch(app, wireless, target);
         return;
     }
     app.show(DialogContent::yes_no(
                  "Launch", "An FTP transfer is running. Launching this title will stop it. Launch anyway?"),
-             [&app, target](int answer) {
+             [&app, &wireless, target](int answer) {
                  if (answer == Dialog::kYes) {
-                     launch(app, target);
+                     launch(app, wireless, target);
                  }
              });
 }
@@ -174,8 +178,8 @@ void draw_loading(Canvas& canvas, const TitleList::Progress& progress) {
 
 }  // namespace
 
-TitlesScreen::TitlesScreen(TitleList& list, const sys::SettingsStore& settings)
-    : list_(list), settings_(settings), grid_(kGridArea) {
+TitlesScreen::TitlesScreen(TitleList& list, const sys::SettingsStore& settings, sys::Wireless& wireless)
+    : list_(list), settings_(settings), wireless_(wireless), grid_(kGridArea) {
     apply_settings();
     list_.refresh();
 }
@@ -221,16 +225,31 @@ void TitlesScreen::open_actions(App& app) {
     // The list can change while the dialogs are open, so they keep their own copy.
     const Target target = {.id = title->id, .media = title->media, .name = title->list_name};
 
-    std::vector<std::string> options = {"Launch"};
+    const bool on_card = target.media == MEDIATYPE_GAME_CARD;
+    std::vector<std::string> options;
+    std::vector<int> actions;
+    if (on_card || titles::is_launchable(target.id)) {
+        options.emplace_back("Launch");
+        actions.push_back(kLaunch);
+    }
     // Without its system titles the console can stop working.
-    if (target.media != MEDIATYPE_GAME_CARD && !titles::is_system_title(target.id)) {
+    if (!on_card && !titles::is_system_title(target.id)) {
         options.insert(options.end(), {"Delete", "Delete with ticket"});
+        actions.insert(actions.end(), {kDelete, kDeleteWithTicket});
+    }
+    if (actions.empty()) {
+        app.show(DialogContent::message(target.name, "This part of the system cannot be launched or deleted."));
+        return;
     }
 
-    app.show(DialogContent::choice(target.name, std::move(options)), [this, &app, target](int action) {
+    app.show(DialogContent::choice(target.name, std::move(options)), [this, &app, target, actions](int option) {
+        if (option == Dialog::kCancelled) {
+            return;
+        }
+        const int action = actions[option];
         switch (action) {
             case kLaunch:
-                start_launch(app, target);
+                start_launch(app, wireless_, target);
                 break;
             case kDelete:
             case kDeleteWithTicket:

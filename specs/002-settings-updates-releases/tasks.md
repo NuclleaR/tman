@@ -176,11 +176,18 @@
 - [X] T055 Check in the emulator: start, update check and exit with Wi-Fi on; an update check without Wi-Fi; and an update check when Wi-Fi connects later
 - [X] T056 The user checks on the console with wireless off before the start: Wi-Fi connects, Remote Install shows the address, and START turns wireless off again (FR-023)
 
-### For 0.1.3
+### Published in 0.1.3
 
 - [X] T057 Turn wireless off at exit without waiting for a service that the HOME Menu may hold, in `src/system/wireless.cpp` (FR-023)
 - [X] T058 Fix the hang of the console after closing the app from the HOME Menu, in `src/ui/canvas.cpp`, and check it in the emulator in the same state with the old and the new code
-- [ ] T059 The user checks on the console: closing from the HOME Menu and launching a title work after tman turned wireless on and turn it off again, as START does, and wireless that was on before the start stays on (FR-023)
+- [X] T059 The user checks on the console that closing from the HOME Menu works after tman turned wireless on, and turns it off again (FR-023)
+
+### For 0.1.4
+
+- [X] T060 Turn wireless off before a title is launched, and on again if the launch fails, in `src/system/wireless.{hpp,cpp}`, `src/ui/screens/titles_screen.{hpp,cpp}` and `src/main.cpp`, because it stayed on in 0.1.3 (FR-023)
+- [ ] T061 The user checks on the console: launching a title works after tman turned wireless on and turns it off again, START still does so too, and wireless that was on before the start stays on (FR-023)
+- [X] T062 Offer Launch only for titles that the console can launch, in `src/titles/title.hpp` and `src/ui/screens/titles_screen.cpp`, because launching an update crashed the console, and check in the emulator the menus of an application, an update, DLC, a system application and an applet (FR-025)
+- [ ] T063 The user checks on the console that an update and DLC do not offer Launch, and that a game, a system application and DSiWare still do (FR-025)
 
 ---
 

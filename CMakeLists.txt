@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(tman VERSION 0.1.3 LANGUAGES C CXX)
+project(tman VERSION 0.1.4 LANGUAGES C CXX)
 
 if(NOT NINTENDO_3DS)
 	message(FATAL_ERROR "tman builds only for the 3DS. Use: cmake --preset 3ds")

@@ -4,6 +4,7 @@
 #include <string>
 
 #include "system/settings.hpp"
+#include "system/wireless.hpp"
 #include "titles/title_list.hpp"
 #include "ui/app.hpp"
 #include "ui/widgets/icon_grid.hpp"
@@ -14,7 +15,7 @@ namespace tman::ui {
 class TitlesScreen : public Screen {
 public:
     // The settings choose the order and whether hidden titles are shown.
-    TitlesScreen(titles::TitleList& list, const sys::SettingsStore& settings);
+    TitlesScreen(titles::TitleList& list, const sys::SettingsStore& settings, sys::Wireless& wireless);
 
     void update(App& app, const Input& input) override;
     void draw_top(Canvas& canvas) override;
@@ -28,6 +29,7 @@ private:
 
     titles::TitleList& list_;
     const sys::SettingsStore& settings_;
+    sys::Wireless& wireless_;
     IconGrid grid_;
 };
 

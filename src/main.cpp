@@ -16,7 +16,7 @@
 int main(int argc, char** argv) {
     const tman::sys::Services services;
     // Goes away after everything that uses the network.
-    const tman::sys::Wireless wireless;
+    tman::sys::Wireless wireless;
     const tman::sys::TaskSystem tasks;
     tman::sys::SettingsStore settings;
     const tman::update::Package package = tman::update::running_package(argc, argv);
@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
     tman::ui::App app;
     tman::titles::TitleList titles;
 
-    auto titles_tab = std::make_unique<tman::ui::TitlesScreen>(titles, settings);
+    auto titles_tab = std::make_unique<tman::ui::TitlesScreen>(titles, settings, wireless);
     auto remote_tab = std::make_unique<tman::ui::RemoteScreen>(titles, settings);
     // The tab lives as long as the screens that App makes.
     const tman::ui::RemoteScreen& remote = *remote_tab;

@@ -2,6 +2,8 @@
 
 #include <3ds.h>
 
+#include <utility>
+
 namespace tman::sys {
 namespace {
 
@@ -20,24 +22,32 @@ Result set_wireless(bool enabled) {
 Wireless::Wireless() {
     // An Old 3DS has a switch for wireless on its side, and only that switch decides.
     bool is_new_3ds = false;
-    if (R_FAILED(APT_CheckNew3DS(&is_new_3ds)) || !is_new_3ds) {
-        return;
-    }
-
     u32 status = 0;
     const bool connected = R_SUCCEEDED(ACU_GetWifiStatus(&status)) && status != 0;
-    // The system refuses to turn on wireless that is already on, so success means that it was off.
-    turned_on_ = !connected && R_SUCCEEDED(set_wireless(true));
+    if (R_SUCCEEDED(APT_CheckNew3DS(&is_new_3ds)) && is_new_3ds && !connected) {
+        turn_on();
+    }
 }
 
 Wireless::~Wireless() {
-    if (turned_on_) {
-        // The HOME Menu can be waiting for the app to end. Do not wait for a service that it may hold:
-        // wireless then stays on.
-        srvSetBlockingPolicy(true);
-        set_wireless(false);
-        srvSetBlockingPolicy(false);
+    restore();
+}
+
+void Wireless::turn_on() {
+    // The system refuses to turn on wireless that is already on, so success means that it was off.
+    turned_on_ = R_SUCCEEDED(set_wireless(true));
+}
+
+bool Wireless::restore() {
+    if (!std::exchange(turned_on_, false)) {
+        return false;
     }
+    // The HOME Menu can be waiting for the app to end. Do not wait for a service that it may hold:
+    // wireless then stays on.
+    srvSetBlockingPolicy(true);
+    set_wireless(false);
+    srvSetBlockingPolicy(false);
+    return true;
 }
 
 }  // namespace tman::sys

@@ -108,7 +108,7 @@ The user shows the hidden system titles or changes the order of the grid.
 
 **Acceptance Scenarios**:
 
-1. **Given** showing hidden titles is on, **When** the grid is shown, **Then** it also contains the system titles that tman otherwise leaves out. They still offer only Launch and Cancel.
+1. **Given** showing hidden titles is on, **When** the grid is shown, **Then** it also contains the system titles that tman otherwise leaves out. They offer Launch only if they are applications (FR-025), and never Delete.
 2. **Given** the order by size, **When** the grid is shown, **Then** the largest titles come first.
 3. **Given** the order by installation date, **When** the grid is shown, **Then** the newest titles come first, and titles without a known date come after them.
 4. **Given** either setting changes, **When** the user returns to the Titles tab, **Then** the grid follows it, and the selected title stays selected if it is still shown.
@@ -190,6 +190,10 @@ The user opens "About" in the settings and sees the version, the project address
 **Wireless**
 
 - **FR-023**: If wireless communication is off when the app starts, the app MUST turn it on, and MUST turn it off when it closes, with START as well as from the HOME Menu or by launching a title. The app MUST close even when the console refuses this. If it was on, the app MUST leave it on. On an Old 3DS, which has a switch for wireless, the app MUST NOT change it.
+
+**Title actions**
+
+- **FR-025**: The app MUST offer Launch only for applications: games, demos, system applications, DSiWare and game cards. Updates, DLC, system data, applets and modules MUST NOT offer it. For a title without any action, the app MUST say so.
 
 ### Key Entities
 
