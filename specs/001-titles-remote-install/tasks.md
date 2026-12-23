@@ -174,9 +174,9 @@
 
 - [X] T056 [P] Write `README.md`: purpose, build, installation, use, the open FTP access warning, credits, licence
 - [X] T057 Add short transitions for tabs, selection and dialogs in `src/ui/app.cpp`, `src/ui/widgets/icon_grid.cpp` and `src/ui/widgets/dialog.cpp`
-- [ ] T058 Check on an old 3DS that the UI stays responsive during an installation and during an FTP transfer; adjust priorities in `src/system/task.cpp` and `src/ftp/ftpd_platform.cpp` if needed
+- [X] T058 Dropped on 2026-12-23, not checked: nobody has an Old 3DS for it. It was: check on an old 3DS that the UI stays responsive during an installation and during an FTP transfer; adjust priorities in `src/system/task.cpp` and `src/ftp/ftpd_platform.cpp` if needed
 - [X] T059 Check that `THIRD_PARTY.md` covers every copied or linked library, including curl, mbedTLS, zlib, libctru, citro2d and citro3d
-- [ ] T060 Run all checks in `specs/001-titles-remote-install/quickstart.md`, get the user's approval of the look (SC-008), and record deviations in `specs/001-titles-remote-install/plan.md`
+- [ ] T060 Run all checks in `specs/001-titles-remote-install/quickstart.md` except check 25 (no DS card), get the user's approval of the look (SC-008), and record deviations in `specs/001-titles-remote-install/plan.md`
 
 ---
 

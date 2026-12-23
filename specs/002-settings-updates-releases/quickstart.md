@@ -31,7 +31,7 @@ Build and install as in [the quickstart of 001](../001-titles-remote-install/qui
 | 17 | Open an older version with a newer release published | The gear gets a mark, no dialog | C |
 | 18 | Check for updates with the newest version, and without Wi-Fi | "Latest" and a reason | E, C |
 | 19 | Update the CIA, open tman again | The header shows the new version, settings are kept (SC-005) | C |
-| 20 | Update the 3DSX; repeat and cut the connection during the download | New version; the old file still starts (SC-006) | E, C |
+| 20 | Update the 3DSX; repeat and cut the connection during the download | New version; the old file still starts (SC-006) | E |
 | 21 | Turn off the check at start | No request to GitHub at start | E |
 | 22 | Open "About" | Same authors and licences as `THIRD_PARTY.md` | E |
 

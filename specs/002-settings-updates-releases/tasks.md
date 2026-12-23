@@ -150,9 +150,9 @@
 
 **Purpose**: The checks that need the user's console
 
-- [ ] T044 The user installs the release by its QR code (quickstart check 16)
+- [X] T044 The user installs the release by its QR code (quickstart check 16)
 - [ ] T045 The user checks the settings, the servers, the hints and the grid (quickstart checks 1, 2, 5 to 13)
-- [ ] T046 Publish a second version, and the user updates the CIA and the 3DSX from the app (quickstart checks 17 to 20)
+- [ ] T046 Publish a second version, and the user updates the CIA from the app (quickstart checks 17 to 19). The 3DSX is checked only in the emulator (T030), because the user does not use it
 - [ ] T047 Record deviations and confirmations in `specs/002-settings-updates-releases/plan.md`
 
 ---
