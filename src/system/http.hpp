@@ -23,6 +23,10 @@ struct DownloadCallbacks {
 
 Result download(const std::string& url, u32 block_size, const DownloadCallbacks& callbacks);
 
+// Follows redirects and returns the last address, without its content.
+// check_running is optional. A failed result stops the request, when the system service is not used.
+Result find_redirect_target(const std::string& url, std::string& target, const std::function<Result()>& check_running);
+
 // Adds the title's seed from /fbi/seed, or from Nintendo's server when there is no file.
 Result install_seed(u64 title_id);
 

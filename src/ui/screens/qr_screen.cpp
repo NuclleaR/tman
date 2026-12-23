@@ -139,4 +139,8 @@ void QrScreen::draw_bottom(Canvas& canvas) {
     close_.draw(canvas, false, close_held_);
 }
 
+std::string QrScreen::hints() const {
+    return "X: Switch camera, B: Close";
+}
+
 }  // namespace tman::ui

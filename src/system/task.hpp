@@ -31,6 +31,7 @@ public:
     static constexpr int kInstallPriority = 0x18;
     static constexpr int kListPriority = 0x19;
     static constexpr int kCameraPriority = 0x1A;
+    static constexpr int kBackgroundPriority = 0x1A;
     static constexpr int kAppCore = 0;
     static constexpr int kSystemCore = 1;
 

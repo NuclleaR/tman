@@ -174,11 +174,19 @@ void draw_loading(Canvas& canvas, const TitleList::Progress& progress) {
 
 }  // namespace
 
-TitlesScreen::TitlesScreen(TitleList& list) : list_(list), grid_(kGridArea) {
+TitlesScreen::TitlesScreen(TitleList& list, const sys::SettingsStore& settings)
+    : list_(list), settings_(settings), grid_(kGridArea) {
+    apply_settings();
     list_.refresh();
 }
 
+void TitlesScreen::apply_settings() {
+    const sys::Settings& settings = settings_.get();
+    list_.set_view({.show_hidden = settings.show_hidden_titles, .order = settings.title_order});
+}
+
 void TitlesScreen::update(App& app, const Input& input) {
+    apply_settings();
     const TitleList::State before = list_.state();
     list_.update();
     if (before == TitleList::State::Loading && list_.state() == TitleList::State::Failed) {
@@ -267,8 +275,19 @@ void TitlesScreen::draw_bottom(Canvas& canvas) {
         list_.state() == TitleList::State::Failed ? "Titles could not be loaded. Press X to retry." : "No titles";
 
     grid_.draw(
-        canvas, titles.size(), list_.selected_index(), [&](std::size_t index) { return titles[index].icon.get(); },
+        canvas, titles.size(), [&](std::size_t index) { return titles[index].icon.get(); },
         message);
+}
+
+std::string TitlesScreen::hints() const {
+    std::string hints = "SELECT: Settings, START: Exit";
+    if (list_.state() != TitleList::State::Loading) {
+        hints.insert(0, "X: Refresh, ");
+        if (list_.selected() != nullptr) {
+            hints.insert(0, "A: Actions, ");
+        }
+    }
+    return hints;
 }
 
 }  // namespace tman::ui

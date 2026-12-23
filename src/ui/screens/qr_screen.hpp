@@ -28,6 +28,7 @@ public:
     void update(App& app, const Input& input) override;
     void draw_top(Canvas& canvas) override;
     void draw_bottom(Canvas& canvas) override;
+    std::string hints() const override;
 
 private:
     struct QuircDeleter {

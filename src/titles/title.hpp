@@ -5,8 +5,10 @@
 #include <strings.h>
 
 #include <memory>
+#include <optional>
 #include <string>
 
+#include "system/settings.hpp"
 #include "system/text.hpp"
 #include "system/texture.hpp"
 
@@ -20,6 +22,10 @@ struct Title {
     u16 version = 0;
     std::string product_code;
     u64 size = 0;
+    // Only its order matters: a later date is larger. Read only for a list in this order.
+    std::optional<u64> installed_at;
+    // A part of the firmware that has nothing to show.
+    bool hidden = false;
 
     // The name for lists and the grid order. The title ID when the title has no name.
     std::string list_name;
@@ -45,7 +51,7 @@ constexpr bool is_system_title(u64 id) {
 }
 
 // Game card, SD, NAND; 3DS before DS; titles with a name first; then the name without case.
-inline bool comes_before(const Title& a, const Title& b) {
+inline bool comes_before_by_name(const Title& a, const Title& b) {
     if (a.media != b.media) {
         return a.media > b.media;
     }
@@ -58,6 +64,17 @@ inline bool comes_before(const Title& a, const Title& b) {
         return a_named;
     }
     return strcasecmp(a.list_name.c_str(), b.list_name.c_str()) < 0;
+}
+
+// Largest or newest first. Equal titles, and those without a date, keep the order by name.
+inline bool comes_before(const Title& a, const Title& b, sys::TitleOrder order) {
+    if (order == sys::TitleOrder::Size && a.size != b.size) {
+        return a.size > b.size;
+    }
+    if (order == sys::TitleOrder::Date && a.installed_at != b.installed_at) {
+        return a.installed_at > b.installed_at;
+    }
+    return comes_before_by_name(a, b);
 }
 
 }  // namespace tman::titles

@@ -128,3 +128,4 @@ Each step ends with something visible in the emulator or on the console.
 - 2026-12-22: Real game cards stay unchecked, because the user has none: a DS card (quickstart check 25) and a 3DS card. A 3DS card image passed in Azahar.
 - 2026-12-22: On the user's decision, system titles cannot be deleted. FBI allows it. A system title has the category bit 0x0010, or 0x8000 with 0x0001 for DS titles (3dbrew, "Title list"). DSiWare stays deletable.
 - 2026-12-22: Installation of firmware titles (T034) is migrated but not tested, because a test would change the console's firmware.
+- 2026-12-23: T057: the line under the tabs and the frame in the grid slide to the new place, and a dialog rises while the screen gets darker, in about 0.15 s. The contract gives no time, so the user must approve it on the console. The code is in `src/ui/transition.hpp`, the toolbar, the grid and the dialog, not in `src/ui/app.cpp` alone.

@@ -79,15 +79,15 @@
 
 **Independent Test**: Install an older version, publish a newer one, update from the settings, and check the version in the header.
 
-- [ ] T022 [P] [US3] Add a function that follows redirects and returns the last address, with the same curl fallback as `download()`, to `src/system/http.{hpp,cpp}` (research R1)
-- [ ] T023 [P] [US3] Add reading `v<major>.<minor>.<patch>` and comparing versions to `src/system/version.{hpp,cpp}` (research R2)
-- [ ] T024 [US3] Create `src/update/update_check.{hpp,cpp}`: a background job with the states and transitions of `data-model.md` `UpdateState`, and one constant for the project's address (after T022, T023)
-- [ ] T025 [US3] Start the check after the first frame when the setting is on and Wi-Fi works, and show the mark on the gear, in `src/main.cpp`, `src/ui/app.{hpp,cpp}` and `src/ui/widgets/toolbar.{hpp,cpp}` (after T024)
-- [ ] T026 [US3] Add the rows "Check for updates at start" and "Check for updates" to `src/ui/screens/settings_screen.cpp` (after T024)
-- [ ] T027 [US3] Update a CIA through `src/ui/screens/install_screen.{hpp,cpp}` with the update's own question and success message from `contracts/ui.md`; the refusal during an FTP transfer stays (after T026)
-- [ ] T028 [US3] Create `src/update/replace_3dsx.{hpp,cpp}`: download to `<file>.new`, rename as in research R3, and restore the old name when a rename fails; detect the package and the path from `argv[0]` in `src/main.cpp` (after T005)
-- [ ] T029 [US3] Show the 3DSX update with progress and Cancel, using the existing installation screen, and refuse a copy that is not on the SD card, in `src/ui/screens/settings_screen.cpp` and `src/ui/screens/install_screen.{hpp,cpp}` (after T027, T028)
-- [ ] T030 [US3] Check in the emulator with a temporary build that asks a local server: quickstart checks 18, 20 and 21, a newer and an older published version, a release without the file, and an address without releases
+- [X] T022 [P] [US3] Add a function that follows redirects and returns the last address, with the same curl fallback as `download()`, to `src/system/http.{hpp,cpp}` (research R1)
+- [X] T023 [P] [US3] Add reading `v<major>.<minor>.<patch>` and comparing versions to `src/system/version.{hpp,cpp}` (research R2)
+- [X] T024 [US3] Create `src/update/update_check.{hpp,cpp}`: a background job with the states and transitions of `data-model.md` `UpdateState`, and one constant for the project's address (after T022, T023)
+- [X] T025 [US3] Start the check after the first frame when the setting is on and Wi-Fi works, and show the mark on the gear, in `src/main.cpp`, `src/ui/app.{hpp,cpp}` and `src/ui/widgets/toolbar.{hpp,cpp}` (after T024)
+- [X] T026 [US3] Add the rows "Check for updates at start" and "Check for updates" to `src/ui/screens/settings_screen.cpp` (after T024)
+- [X] T027 [US3] Update a CIA through `src/ui/screens/install_screen.{hpp,cpp}` with the update's own question and success message from `contracts/ui.md`; the refusal during an FTP transfer stays (after T026)
+- [X] T028 [US3] Create `src/update/replace_3dsx.{hpp,cpp}`: download to `<file>.new`, rename as in research R3, and restore the old name when a rename fails; detect the package and the path from `argv[0]` in `src/main.cpp` (after T005)
+- [X] T029 [US3] Show the 3DSX update with progress and Cancel, using the existing installation screen, and refuse a copy that is not on the SD card, in `src/ui/screens/settings_screen.cpp` and `src/ui/screens/install_screen.{hpp,cpp}` (after T027, T028)
+- [X] T030 [US3] Check in the emulator with a temporary build that asks a local server: quickstart checks 18, 20 and 21, a newer and an older published version, a release without the file, and an address without releases
 
 **Checkpoint**: The app can update itself from a test server.
 
@@ -99,9 +99,9 @@
 
 **Independent Test**: Open every screen and compare the bar with what the buttons do.
 
-- [ ] T031 [US4] Return the texts from `contracts/ui.md` in all files of `src/ui/screens/`, changing with the state (loading titles, folder or CIA file)
-- [ ] T032 [US4] Show the dialog's own hints while a dialog is open, in `src/ui/widgets/dialog.{hpp,cpp}` and `src/ui/app.cpp`
-- [ ] T033 [US4] Check in the emulator: quickstart checks 10 and 11 on every screen and dialog
+- [X] T031 [US4] Return the texts from `contracts/ui.md` in all files of `src/ui/screens/`, changing with the state (loading titles, folder or CIA file)
+- [X] T032 [US4] Show the dialog's own hints while a dialog is open, in `src/ui/widgets/dialog.{hpp,cpp}` and `src/ui/app.cpp`
+- [X] T033 [US4] Check in the emulator: quickstart checks 10 and 11 on every screen and dialog
 
 **Checkpoint**: Each listed button does what the bar says.
 
@@ -113,11 +113,11 @@
 
 **Independent Test**: Turn on the hidden titles and find a module; order by size and compare the first titles.
 
-- [ ] T034 [P] [US5] Add reading the date of a file and the console's folder in `Nintendo 3DS` to `src/system/fs.{hpp,cpp}` (research R9)
-- [ ] T035 [US5] Keep the hidden titles in the list with a mark, and read the installation date (`data-model.md` `Title.hidden`, `Title.installed_at`), in `src/titles/title.hpp` and `src/titles/title_list.{hpp,cpp}` (after T034)
-- [ ] T036 [US5] Order and filter the grid as in `data-model.md` "Grid order", and keep the selected title, in `src/titles/title_list.{hpp,cpp}` and `src/ui/screens/titles_screen.{hpp,cpp}` (after T035)
-- [ ] T037 [US5] Add the rows "Show hidden titles" and "Sort titles by" to `src/ui/screens/settings_screen.cpp` (after T036)
-- [ ] T038 [US5] Check in the emulator: quickstart checks 12 and 13, and that loading does not take noticeably longer because of the dates
+- [X] T034 [P] [US5] Add reading the date of a file and the console's folder in `Nintendo 3DS` to `src/system/fs.{hpp,cpp}` (research R9)
+- [X] T035 [US5] Keep the hidden titles in the list with a mark, and read the installation date (`data-model.md` `Title.hidden`, `Title.installed_at`), in `src/titles/title.hpp` and `src/titles/title_list.{hpp,cpp}` (after T034)
+- [X] T036 [US5] Order and filter the grid as in `data-model.md` "Grid order", and keep the selected title, in `src/titles/title_list.{hpp,cpp}` and `src/ui/screens/titles_screen.{hpp,cpp}` (after T035)
+- [X] T037 [US5] Add the rows "Show hidden titles" and "Sort titles by" to `src/ui/screens/settings_screen.cpp` (after T036)
+- [X] T038 [US5] Check in the emulator: quickstart checks 12 and 13, and that loading does not take noticeably longer because of the dates
 
 **Checkpoint**: The grid follows the settings.
 
@@ -129,8 +129,8 @@
 
 **Independent Test**: Compare "About" with `THIRD_PARTY.md`.
 
-- [ ] T039 [US6] Create `src/ui/screens/about_screen.{hpp,cpp}` with the content from `contracts/ui.md`, and open it from `src/ui/screens/settings_screen.cpp` (after T059 of feature 001, which checks `THIRD_PARTY.md`)
-- [ ] T040 [US6] Check in the emulator: quickstart check 22
+- [X] T039 [US6] Create `src/ui/screens/about_screen.{hpp,cpp}` with the content from `contracts/ui.md`, and open it from `src/ui/screens/settings_screen.cpp` (after T059 of feature 001, which checks `THIRD_PARTY.md`)
+- [X] T040 [US6] Check in the emulator: quickstart check 22
 
 **Checkpoint**: All stories work in the emulator.
 
@@ -140,7 +140,7 @@
 
 **Purpose**: The checks that need GitHub. The user must approve each push of a commit or a tag.
 
-- [ ] T041 Describe the settings, the update and the way to publish a version in `README.md` (after T056 of feature 001)
+- [X] T041 Describe the settings, the update and the way to publish a version in `README.md` (after T056 of feature 001)
 - [ ] T042 Push a tag on another branch and a tag with a wrong version, see that both runs fail with the reason and create no release, and delete the test tags (quickstart check 14)
 - [ ] T043 Publish the first version by its tag and check the release's files and notes (quickstart check 15)
 

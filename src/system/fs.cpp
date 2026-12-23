@@ -4,8 +4,39 @@
 #include <strings.h>
 
 #include <algorithm>
+#include <array>
+
+#include "system/text.hpp"
 
 namespace tman::sys {
+namespace {
+
+// The folder in the parent whose name is an ID of 32 digits. Empty when there is none or more than one.
+std::string only_id_folder(FS_Archive archive, const std::string& parent) {
+    constexpr std::size_t kIdLength = 32;
+
+    const Utf16Path path(parent);
+    Directory directory;
+    if (R_FAILED(FSUSER_OpenDirectory(directory.out(), archive, path.get()))) {
+        return {};
+    }
+    std::string found;
+    FS_DirectoryEntry entry;
+    u32 count = 0;
+    while (R_SUCCEEDED(FSDIR_Read(directory.get(), &count, 1, &entry)) && count > 0) {
+        const std::string name = to_utf8(entry.name);
+        if ((entry.attributes & FS_ATTRIBUTE_DIRECTORY) == 0 || name.size() != kIdLength) {
+            continue;
+        }
+        if (!found.empty()) {
+            return {};
+        }
+        found = parent + "/" + name;
+    }
+    return found;
+}
+
+}  // namespace
 
 Utf16Path::Utf16Path(std::string_view path) {
     const std::string terminated(path);
@@ -84,6 +115,33 @@ Result ensure_directory(FS_Archive archive, std::string_view path) {
     const Utf16Path fs_path(path);
     FSUSER_DeleteFile(archive, fs_path.get());
     return FSUSER_CreateDirectory(archive, fs_path.get(), 0);
+}
+
+std::optional<u64> file_time(FS_Archive archive, std::string_view path) {
+    const Utf16Path fs_path(path);
+    const FS_Path input = fs_path.get();
+    u64 time = 0;
+    const Result result = FSUSER_ControlArchive(archive, ARCHIVE_ACTION_GET_TIMESTAMP, const_cast<void*>(input.data),
+                                                input.size, &time, sizeof(time));
+    return R_SUCCEEDED(result) && time != 0 ? std::optional(time) : std::nullopt;
+}
+
+std::string console_folder(FS_Archive sd) {
+    std::array<u16, 0x100> path{};
+    if (R_SUCCEEDED(FSUSER_GetSdmcCtrRootPath(reinterpret_cast<u8*>(path.data()), sizeof(path) - sizeof(u16)))) {
+        // Without the name of the device, such as "sdmc:", and a slash at the end.
+        std::string folder = to_utf8(path);
+        folder.erase(0, std::min(folder.find('/'), folder.size()));
+        while (folder.ends_with('/')) {
+            folder.pop_back();
+        }
+        if (!folder.empty() && is_directory(sd, folder)) {
+            return folder;
+        }
+    }
+    // The system did not tell it. An SD card from one console has only one folder.
+    const std::string console = only_id_folder(sd, "/Nintendo 3DS");
+    return console.empty() ? std::string() : only_id_folder(sd, console);
 }
 
 FS_MediaType title_destination(u64 title_id) {

@@ -11,6 +11,12 @@
 
 namespace tman::sys {
 
+// Connecting: the system did not answer the request for a connection yet.
+enum class WifiState { Connecting, Disconnected, Connected };
+
+// The first call asks the system to connect. Safe to call from any thread.
+WifiState wifi_state();
+
 // The console's address, or nothing without a Wi-Fi connection. Safe to call from any thread.
 std::optional<in_addr_t> network_address();
 

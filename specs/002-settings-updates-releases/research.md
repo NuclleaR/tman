@@ -7,7 +7,7 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 - **Decision**: Request `https://github.com/NuclleaR/tman/releases/latest` and read the address that the redirect ends at: `/releases/tag/v<version>`. An address that ends at `/releases` means that nothing is published.
 - **Rationale**: Checked on 2026-12-22: `3DSaveSync` redirects to `/releases/tag/v0.2.1`, and `tman`, without releases, to `/releases`. It needs no JSON parser, so no new dependency, and the API's request limit does not apply. The page leaves out drafts and pre-releases.
 - **Alternatives considered**: FBI asks `api.github.com` and parses JSON with jansson. That adds a library for one field.
-- **Code**: `src/system/http.*` gets a function that follows redirects and returns the last address without reading the page. It uses the same system service and the same curl fallback as `download()`.
+- **Code**: `src/system/http.*` gets a function that follows redirects with `HEAD` requests and returns the last address, so no page is loaded. Checked in the emulator on 2026-12-23 with both repositories. It uses the same system service and the same curl fallback as `download()`.
 
 ## R2. Comparing versions
 
@@ -19,9 +19,9 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 
 - **Decision for CIA**: Give `releases/download/v<version>/tman.cia` to the existing link installation, which has progress, Cancel, "Retry?" and the exclusion of FTP transfers.
 - **Rationale**: FBI updates itself in the same way with `action_install_url`, while it runs.
-- **Known limit**: As for every title, the old version is removed before the new one is written. After a cancelled or failed update the running app can try again, but if the user closes it, tman is no longer installed. The confirmation must say this.
+- **Known limit**: The installation does not delete the title of the running app first, unlike other titles (from FBI). What the system keeps of the old version after a cancelled or failed update is not known. So the confirmation says not to close tman after a failure, but to try again.
 - **Alternative considered**: Download the whole CIA to the SD card first, then install that file. It removes the risk of a lost connection, but not of a full card. It needs a new two-step flow. Rejected for now, because FBI's way is known to work.
-- **Decision for 3DSX**: Download to `<file>.new`, then rename the old file to `<file>.old`, the new one to `<file>`, and delete `<file>.old`. If a rename fails, the old name is restored.
+- **Decision for 3DSX**: Download to `<file>.new`, then rename the old file to `<file>.old`, the new one to `<file>`, and delete `<file>.old`. If a rename fails, the old name is restored. The size in the 3DSX header is compared with the written size, because a compressed download does not tell its full size.
 - **Rationale**: FBI writes over the running 3DSX directly, so a cut download leaves a broken file. FR-018 forbids that. The file is not open while the app runs, because tman has no RomFS.
 - **Which package runs**: `envIsHomebrew()`. The path is `argv[0]`. A path that is not on the SD card, for example from `3dslink`, cannot be updated, and the app says so.
 
@@ -61,6 +61,9 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 
 - **Finding**: `AM_TitleEntry` has no date. The SD card's file system keeps the time of the last change of each file, and `archive_getmtime()` reads it.
 - **Decision**: Use the date of the title's `.tmd` file in `Nintendo 3DS/<id0>/<id1>/title/<high>/<low>/content/`. `FSUSER_GetSdmcCtrRootPath()` gives the folder of this console. Titles in system memory and game cards have no date.
+- **Fallback**: When the system does not tell the folder, and `Nintendo 3DS` has only one, that one is used.
+- **Cost**: In the emulator, reading the dates doubled the loading time (1.2 s of 2.6 s for 25 titles). So the dates are read only for the order by date.
+- **Not checked**: Azahar has neither `GetSdmcCtrRootPath` nor the time of files, and no document with the exact form of the path was found. The console must confirm both calls (T045).
 - **Checked on the console by FTP (2026-12-22)**: the files have real dates. Title `000400000007AF00` has 2026-11-09 23:43:28 for its `.tmd` and 23:43:30 for its `.app` files.
   Title `00040000001A4900` has 2026-12-21 00:32:20 for all of them. The titles have different dates, so the date does not come from one copy of the whole SD card. The date order stays in the plan.
 - **Limit**: If the user copies the SD card with a tool that does not keep the dates, the titles on it get the date of the copy.

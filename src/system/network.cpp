@@ -40,7 +40,7 @@ Result request_connection(Handle event) {
     return result;
 }
 
-bool wifi_connected(State& shared) {
+WifiState wifi_state(State& shared) {
     if (!shared.connect_requested) {
         shared.connect_requested = true;
         // Without an answer to wait for, the Wi-Fi status alone decides, as in FBI.
@@ -52,13 +52,13 @@ bool wifi_connected(State& shared) {
 
     if (shared.connected) {
         if (svcWaitSynchronization(shared.connected.get(), 0) != 0) {
-            return false;
+            return WifiState::Connecting;
         }
         shared.connected.reset();
     }
 
     u32 status = 0;
-    return R_SUCCEEDED(ACU_GetWifiStatus(&status)) && status != 0;
+    return R_SUCCEEDED(ACU_GetWifiStatus(&status)) && status != 0 ? WifiState::Connected : WifiState::Disconnected;
 }
 
 bool lock_ndm() {
@@ -83,10 +83,16 @@ void unlock_ndm() {
 
 }  // namespace
 
+WifiState wifi_state() {
+    State& shared = state();
+    const LockGuard guard(shared.lock);
+    return wifi_state(shared);
+}
+
 std::optional<in_addr_t> network_address() {
     State& shared = state();
     const LockGuard guard(shared.lock);
-    if (!wifi_connected(shared)) {
+    if (wifi_state(shared) != WifiState::Connected) {
         return std::nullopt;
     }
     const in_addr_t address = static_cast<in_addr_t>(gethostid());

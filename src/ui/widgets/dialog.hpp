@@ -36,6 +36,8 @@ public:
     // Returns the option index or kCancelled when the user answered.
     std::optional<int> update(const Input& input);
     void draw(Canvas& canvas);
+    // The buttons that work, for the bar at the bottom.
+    std::string hints() const;
 
 private:
     struct Layout {
@@ -53,6 +55,8 @@ private:
     // Needs text measurement, so the first draw fills it.
     std::optional<Layout> layout_;
     std::size_t selected_ = 0;
+    // From 0 to 1 while the dialog appears.
+    float shown_ = 0;
     std::optional<std::size_t> held_;
     // False while the stylus is still down from before the dialog appeared.
     bool accepts_touch_ = false;

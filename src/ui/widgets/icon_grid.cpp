@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "ui/transition.hpp"
 #include "ui/widgets/scroll_bar.hpp"
 
 namespace tman::ui {
@@ -45,17 +46,25 @@ void IconGrid::scroll_to(std::size_t index) {
     }
 }
 
+void IconGrid::move_frame(std::size_t index) {
+    const Rect target = cell(index);
+    const Point wanted = {target.x, target.y + scroll_};
+    frame_ = frame_ ? Point{approach(frame_->x, wanted.x), approach(frame_->y, wanted.y)} : wanted;
+}
+
 IconGrid::Event IconGrid::update(const Input& input, std::size_t count, std::size_t selected) {
     Event event;
     if (count == 0) {
         scroll_ = 0;
         shown_selection_ = 0;
+        frame_.reset();
         return event;
     }
 
     // Titles were added above the selected one, or it was restored after a refresh.
     if (selected != shown_selection_) {
         scroll_to(selected);
+        frame_.reset();
     }
 
     std::size_t target = selected;
@@ -89,10 +98,11 @@ IconGrid::Event IconGrid::update(const Input& input, std::size_t count, std::siz
     event.activate = event.activate || input.button(KEY_A);
     shown_selection_ = target;
     scroll_ = std::clamp(scroll_, 0.0f, max_scroll(count));
+    move_frame(target);
     return event;
 }
 
-void IconGrid::draw(Canvas& canvas, std::size_t count, std::size_t selected, const IconSource& icon_of,
+void IconGrid::draw(Canvas& canvas, std::size_t count, const IconSource& icon_of,
                     std::string_view empty_message) const {
     if (count == 0) {
         canvas.text(empty_message, area_.x + area_.w / 2, area_.y + area_.h / 2 - 8, theme::kTextBody,
@@ -102,15 +112,16 @@ void IconGrid::draw(Canvas& canvas, std::size_t count, std::size_t selected, con
 
     const Canvas::Clip clip(canvas, area_);
 
+    if (frame_) {
+        const Rect frame = {frame_->x, frame_->y - scroll_, kCellSize, kCellSize};
+        canvas.rounded_rect(frame.inset(1), theme::kAccent);
+        canvas.rounded_rect(frame.inset(3), theme::kBackground, theme::kRadius - 2);
+    }
+
     for (std::size_t i = 0; i < count; i++) {
         const Rect area = cell(i);
         if (area.bottom() <= area_.y || area.y >= area_.bottom()) {
             continue;
-        }
-
-        if (i == selected) {
-            canvas.rounded_rect(area.inset(1), theme::kAccent);
-            canvas.rounded_rect(area.inset(3), theme::kBackground, theme::kRadius - 2);
         }
 
         const sys::Texture* icon = icon_of(i);

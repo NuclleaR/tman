@@ -1,6 +1,8 @@
 // File details migrated from FBI (source/fbi/task/uitask.c), MIT, Copyright (C) 2015-2019 Steveice10.
 #pragma once
 
+#include <string>
+
 #include "install/sd_browser.hpp"
 #include "titles/title_list.hpp"
 #include "ui/app.hpp"
@@ -17,6 +19,7 @@ public:
     void update(App& app, const Input& input) override;
     void draw_top(Canvas& canvas) override;
     void draw_bottom(Canvas& canvas) override;
+    std::string hints() const override;
 
 private:
     void go_back(App& app);

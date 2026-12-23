@@ -3,6 +3,7 @@
 
 #include <3ds.h>
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -30,6 +31,11 @@ Result delete_sd_file(std::string_view path);
 Result replace_sd_file(const std::string& new_path, const std::string& path);
 bool is_directory(FS_Archive archive, std::string_view path);
 Result ensure_directory(FS_Archive archive, std::string_view path);
+
+// When a file was changed, in milliseconds. Empty when the system does not tell it.
+std::optional<u64> file_time(FS_Archive archive, std::string_view path);
+// This console's folder on the SD card, "/Nintendo 3DS/<id0>/<id1>". Empty when it is not known.
+std::string console_folder(FS_Archive sd);
 
 // Where the system installs a title: NAND for system and DSiWare titles, else SD.
 FS_MediaType title_destination(u64 title_id);

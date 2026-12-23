@@ -51,7 +51,7 @@ Transitions: `not checked` → `checking` → `latest installed`, `available` or
 
 ## Title (change to 001)
 
-- New: `installed_at`, empty when it is not known.
+- New: `installed_at`, empty when it is not known. Read only when title_order is date, because it makes loading slower. Choosing date loads the list again.
 - New: `hidden`, for the system titles that 001 leaves out. The list always reads them, and the grid shows them only when show_hidden_titles is on.
 
 ## Grid order

@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "install/data_operation.hpp"
 #include "install/install_request.hpp"
@@ -19,20 +20,42 @@ namespace tman::ui {
 void confirm_install(App& app, install::InstallRequest request, const std::string& question,
                      std::function<void(bool installed)> on_end);
 
+// A new version of tman itself.
+struct UpdateRequest {
+    std::string link;
+    // The 3DSX to replace. Empty for a CIA.
+    std::string homebrew_path;
+    std::string question;
+    std::string success;
+};
+
+// The same for an update of tman.
+void confirm_update(App& app, UpdateRequest request, std::function<void(bool installed)> on_end);
+
 // Shows a running installation and closes itself at the end.
 class InstallScreen : public Screen {
 public:
-    InstallScreen(App& app, install::InstallRequest request, std::function<void()> on_end);
+    struct Job {
+        install::Transfer transfer;
+        std::vector<std::string> items;
+        std::unique_ptr<install::Destination> installer;
+        std::string success;
+        // The file to delete after a successful installation, or empty.
+        std::string file_to_delete = {};
+    };
+
+    InstallScreen(App& app, Job job, std::function<void()> on_end);
 
     void on_show(App& app) override;
     void update(App& app, const Input& input) override;
     void draw_top(Canvas& canvas) override;
     void draw_bottom(Canvas& canvas) override;
+    std::string hints() const override;
 
 private:
     void finish(App& app, Result result);
 
-    // The file to delete after a successful installation, or empty.
+    std::string success_;
     std::string file_to_delete_;
     std::function<void()> on_end_;
     bool ended_ = false;

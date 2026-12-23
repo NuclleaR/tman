@@ -5,6 +5,7 @@
 #include <array>
 #include <cstring>
 #include <format>
+#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -43,6 +44,41 @@ TitleList::TitleList() {
     LightLock_Init(&lock_);
 }
 
+void TitleList::set_view(const View& view) {
+    if (view == view_) {
+        return;
+    }
+    view_ = view;
+    if (view_.order == sys::TitleOrder::Date && !with_dates_ && (state_ == State::Loading || !titles_.empty())) {
+        refresh();
+        return;
+    }
+
+    const Title* title = selected();
+    // Without a move by the user, the first title stays selected while titles load.
+    const bool keep = title != nullptr && (follow_title_ || state_ != State::Loading);
+    const Key key = keep ? Key{title->id, title->media, selected_} : Key{};
+
+    std::ranges::move(left_out_, std::back_inserter(titles_));
+    left_out_.clear();
+    const auto left_out = std::ranges::stable_partition(titles_, [this](const Title& item) { return in_view(item); });
+    std::ranges::move(left_out, std::back_inserter(left_out_));
+    titles_.erase(left_out.begin(), left_out.end());
+    std::ranges::sort(titles_, [this](const Title& a, const Title& b) { return comes_before(a, b, view_.order); });
+
+    if (!keep) {
+        selected_ = 0;
+        return;
+    }
+    const auto found = std::ranges::find_if(
+        titles_, [&](const Title& item) { return item.id == key.id && item.media == key.media; });
+    if (found != titles_.end()) {
+        selected_ = found - titles_.begin();
+    } else {
+        selected_ = titles_.empty() ? 0 : std::min(key.index, titles_.size() - 1);
+    }
+}
+
 void TitleList::refresh() {
     // Stop the old load before its results are dropped.
     worker_.cancel();
@@ -56,10 +92,12 @@ void TitleList::refresh() {
     }
 
     titles_.clear();
+    left_out_.clear();
     selected_ = 0;
     follow_title_ = false;
     done_ = 0;
     total_ = 0;
+    with_dates_ = view_.order == sys::TitleOrder::Date;
 
     const Result result =
         worker_.start([this](sys::Worker& worker) { return load(worker); }, sys::Worker::kListPriority);
@@ -102,8 +140,14 @@ void TitleList::insert(LoadedTitle loaded) {
         loaded.title.icon = sys::Texture::create(*loaded.icon);
     }
 
+    if (!in_view(loaded.title)) {
+        left_out_.push_back(std::move(loaded.title));
+        return;
+    }
+
     const bool is_wanted = wanted_ && wanted_->id == loaded.title.id && wanted_->media == loaded.title.media;
-    const auto position = std::ranges::upper_bound(titles_, loaded.title, comes_before);
+    const auto position = std::ranges::upper_bound(
+        titles_, loaded.title, [this](const Title& a, const Title& b) { return comes_before(a, b, view_.order); });
     const std::size_t index = position - titles_.begin();
     titles_.insert(position, std::move(loaded.title));
 
@@ -123,6 +167,10 @@ Result TitleList::load(sys::Worker& worker) {
         }
     }
     total_ = found.size();
+    std::optional<InstallDates> dates;
+    if (with_dates_) {
+        dates.emplace();
+    }
 
     for (const Source& source : found) {
         worker.wait_if_paused();
@@ -130,7 +178,7 @@ Result TitleList::load(sys::Worker& worker) {
             return 0;
         }
 
-        const Result result = source.is_ds ? add_ds(source.media, source.id) : add_3ds(source.media, source.id);
+        const Result result = source.is_ds ? add_ds(source.media, source.id) : add_3ds(dates ? &*dates : nullptr, source.media, source.id);
         if (R_FAILED(result)) {
             return result;
         }
@@ -177,7 +225,7 @@ Result TitleList::find_titles(FS_MediaType media, std::vector<Source>& found) {
     return 0;
 }
 
-Result TitleList::add_3ds(FS_MediaType media, u64 id) {
+Result TitleList::add_3ds(const InstallDates* dates, FS_MediaType media, u64 id) {
     AM_TitleEntry entry;
     const Result result = AM_GetTitleInfo(media, 1, &id, &entry);
     if (R_FAILED(result)) {
@@ -191,6 +239,9 @@ Result TitleList::add_3ds(FS_MediaType media, u64 id) {
     title.product_code = read_product_code(media, id);
     title.version = entry.version;
     title.size = entry.size;
+    if (dates != nullptr) {
+        title.installed_at = dates->of(media, id);
+    }
 
     static constexpr u32 kIconPath[5] = {0x00000000, 0x00000000, 0x00000002, 0x6E6F6369, 0x00000000};
     const u32 archive_path[4] = {static_cast<u32>(id), static_cast<u32>(id >> 32), media, 0x00000000};
@@ -265,11 +316,9 @@ Result TitleList::add_ds(FS_MediaType media, u64 id) {
 }
 
 void TitleList::hand_over(LoadedTitle loaded) {
-    // Modules and applets of the firmware. Other titles like these stay, so that the user can delete them.
+    // Modules and applets of the firmware. Other titles like these are not hidden, so that the user can delete them.
     const bool has_nothing = !loaded.icon && sys::is_blank(loaded.title.name);
-    if (is_system_title(loaded.title.id) && (has_nothing || loaded.icon_is_blank)) {
-        return;
-    }
+    loaded.title.hidden = is_system_title(loaded.title.id) && (has_nothing || loaded.icon_is_blank);
     const sys::LockGuard guard(lock_);
     loaded_.push_back(std::move(loaded));
 }

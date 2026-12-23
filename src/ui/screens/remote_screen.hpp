@@ -2,6 +2,7 @@
 
 #include <array>
 #include <optional>
+#include <string>
 
 #include "ftp/ftp_server.hpp"
 #include "install/remote_server.hpp"
@@ -25,6 +26,7 @@ public:
     void update(App& app, const Input& input) override;
     void draw_top(Canvas& canvas) override;
     void draw_bottom(Canvas& canvas) override;
+    std::string hints() const override;
 
 private:
     enum ButtonId { kSdFiles, kQrCode, kUrl, kServers, kButtonCount };

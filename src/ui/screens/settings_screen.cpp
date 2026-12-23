@@ -1,18 +1,24 @@
 #include "ui/screens/settings_screen.hpp"
 
 #include <array>
+#include <format>
+#include <memory>
 #include <optional>
 #include <string_view>
 #include <utility>
 
 #include "system/error.hpp"
+#include "system/version.hpp"
 #include "ui/keyboard.hpp"
+#include "ui/screens/about_screen.hpp"
+#include "ui/screens/install_screen.hpp"
 #include "ui/widgets/back_bar.hpp"
 
 namespace tman::ui {
 namespace {
 
 using sys::Settings;
+using CheckState = update::UpdateCheck::State;
 
 constexpr Rect kListArea = {0, theme::kToolbarHeight, theme::kBottomWidth, theme::kContentHeight};
 
@@ -22,12 +28,20 @@ struct RowText {
 };
 
 // In the order of SettingsScreen::Row.
-constexpr std::array<RowText, 4> kRowTexts = {{
+constexpr std::array<RowText, 9> kRowTexts = {{
     {"Remote Install port", "FBI's tools for a PC send links to port 5000. Change it only if your tool can use another one."},
     {"FTP", "Gives access to the SD card from a PC, without a password. Turn it off if you do not use it."},
     {"FTP port", "The port for the FTP client on your PC."},
     {"Start servers with the app", "When this is off, the servers start when you open the Remote Install tab."},
+    {"Show hidden titles", "Shows the parts of the system that have no name or icon. They cannot be deleted."},
+    {"Sort titles by", "Name, size with the largest first, or date of installation with the newest first."},
+    {"Check for updates at start", "Asks GitHub for a newer version of tman when the app starts. A dot on the gear shows that there is one."},
+    {"Check for updates", "Asks GitHub for a newer version of tman. You choose whether to install it."},
+    {"About", "The version, the project and its authors."},
 }};
+
+// In the order of sys::TitleOrder.
+constexpr std::array<const char*, 3> kOrderNames = {"Name", "Size", "Date"};
 
 std::string on_off(bool value) {
     return value ? "On" : "Off";
@@ -39,8 +53,15 @@ bool same_servers(const Settings& a, const Settings& b) {
 
 }  // namespace
 
-SettingsScreen::SettingsScreen(sys::SettingsStore& store, std::function<bool()> restart_needed)
-    : store_(store), restart_needed_(std::move(restart_needed)), before_(store.get()), list_(kListArea) {
+SettingsScreen::SettingsScreen(sys::SettingsStore& store, std::function<bool()> restart_needed,
+                               update::UpdateCheck& check, const update::Package& package, titles::TitleList& list)
+    : store_(store),
+      restart_needed_(std::move(restart_needed)),
+      check_(check),
+      package_(package),
+      list_of_titles_(list),
+      before_(store.get()),
+      list_(kListArea) {
     static_assert(kRowTexts.size() == kRowCount);
 }
 
@@ -81,6 +102,21 @@ void SettingsScreen::change(App& app, Row row) {
         case kStartServers:
             settings.start_servers_with_app = !settings.start_servers_with_app;
             break;
+        case kShowHidden:
+            settings.show_hidden_titles = !settings.show_hidden_titles;
+            break;
+        case kTitleOrder:
+            choose_order(app);
+            return;
+        case kCheckAtStart:
+            settings.check_updates_at_start = !settings.check_updates_at_start;
+            break;
+        case kUpdate:
+            update_app(app);
+            return;
+        case kAbout:
+            app.push(std::make_unique<AboutScreen>());
+            return;
         case kRowCount:
             return;
     }
@@ -106,6 +142,46 @@ void SettingsScreen::change_port(App& app, u16 Settings::* port, u16 other_port,
     }
 }
 
+void SettingsScreen::choose_order(App& app) {
+    app.show(DialogContent::choice("Sort titles by", {kOrderNames.begin(), kOrderNames.end()}), [this, &app](int order) {
+        if (order != Dialog::kCancelled) {
+            Settings settings = store_.get();
+            settings.title_order = static_cast<sys::TitleOrder>(order);
+            save(app, settings);
+        }
+    });
+}
+
+void SettingsScreen::update_app(App& app) {
+    if (check_.state() != CheckState::Available) {
+        check_.start();
+        return;
+    }
+    if (package_.homebrew && package_.path.empty()) {
+        app.show(DialogContent::message(
+            "Error", "This copy of tman was not started from the SD card, so it cannot be updated."));
+        return;
+    }
+
+    const std::string version = sys::to_text(check_.version());
+    std::string question = std::format("Update tman from {} to {}?", sys::to_text(sys::app_version()), version);
+    if (!package_.homebrew) {
+        question += " If the update fails, do not close tman. Try again instead.";
+    }
+    confirm_update(app,
+                   {
+                       .link = update::release_file(check_.version(), package_.homebrew ? "tman.3dsx" : "tman.cia"),
+                       .homebrew_path = package_.path,
+                       .question = std::move(question),
+                       .success = std::format("tman {} is installed. Close tman and open it again to use it.", version),
+                   },
+                   [this](bool installed) {
+                       if (installed && !package_.homebrew) {
+                           list_of_titles_.refresh();
+                       }
+                   });
+}
+
 void SettingsScreen::save(App& app, const Settings& settings) {
     const Result result = store_.save(settings);
     if (R_FAILED(result)) {
@@ -124,6 +200,27 @@ std::string SettingsScreen::value_text(Row row) const {
             return std::to_string(settings.ftp_port);
         case kStartServers:
             return on_off(settings.start_servers_with_app);
+        case kShowHidden:
+            return on_off(settings.show_hidden_titles);
+        case kTitleOrder:
+            return kOrderNames[static_cast<std::size_t>(settings.title_order)];
+        case kCheckAtStart:
+            return on_off(settings.check_updates_at_start);
+        case kUpdate:
+            switch (check_.state()) {
+                case CheckState::NotChecked:
+                    return {};
+                case CheckState::Checking:
+                    return "Checking…";
+                case CheckState::Latest:
+                    return "Latest";
+                case CheckState::Available:
+                    return std::format("{} available", sys::to_text(check_.version()));
+                case CheckState::Failed:
+                    return "Failed";
+            }
+            return {};
+        case kAbout:
         case kRowCount:
             break;
     }
@@ -136,8 +233,14 @@ void SettingsScreen::draw_top(Canvas& canvas) {
 
     const RowText& text = kRowTexts[selected_];
     canvas.text(text.name, theme::kMargin, kTop, theme::kTextTitle, theme::kText);
-    canvas.text_wrapped(text.description, theme::kMargin, kTop + 30, theme::kTopWidth - 2 * theme::kMargin,
-                        theme::kTextBody, theme::kSecondary, kMaxLines);
+    constexpr float kWidth = theme::kTopWidth - 2 * theme::kMargin;
+    constexpr float kDescription = kTop + 30;
+    const float height = canvas.text_wrapped(text.description, theme::kMargin, kDescription, kWidth, theme::kTextBody,
+                                             theme::kSecondary, kMaxLines);
+    if (selected_ == kUpdate && check_.state() == CheckState::Failed) {
+        canvas.text_wrapped(check_.error(), theme::kMargin, kDescription + height + 8, kWidth, theme::kTextBody,
+                            theme::kError, kMaxLines);
+    }
 }
 
 void SettingsScreen::draw_bottom(Canvas& canvas) {
@@ -151,7 +254,20 @@ void SettingsScreen::draw_bottom(Canvas& canvas) {
 }
 
 std::string SettingsScreen::hints() const {
-    return "A: Change, B: Back";
+    if (selected_ == kAbout) {
+        return "A: Open, B: Back";
+    }
+    if (selected_ != kUpdate) {
+        return "A: Change, B: Back";
+    }
+    switch (check_.state()) {
+        case CheckState::Checking:
+            return "B: Back";
+        case CheckState::Available:
+            return "A: Update, B: Back";
+        default:
+            return "A: Check, B: Back";
+    }
 }
 
 }  // namespace tman::ui

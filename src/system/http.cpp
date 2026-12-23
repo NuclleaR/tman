@@ -10,6 +10,7 @@
 #include <format>
 #include <memory>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "system/error.hpp"
@@ -51,9 +52,9 @@ public:
     HttpContext& operator=(const HttpContext&) = delete;
 
     // Follows redirects.
-    Result open(std::string url) {
+    Result open(std::string url, HTTPC_RequestMethod method = HTTPC_METHOD_GET) {
         for (u32 redirects = 0; redirects < kMaxRedirects; redirects++) {
-            Result result = request(url);
+            Result result = request(url, method);
             u32 status = 0;
             if (R_FAILED(result) ||
                 R_FAILED(result = httpcGetResponseStatusCodeTimeout(&http_, &status, kTimeoutNs))) {
@@ -65,6 +66,7 @@ public:
                     return kHttpErrorBase + static_cast<Result>(status);
                 }
                 start_inflate();
+                address_ = std::move(url);
                 return 0;
             }
 
@@ -79,6 +81,8 @@ public:
         return kHttpTooManyRedirects;
     }
 
+    // The last address, after the redirects.
+    const std::string& address() const { return address_; }
     Result size(u32& bytes) { return httpcGetDownloadSizeState(&http_, nullptr, &bytes); }
     bool compressed() const { return compressed_; }
 
@@ -99,8 +103,8 @@ private:
         return R_SUCCEEDED(result) || result == static_cast<Result>(HTTPC_RESULTCODE_DOWNLOADPENDING);
     }
 
-    Result request(const std::string& url) {
-        Result result = httpcOpenContext(&http_, HTTPC_METHOD_GET, url.c_str(), 1);
+    Result request(const std::string& url, HTTPC_RequestMethod method) {
+        Result result = httpcOpenContext(&http_, method, url.c_str(), 1);
         if (R_FAILED(result)) {
             return result;
         }
@@ -193,6 +197,7 @@ private:
 
     httpcContext http_{};
     bool open_ = false;
+    std::string address_;
 
     bool compressed_ = false;
     bool inflate_ended_ = false;
@@ -279,43 +284,80 @@ int on_curl_progress(void* user, curl_off_t total, curl_off_t done, curl_off_t, 
     return 0;
 }
 
+using Curl = std::unique_ptr<CURL, decltype(&curl_easy_cleanup)>;
+
+// With the options that all requests need. Can be null.
+Curl make_curl(const std::string& url) {
+    // Not safe in two threads at the same time, unlike the initialization of a static variable.
+    static const CURLcode initialized = curl_global_init(CURL_GLOBAL_DEFAULT);
+
+    Curl curl(initialized == CURLE_OK ? curl_easy_init() : nullptr, curl_easy_cleanup);
+    if (curl != nullptr) {
+        curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
+        curl_easy_setopt(curl.get(), CURLOPT_USERAGENT, kUserAgent);
+        curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, static_cast<long>(kTimeoutSeconds));
+        curl_easy_setopt(curl.get(), CURLOPT_MAXREDIRS, static_cast<long>(kMaxRedirects));
+        curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
+        curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 0L);
+        curl_easy_setopt(curl.get(), CURLOPT_HTTP_VERSION, static_cast<long>(CURL_HTTP_VERSION_2TLS));
+        curl_easy_setopt(curl.get(), CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, on_curl_progress);
+    }
+    return curl;
+}
+
+Result curl_result(CURL* curl, CURLcode code) {
+    if (code == CURLE_OK) {
+        return 0;
+    }
+    if (code == CURLE_HTTP_RETURNED_ERROR) {
+        long status = 0;
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+        return kHttpErrorBase + static_cast<Result>(status);
+    }
+    return kCurlErrorBase + static_cast<Result>(code);
+}
+
 // For servers whose TLS version the system does not support.
 Result download_curl(const std::string& url, std::span<u8> block, const DownloadCallbacks& callbacks) {
-    const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), curl_easy_cleanup);
+    const Curl curl = make_curl(url);
     if (curl == nullptr) {
         return kCurlInitFailed;
     }
 
     CurlTransfer transfer{block, callbacks};
-    curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_BUFFERSIZE, static_cast<long>(block.size()));
     curl_easy_setopt(curl.get(), CURLOPT_ACCEPT_ENCODING, "");
-    curl_easy_setopt(curl.get(), CURLOPT_USERAGENT, kUserAgent);
-    curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, static_cast<long>(kTimeoutSeconds));
-    curl_easy_setopt(curl.get(), CURLOPT_MAXREDIRS, static_cast<long>(kMaxRedirects));
-    curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
-    curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 0L);
-    curl_easy_setopt(curl.get(), CURLOPT_HTTP_VERSION, static_cast<long>(CURL_HTTP_VERSION_2TLS));
     curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, on_curl_data);
     curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
-    curl_easy_setopt(curl.get(), CURLOPT_NOPROGRESS, 0L);
-    curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, on_curl_progress);
     curl_easy_setopt(curl.get(), CURLOPT_XFERINFODATA, &transfer);
 
     const CURLcode code = curl_easy_perform(curl.get());
     if (code == CURLE_OK && transfer.filled != 0) {
         transfer.result = callbacks.on_data(block.first(transfer.filled));
     }
-    if (R_FAILED(transfer.result) || code == CURLE_OK) {
-        return transfer.result;
+    return R_FAILED(transfer.result) ? transfer.result : curl_result(curl.get(), code);
+}
+
+Result find_target_curl(const std::string& url, std::string& target, const DownloadCallbacks& callbacks) {
+    const Curl curl = make_curl(url);
+    if (curl == nullptr) {
+        return kCurlInitFailed;
     }
-    if (code == CURLE_HTTP_RETURNED_ERROR) {
-        long status = 0;
-        curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &status);
-        return kHttpErrorBase + static_cast<Result>(status);
+
+    CurlTransfer transfer{{}, callbacks};
+    curl_easy_setopt(curl.get(), CURLOPT_NOBODY, 1L);
+    curl_easy_setopt(curl.get(), CURLOPT_XFERINFODATA, &transfer);
+
+    const CURLcode code = curl_easy_perform(curl.get());
+    if (R_FAILED(transfer.result) || code != CURLE_OK) {
+        return R_FAILED(transfer.result) ? transfer.result : curl_result(curl.get(), code);
     }
-    return kCurlErrorBase + static_cast<Result>(code);
+    const char* address = nullptr;
+    curl_easy_getinfo(curl.get(), CURLINFO_EFFECTIVE_URL, &address);
+    target = address != nullptr ? address : "";
+    return 0;
 }
 
 using Seed = std::array<u8, 16>;
@@ -383,6 +425,20 @@ Result download(const std::string& url, u32 block_size, const DownloadCallbacks&
         }
     }
     return download_curl(url, block, callbacks);
+}
+
+Result find_redirect_target(const std::string& url, std::string& target, const std::function<Result()>& check_running) {
+    {
+        const auto http = std::make_unique<HttpContext>();
+        const Result result = http->open(url, HTTPC_METHOD_HEAD);
+        if (R_SUCCEEDED(result)) {
+            target = http->address();
+        }
+        if (result != kTlsVerifyFailed) {
+            return result;
+        }
+    }
+    return find_target_curl(url, target, {.on_data = {}, .check_running = check_running, .on_progress = {}});
 }
 
 Result install_seed(u64 title_id) {

@@ -28,7 +28,7 @@ public:
 
     Event update(const Input& input, std::size_t count, std::size_t selected);
     // The message appears when the grid is empty.
-    void draw(Canvas& canvas, std::size_t count, std::size_t selected, const IconSource& icon_of,
+    void draw(Canvas& canvas, std::size_t count, const IconSource& icon_of,
               std::string_view empty_message) const;
 
 private:
@@ -36,10 +36,13 @@ private:
     Rect cell(std::size_t index) const;
     std::optional<std::size_t> item_at(const Point& point, std::size_t count) const;
     void scroll_to(std::size_t index);
+    void move_frame(std::size_t index);
 
     Rect area_;
     float scroll_ = 0;
     std::size_t shown_selection_ = 0;
+    // Where the frame of the selection is, without scrolling. It follows the selection.
+    std::optional<Point> frame_;
 };
 
 }  // namespace tman::ui

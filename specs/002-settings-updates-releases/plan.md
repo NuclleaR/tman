@@ -63,11 +63,12 @@ src/
 │   ├── settings.{hpp,cpp}          # new: read, check and save
 │   ├── version.{hpp,cpp}           # parse and compare versions
 │   ├── http.{hpp,cpp}              # last address of a redirect
-│   └── fs.{hpp,cpp}                # rename a file, date of a file
+│   └── fs.{hpp,cpp}                # rename a file, date of a file, the console's folder
 ├── update/                         # new
 │   ├── update_check.{hpp,cpp}      # background check and its state
 │   └── replace_3dsx.{hpp,cpp}      # download to a new file, then rename
-├── titles/title_list.{hpp,cpp}     # hidden titles, dates, order
+├── titles/title_list.{hpp,cpp}     # hidden titles, order
+├── titles/install_dates.{hpp,cpp}  # new: dates of the titles on the SD card
 ├── install/remote_server.{hpp,cpp} # port as a parameter
 ├── ftp/ftp_server.{hpp,cpp}        # port as a parameter, Disabled
 └── ui/
@@ -97,7 +98,7 @@ The first published version should already contain step 5, so that its users can
 
 | Risk | Handling |
 |------|----------|
-| A failed CIA update leaves the console without tman | The confirmation warns; "Retry?" stays available while the app runs; the QR code of the release installs it again through FBI (R3) |
+| A failed CIA update can leave the console without tman | The confirmation warns; "Retry?" stays available while the app runs; the QR code of the release installs it again through FBI (R3) |
 | The system refuses GitHub's TLS | The existing curl fallback; check on the console (R1) |
 | GitHub changes the redirect | The check fails with a reason; the rest of the app is not affected |
 | A copied SD card gives titles the date of the copy | Accepted; new installations get the right date (R9) |
@@ -109,3 +110,8 @@ The first published version should already contain step 5, so that its users can
 - 2026-12-22: T001 needed no change in the project. The user's `PATH` has an entry with terminal colour codes, and the `[` in it breaks the list that devkitPro's CMake file builds. A fresh copy builds without that entry (research R10).
 - 2026-12-22: Until T031, only the settings screen has a text in the hint bar. The bar is empty on the other screens.
 - 2026-12-22: T017 passed in the emulator. Azahar's own keyboard window replaces the number pad and does not show the current port, so the console must confirm the number pad (T045).
+- 2026-12-23: The question before a CIA update no longer says that the old version is removed first. The code does not delete the title of the running app (research R3).
+- 2026-12-23: T030 passed in the emulator with a temporary build that reads the server's address from the SD card. Azahar starts a 3DSX without the Homebrew Launcher's data, so the build also set the path of the 3DSX. The real path from `argv[0]` and an update of the running CIA need the console (T046).
+- 2026-12-23: The hint for "Check for updates" is "A: Check" or "A: Update" instead of "A: Change", because each hint must be true (SC-007).
+- 2026-12-23: Installation dates are read only for the order by date, not always (research R9). T038 passed with a temporary build that made up the dates, because Azahar has none. In Azahar the order by date is therefore the order by name.
+- 2026-12-23: "About" also names the linked libraries, because FR-022 asks for all code that tman uses.

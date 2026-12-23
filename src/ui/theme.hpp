@@ -34,6 +34,11 @@ inline constexpr float kTextSmall = 0.45f;
 inline constexpr float kTextBody = 0.5f;
 inline constexpr float kTextTitle = 0.65f;
 
+// The colour with a part of its opacity.
+constexpr u32 faded(u32 color, float part) {
+    return (color & 0x00FFFFFF) | static_cast<u32>((color >> 24) * part) << 24;
+}
+
 constexpr float line_height(float scale) {
     return 30 * scale;
 }

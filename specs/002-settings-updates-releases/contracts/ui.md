@@ -14,13 +14,13 @@ Changes to [the UI contract of 001](../../001-titles-remote-install/contracts/ui
 
 | Screen | Text |
 |--------|------|
-| Titles | A: Actions, X: Refresh, SELECT: Settings, START: Exit |
+| Titles | A: Actions (not in an empty grid), X: Refresh, SELECT: Settings, START: Exit |
 | Titles while loading | SELECT: Settings, START: Exit |
 | Remote Install | A: Select, SELECT: Settings, START: Exit |
-| SD files | A: Open or A: Install, B: Back |
+| SD files | A: Open or A: Install, B: Back; in an empty folder only B: Back |
 | QR | X: Switch camera, B: Close |
-| Installation | B: Cancel |
-| Settings | A: Change or A: Open, B: Back |
+| Installation | B: Cancel; nothing after it is pressed |
+| Settings | A: Change, B: Back. About: A: Open. Check for updates: A: Check or A: Update, and nothing for A during a check |
 | About | B: Back |
 | Dialog | A: Select, B: Cancel; for a message only A: OK |
 
@@ -44,6 +44,8 @@ Rows in this order. The top screen shows the name of the selected row and one or
 
 The bar with "Settings" at the top of the bottom screen works as B by touch, like the path in the SD browser.
 
+"Check for updates" shows nothing before the first check, then "Checking…", "Latest", "<version> available" or "Failed". The reason of a failed check is on the top screen under the description.
+
 ## Remote Install tab
 
 - The fourth button is "Start servers", "Stop servers", or "Restart servers" when changed settings wait.
@@ -58,7 +60,7 @@ The bar with "Settings" at the top of the bottom screen works as B by touch, lik
 | Not a port | "Enter a number from 1 to 65535." | OK |
 | Same port twice | "Remote Install and FTP cannot use the same port." | OK |
 | Settings not saved | The reason | OK |
-| Update a CIA | "Update tman from <old> to <new>? The old version is removed first, so do not close tman if the update fails. Try again instead." | Yes, No |
+| Update a CIA | "Update tman from <old> to <new>? If the update fails, do not close tman. Try again instead." | Yes, No |
 | Update a 3DSX | "Update tman from <old> to <new>?" | Yes, No |
 | Update succeeded | "tman <new> is installed. Close tman and open it again to use it." | OK |
 | 3DSX not on the SD card | "This copy of tman was not started from the SD card, so it cannot be updated." | OK |
@@ -68,4 +70,4 @@ The message about the restart appears once for each visit to the settings, when 
 
 ## About
 
-Version, build time, `github.com/NuclleaR/tman`, GPL-3.0, then FBI (Steveice10, MIT), ftpd (Michael Theall, GPL-3.0) and quirc (Daniel Beer, ISC). The texts must match `THIRD_PARTY.md`.
+Version, build time, `github.com/NuclleaR/tman`, GPL-3.0, then FBI (Steveice10, MIT), ftpd (Michael Theall, GPL-3.0) and quirc (Daniel Beer, ISC). Then the names of the other libraries, and where all licences are. The texts must match `THIRD_PARTY.md`.

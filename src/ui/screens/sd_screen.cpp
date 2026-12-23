@@ -146,4 +146,12 @@ void SdScreen::draw_bottom(Canvas& canvas) {
     draw_back_bar(canvas, browser_.folder(), back_held_);
 }
 
+std::string SdScreen::hints() const {
+    const SdEntry* entry = browser_.selected();
+    if (entry == nullptr) {
+        return "B: Back";
+    }
+    return entry->kind == SdEntry::Kind::Folder ? "A: Open, B: Back" : "A: Install, B: Back";
+}
+
 }  // namespace tman::ui

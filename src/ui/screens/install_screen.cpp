@@ -3,6 +3,7 @@
 
 #include <format>
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "ftp/ftp_server.hpp"
@@ -11,6 +12,7 @@
 #include "system/error.hpp"
 #include "system/fs.hpp"
 #include "ui/widgets/progress_view.hpp"
+#include "update/replace_3dsx.hpp"
 
 namespace tman::ui {
 namespace {
@@ -26,31 +28,60 @@ install::Prompts make_prompts(App& app) {
     };
 }
 
-std::unique_ptr<install::Destination> make_installer(App& app, const install::InstallRequest& request) {
-    if (request.source == install::RequestSource::SdFile) {
-        return std::make_unique<install::FileInstaller>(request.items, make_prompts(app));
+InstallScreen::Job make_job(App& app, install::InstallRequest request) {
+    const bool from_sd = request.source == install::RequestSource::SdFile;
+    InstallScreen::Job job{
+        .transfer = from_sd ? install::Transfer::CopyFile : install::Transfer::Download,
+        .items = request.items,
+        .installer = nullptr,
+        .success = "Install finished.",
+        .file_to_delete = request.delete_file ? request.items.front() : std::string(),
+    };
+    if (from_sd) {
+        job.installer = std::make_unique<install::FileInstaller>(std::move(request.items), make_prompts(app));
+    } else {
+        job.installer = std::make_unique<install::ContentInstaller>(std::move(request.items), make_prompts(app));
     }
-    return std::make_unique<install::ContentInstaller>(request.items, make_prompts(app));
+    return job;
 }
 
-install::Transfer transfer_of(const install::InstallRequest& request) {
-    return request.source == install::RequestSource::SdFile ? install::Transfer::CopyFile
-                                                            : install::Transfer::Download;
+InstallScreen::Job make_job(App& app, UpdateRequest request) {
+    InstallScreen::Job job{
+        .transfer = install::Transfer::Download,
+        .items = {request.link},
+        .installer = nullptr,
+        .success = std::move(request.success),
+    };
+    if (request.homebrew_path.empty()) {
+        job.installer = std::make_unique<install::ContentInstaller>(job.items, make_prompts(app));
+    } else {
+        job.installer = std::make_unique<update::Replace3dsx>(std::move(request.homebrew_path));
+    }
+    return job;
+}
+
+// Blocks FTP transfers until the returned function is called. Returns nothing while a transfer runs.
+std::optional<std::function<void(bool installed)>> begin_install(App& app,
+                                                                 std::function<void(bool installed)> on_end) {
+    if (!ftp::Server::block_transfers()) {
+        on_end(false);
+        app.show(DialogContent::message("Error", "An FTP transfer is running. Try again when it ends."));
+        return std::nullopt;
+    }
+    return [on_end = std::move(on_end)](bool installed) {
+        ftp::Server::unblock_transfers();
+        on_end(installed);
+    };
 }
 
 }  // namespace
 
 void confirm_install(App& app, install::InstallRequest request, const std::string& question,
                      std::function<void(bool installed)> on_end) {
-    if (!ftp::Server::block_transfers()) {
-        on_end(false);
-        app.show(DialogContent::message("Error", "An FTP transfer is running. Try again when it ends."));
+    const auto end = begin_install(app, std::move(on_end));
+    if (!end) {
         return;
     }
-    const auto end = [on_end = std::move(on_end)](bool installed) {
-        ftp::Server::unblock_transfers();
-        on_end(installed);
-    };
 
     std::string text = question;
     for (const std::string& link : request.items) {
@@ -63,7 +94,7 @@ void confirm_install(App& app, install::InstallRequest request, const std::strin
     if (from_sd) {
         content.options = {"Install", "Install and delete", "Cancel"};
     }
-    app.show(std::move(content), [&app, request = std::move(request), end, from_sd](int answer) mutable {
+    app.show(std::move(content), [&app, request = std::move(request), end = *end, from_sd](int answer) mutable {
         constexpr int kInstall = 0;
         constexpr int kInstallAndDelete = 1;
         request.delete_file = from_sd && answer == kInstallAndDelete;
@@ -71,16 +102,32 @@ void confirm_install(App& app, install::InstallRequest request, const std::strin
             end(false);
             return;
         }
-        app.push(std::make_unique<InstallScreen>(app, request, [end] { end(true); }));
+        app.push(std::make_unique<InstallScreen>(app, make_job(app, std::move(request)), [end] { end(true); }));
     });
 }
 
-InstallScreen::InstallScreen(App& app, install::InstallRequest request, std::function<void()> on_end)
-    : file_to_delete_(request.delete_file ? request.items.front() : std::string()),
+void confirm_update(App& app, UpdateRequest request, std::function<void(bool installed)> on_end) {
+    const auto end = begin_install(app, std::move(on_end));
+    if (!end) {
+        return;
+    }
+    DialogContent content = DialogContent::yes_no("Update", request.question);
+    app.show(std::move(content), [&app, request = std::move(request), end = *end](int answer) mutable {
+        if (answer != Dialog::kYes) {
+            end(false);
+            return;
+        }
+        app.push(std::make_unique<InstallScreen>(app, make_job(app, std::move(request)), [end] { end(true); }));
+    });
+}
+
+InstallScreen::InstallScreen(App& app, Job job, std::function<void()> on_end)
+    : success_(std::move(job.success)),
+      file_to_delete_(std::move(job.file_to_delete)),
       on_end_(std::move(on_end)),
       cancel_{{theme::kMargin, 172, theme::kBottomWidth - 2 * theme::kMargin, 36}, "Cancel"},
-      installer_(make_installer(app, request)),
-      operation_(transfer_of(request), request.items, *installer_, make_prompts(app)) {}
+      installer_(std::move(job.installer)),
+      operation_(job.transfer, std::move(job.items), *installer_, make_prompts(app)) {}
 
 void InstallScreen::on_show(App& app) {
     const Result result = operation_.start();
@@ -120,7 +167,7 @@ void InstallScreen::finish(App& app, Result result) {
         app.show(DialogContent::message(
             "Error", sys::error_text("Install finished, but the CIA could not be deleted.", delete_result)));
     } else if (R_SUCCEEDED(result)) {
-        app.show(DialogContent::message("Success", "Install finished."));
+        app.show(DialogContent::message("Success", success_));
     } else if (result == sys::kCancelled) {
         app.show(DialogContent::message("Cancelled", "Installation cancelled."));
     }
@@ -143,6 +190,10 @@ void InstallScreen::draw_bottom(Canvas& canvas) {
     canvas.text(heading, theme::kMargin, 48, theme::kTextBody, theme::kText);
     draw_progress(canvas, {theme::kMargin, 82, theme::kBottomWidth - 2 * theme::kMargin, 60}, progress);
     cancel_.draw(canvas, false, cancel_held_);
+}
+
+std::string InstallScreen::hints() const {
+    return cancelling_ ? "" : "B: Cancel";
 }
 
 }  // namespace tman::ui

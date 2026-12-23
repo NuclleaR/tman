@@ -42,7 +42,13 @@ public:
 class App {
 public:
     using Answer = std::function<void(int option)>;
-    using ScreenFactory = std::function<std::unique_ptr<Screen>()>;
+
+    // The screen that SELECT and the gear open.
+    struct Settings {
+        std::function<std::unique_ptr<Screen>()> make_screen;
+        // Called after every frame. Returns whether the gear has a mark.
+        std::function<bool()> update_mark;
+    };
 
     App();
     ~App();
@@ -51,7 +57,7 @@ public:
     App& operator=(const App&) = delete;
 
     // Runs until START or until the system closes the app.
-    void run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const ScreenFactory& make_settings);
+    void run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const Settings& settings);
 
     // Main thread only. Opens a screen above the tabs, or closes the newest one after this frame.
     void push(std::unique_ptr<Screen> screen);
@@ -83,7 +89,7 @@ private:
         std::shared_ptr<WorkerQuestion> question;
     };
 
-    void update(const Input& input, const ScreenFactory& make_settings);
+    void update(const Input& input, const Settings& settings);
     void draw();
     void take_worker_questions();
     Screen& visible_screen() const;

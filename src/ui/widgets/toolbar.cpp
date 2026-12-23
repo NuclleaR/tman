@@ -1,5 +1,7 @@
 #include "ui/widgets/toolbar.hpp"
 
+#include "ui/transition.hpp"
+
 namespace tman::ui {
 namespace {
 
@@ -31,6 +33,10 @@ void Toolbar::update(const Input& input) {
     }
 }
 
+void Toolbar::animate() {
+    line_x_ = approach(line_x_, tab_area(active_).x);
+}
+
 void Toolbar::draw(Canvas& canvas) const {
     constexpr float kTextY = 6;
     constexpr float kGearSize = 16;
@@ -41,10 +47,8 @@ void Toolbar::draw(Canvas& canvas) const {
         const bool active = i == active_;
         canvas.text(labels_[i], area.x + area.w / 2, kTextY, theme::kTextBody, active ? theme::kText : theme::kSecondary,
                     Align::Center);
-        if (active) {
-            canvas.rect({area.x + 24, area.bottom() - 2, area.w - 48, 2}, theme::kAccent);
-        }
     }
+    canvas.rect({line_x_ + 24, theme::kToolbarHeight - 2, kTabsWidth / 2 - 48, 2}, theme::kAccent);
 
     canvas.text("L", 8, kTextY + 1, theme::kTextSmall, theme::kSecondary);
     canvas.text("R", kTabsWidth - 4, kTextY + 1, theme::kTextSmall, theme::kSecondary, Align::Right);
@@ -54,6 +58,10 @@ void Toolbar::draw(Canvas& canvas) const {
     }
     canvas.icon(Icon::Gear, kGearArea.x + (kGearWidth - kGearSize) / 2, (theme::kToolbarHeight - kGearSize) / 2,
                 theme::kSecondary);
+    if (settings_marked_) {
+        constexpr float kDot = 8;
+        canvas.rounded_rect({kGearArea.x + 20, 4, kDot, kDot}, theme::kAccent, kDot / 2);
+    }
 }
 
 }  // namespace tman::ui

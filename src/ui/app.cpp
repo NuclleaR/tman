@@ -12,8 +12,7 @@ App::App() {
 
 App::~App() = default;
 
-void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab,
-              const ScreenFactory& make_settings) {
+void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const Settings& settings) {
     tabs_ = {std::move(left_tab), std::move(right_tab)};
     tabs_[toolbar_.active()]->on_show(*this);
 
@@ -22,8 +21,9 @@ void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_ta
         if (!busy() && input.button(KEY_START)) {
             break;
         }
-        update(input, make_settings);
+        update(input, settings);
         draw();
+        toolbar_.mark_settings(settings.update_mark());
     }
 
     // Screens own the workers. Their destructors cancel and join them while App still exists.
@@ -83,8 +83,9 @@ void App::take_worker_questions() {
     questions_.clear();
 }
 
-void App::update(const Input& input, const ScreenFactory& make_settings) {
+void App::update(const Input& input, const Settings& settings) {
     header_.update();
+    toolbar_.animate();
     take_worker_questions();
     std::erase_if(dialogs_, [](const OpenDialog& open) { return open.question && open.question->abandoned; });
 
@@ -113,7 +114,7 @@ void App::update(const Input& input, const ScreenFactory& make_settings) {
             screen_input = &none;
         }
         if (toolbar_.settings_chosen()) {
-            push(make_settings());
+            push(settings.make_screen());
             screen_input = &none;
         }
     }
@@ -149,9 +150,12 @@ void App::draw() {
     if (stack_.empty()) {
         toolbar_.draw(canvas_);
     }
-    draw_hint_bar(canvas_, visible_screen().hints());
-    if (!dialogs_.empty()) {
+    if (dialogs_.empty()) {
+        draw_hint_bar(canvas_, visible_screen().hints());
+    } else {
+        // Its shade covers the screen. The bar stays readable above it.
         dialogs_.front().dialog.draw(canvas_);
+        draw_hint_bar(canvas_, dialogs_.front().dialog.hints());
     }
 
     canvas_.end_frame();

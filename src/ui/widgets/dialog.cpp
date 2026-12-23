@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "ui/transition.hpp"
 #include "ui/widgets/button.hpp"
 
 namespace tman::ui {
@@ -62,6 +63,7 @@ std::optional<int> Dialog::update(const Input& input) {
     if (!layout_) {
         return std::nullopt;
     }
+    shown_ = approach(shown_, 1, 0.02f);
 
     const u32 previous = side_by_side() ? KEY_LEFT : KEY_UP;
     const u32 next = side_by_side() ? KEY_RIGHT : KEY_DOWN;
@@ -109,17 +111,29 @@ int Dialog::answer(std::size_t option) const {
     return cancels ? kCancelled : static_cast<int>(option);
 }
 
+std::string Dialog::hints() const {
+    return content_.options.size() == 1 ? "A: " + content_.options.front() : "A: Select, B: Cancel";
+}
+
 void Dialog::draw(Canvas& canvas) {
     if (!layout_) {
         layout_ = make_layout(canvas);
     }
 
-    canvas.rect({0, 0, theme::kBottomWidth, theme::kHeight}, theme::kShade);
-    canvas.rounded_rect(layout_->card, theme::kSurface);
+    // The shade gets darker while the card moves up to its place.
+    constexpr float kRise = 16;
+    const float offset = kRise * (1 - shown_);
+    const auto moved = [&](Rect area) {
+        area.y += offset;
+        return area;
+    };
+    canvas.rect({0, 0, theme::kBottomWidth, theme::kHeight}, theme::faded(theme::kShade, shown_));
+    const Rect card = moved(layout_->card);
+    canvas.rounded_rect(card, theme::kSurface);
 
-    const float x = layout_->card.x + kPadding;
-    float y = layout_->card.y + kPadding;
-    canvas.text_fit(content_.title, x, y, layout_->card.w - 2 * kPadding, theme::kTextBody, theme::kText);
+    const float x = card.x + kPadding;
+    float y = card.y + kPadding;
+    canvas.text_fit(content_.title, x, y, card.w - 2 * kPadding, theme::kTextBody, theme::kText);
     y += theme::line_height(theme::kTextBody) + kGap;
 
     for (const std::string& line : layout_->lines) {
@@ -128,7 +142,7 @@ void Dialog::draw(Canvas& canvas) {
     }
 
     for (std::size_t i = 0; i < layout_->options.size(); i++) {
-        Button{layout_->options[i], content_.options[i]}.draw(canvas, i == selected_, held_ == i);
+        Button{moved(layout_->options[i]), content_.options[i]}.draw(canvas, i == selected_, held_ == i);
     }
 }
 
