@@ -280,14 +280,8 @@ void TitlesScreen::draw_bottom(Canvas& canvas) {
 }
 
 std::string TitlesScreen::hints() const {
-    std::string hints = "SELECT: Settings, START: Exit";
-    if (list_.state() != TitleList::State::Loading) {
-        hints.insert(0, "X: Refresh, ");
-        if (list_.selected() != nullptr) {
-            hints.insert(0, "A: Actions, ");
-        }
-    }
-    return hints;
+    const bool loading = list_.state() == TitleList::State::Loading;
+    return loading ? "SELECT: Settings, START: Exit" : "X: Refresh, SELECT: Settings, START: Exit";
 }
 
 }  // namespace tman::ui

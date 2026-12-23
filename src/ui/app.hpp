@@ -35,7 +35,7 @@ public:
     virtual void draw_top(Canvas& canvas) = 0;
     // The content between the toolbar and the hint bar. A screen above the tabs also draws the toolbar's place.
     virtual void draw_bottom(Canvas& canvas) = 0;
-    // The buttons that work now, for the bar at the bottom.
+    // The buttons that work now, for the bar at the bottom. A is left out when it only selects.
     virtual std::string hints() const { return {}; }
 };
 

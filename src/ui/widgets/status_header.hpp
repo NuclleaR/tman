@@ -18,7 +18,7 @@ public:
     void draw(Canvas& canvas) const;
 
 private:
-    const std::string version_ = sys::version_text();
+    const std::string version_ = sys::to_text(sys::app_version());
     u64 next_update_ = 0;
     Icon wifi_ = Icon::WifiOff;
     Icon battery_ = Icon::Battery0;

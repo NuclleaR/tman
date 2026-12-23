@@ -18,8 +18,10 @@ A title manager for the Nintendo 3DS with custom firmware. It shows the installe
 
 The [Releases page](https://github.com/NuclleaR/tman/releases) has the files of each version.
 
-- **CIA**: open FBI, choose Remote Install, then Scan QR Code, and scan the code of the release. Or copy `tman.cia` to the SD card and install it with FBI.
-- **3DSX**: copy `tman.3dsx` to the `3ds` folder of the SD card and start it with the Homebrew Launcher.
+- **CIA**: for the first installation, scan the QR code of the release with the title manager that you have, for example FBI (Remote Install, then Scan QR Code). Or copy `tman.cia` to the SD card and install it from there.
+- **3DSX**: copy `tman.3dsx` to the `3ds` folder of the SD card and start it with the Homebrew Launcher. This needs no other title manager.
+
+Later versions install from tman itself: Settings, then Check for updates.
 
 ## Use
 

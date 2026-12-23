@@ -141,8 +141,8 @@
 **Purpose**: The checks that need GitHub. The user must approve each push of a commit or a tag.
 
 - [X] T041 Describe the settings, the update and the way to publish a version in `README.md` (after T056 of feature 001)
-- [ ] T042 Push a tag on another branch and a tag with a wrong version, see that both runs fail with the reason and create no release, and delete the test tags (quickstart check 14)
-- [ ] T043 Publish the first version by its tag and check the release's files and notes (quickstart check 15)
+- [X] T042 Push a tag on another branch and a tag with a wrong version, see that both runs fail with the reason and create no release, and delete the test tags (quickstart check 14)
+- [X] T043 Publish the first version by its tag and check the release's files and notes (quickstart check 15)
 
 ---
 

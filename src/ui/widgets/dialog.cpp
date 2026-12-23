@@ -112,7 +112,7 @@ int Dialog::answer(std::size_t option) const {
 }
 
 std::string Dialog::hints() const {
-    return content_.options.size() == 1 ? "A: " + content_.options.front() : "A: Select, B: Cancel";
+    return content_.options.size() == 1 ? "A: " + content_.options.front() : "B: Cancel";
 }
 
 void Dialog::draw(Canvas& canvas) {

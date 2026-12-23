@@ -34,7 +34,7 @@ void AboutScreen::draw_top(Canvas& canvas) {
     constexpr float kTop = 60;
 
     canvas.text("tman", theme::kMargin, kTop, theme::kTextTitle, theme::kText);
-    canvas.text(sys::version_text(), theme::kMargin, kTop + 30, theme::kTextBody, theme::kSecondary);
+    canvas.text(sys::to_text(sys::app_version()), theme::kMargin, kTop + 30, theme::kTextBody, theme::kSecondary);
     canvas.text("github.com/NuclleaR/tman", theme::kMargin, kTop + 62, theme::kTextBody, theme::kAccent);
     canvas.text("Free software under GPL-3.0, without any warranty.", theme::kMargin, kTop + 82, theme::kTextBody,
                 theme::kSecondary);

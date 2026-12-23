@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 
 #include "system/settings.hpp"
@@ -38,6 +39,8 @@ private:
     // Checks for a newer version, or offers the one that was found.
     void update_app(App& app);
     void close(App& app);
+    // The value of a row with a switch. Empty for other rows.
+    std::optional<bool> switch_value(Row row) const;
     std::string value_text(Row row) const;
 
     sys::SettingsStore& store_;

@@ -11,6 +11,19 @@ constexpr float kRowHeight = 34;
 constexpr float kPadding = 4;
 constexpr float kIconSize = 24;
 
+constexpr float kSwitchWidth = 34;
+
+void draw_switch(Canvas& canvas, float right, float center, bool on) {
+    constexpr float kHeight = 18;
+    constexpr float kKnob = 14;
+    constexpr float kGap = (kHeight - kKnob) / 2;
+
+    const Rect track = {right - kSwitchWidth, center - kHeight / 2, kSwitchWidth, kHeight};
+    canvas.rounded_rect(track, on ? theme::kAccent : theme::kSwitchOff, kHeight / 2);
+    const float x = on ? track.right() - kGap - kKnob : track.x + kGap;
+    canvas.rounded_rect({x, track.y + kGap, kKnob, kKnob}, theme::kText, kKnob / 2);
+}
+
 }  // namespace
 
 float List::max_scroll(std::size_t count) const {
@@ -112,7 +125,10 @@ void List::draw(Canvas& canvas, std::size_t count, std::size_t selected, const R
             canvas.icon(*row.icon, area.x + 9, area.y + (kRowHeight - kIconSize) / 2, theme::kSecondary);
             left = area.x + kIconSize + 18;
         }
-        if (!row.value.empty()) {
+        if (row.on) {
+            draw_switch(canvas, right, area.y + kRowHeight / 2, *row.on);
+            right -= kSwitchWidth + 10;
+        } else if (!row.value.empty()) {
             canvas.text(row.value, right, text_y, theme::kTextBody, theme::kSecondary, Align::Right);
             right -= canvas.text_width(row.value, theme::kTextBody) + 10;
         }

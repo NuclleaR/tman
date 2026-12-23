@@ -14,17 +14,17 @@ Changes to [the UI contract of 001](../../001-titles-remote-install/contracts/ui
 
 | Screen | Text |
 |--------|------|
-| Titles | A: Actions (not in an empty grid), X: Refresh, SELECT: Settings, START: Exit |
+| Titles | X: Refresh, SELECT: Settings, START: Exit |
 | Titles while loading | SELECT: Settings, START: Exit |
-| Remote Install | A: Select, SELECT: Settings, START: Exit |
+| Remote Install | SELECT: Settings, START: Exit |
 | SD files | A: Open or A: Install, B: Back; in an empty folder only B: Back |
 | QR | X: Switch camera, B: Close |
 | Installation | B: Cancel; nothing after it is pressed |
 | Settings | A: Change, B: Back. About: A: Open. Check for updates: A: Check or A: Update, and nothing for A during a check |
 | About | B: Back |
-| Dialog | A: Select, B: Cancel; for a message only A: OK |
+| Dialog | B: Cancel; for a message only A: OK |
 
-L and R are already shown in the toolbar.
+L and R are already shown in the toolbar. A is left out where it only selects, because that is clear.
 
 ## Settings
 
@@ -33,16 +33,16 @@ Rows in this order. The top screen shows the name of the selected row and one or
 | Row | Value | A or tap |
 |-----|-------|----------|
 | Remote Install port | Number | Number pad |
-| FTP | On, Off | Changes it |
+| FTP | Switch | Changes it |
 | FTP port | Number | Number pad |
-| Start servers with the app | On, Off | Changes it |
-| Show hidden titles | On, Off | Changes it |
+| Start servers with the app | Switch | Changes it |
+| Show hidden titles | Switch | Changes it |
 | Sort titles by | Name, Size, Date | Choice dialog |
-| Check for updates at start | On, Off | Changes it |
+| Check for updates at start | Switch | Changes it |
 | Check for updates | State of the check, or the new version | Checks, or offers the update when one is available |
 | About | - | Opens the page |
 
-The bar with "Settings" at the top of the bottom screen works as B by touch, like the path in the SD browser.
+The bar with an arrow and "Settings" at the top of the bottom screen works as B by touch, like the path in the SD browser.
 
 "Check for updates" shows nothing before the first check, then "Checking…", "Latest", "<version> available" or "Failed". The reason of a failed check is on the top screen under the description.
 
@@ -70,4 +70,4 @@ The message about the restart appears once for each visit to the settings, when 
 
 ## About
 
-Version, build time, `github.com/NuclleaR/tman`, GPL-3.0, then FBI (Steveice10, MIT), ftpd (Michael Theall, GPL-3.0) and quirc (Daniel Beer, ISC). Then the names of the other libraries, and where all licences are. The texts must match `THIRD_PARTY.md`.
+Version, `github.com/NuclleaR/tman`, GPL-3.0, then FBI (Steveice10, MIT), ftpd (Michael Theall, GPL-3.0) and quirc (Daniel Beer, ISC). Then the names of the other libraries, and where all licences are. The texts must match `THIRD_PARTY.md`.

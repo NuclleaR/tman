@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(tman VERSION 0.1.0 LANGUAGES C CXX)
+project(tman VERSION 0.1.1 LANGUAGES C CXX)
 
 if(NOT NINTENDO_3DS)
 	message(FATAL_ERROR "tman builds only for the 3DS. Use: cmake --preset 3ds")
@@ -34,17 +34,6 @@ target_compile_options(tman PRIVATE -Wall -Wextra -Werror -Wno-psabi)
 target_compile_definitions(tman PRIVATE TMAN_VERSION="${PROJECT_VERSION}")
 target_include_directories(tman PRIVATE src)
 target_link_libraries(tman PRIVATE ftpd quirc tman_icons citro2d citro3d PkgConfig::CURL)
-
-# The app shows its build time, so version.cpp is compiled again after every change.
-file(GLOB_RECURSE TMAN_VERSION_INPUTS CONFIGURE_DEPENDS
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]pp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/third_party/*.[ch]"
-	"${CMAKE_CURRENT_SOURCE_DIR}/third_party/*.cpp"
-)
-list(REMOVE_ITEM TMAN_VERSION_INPUTS "${CMAKE_CURRENT_SOURCE_DIR}/src/system/version.cpp")
-set_source_files_properties(src/system/version.cpp PROPERTIES
-	OBJECT_DEPENDS "${TMAN_VERSION_INPUTS};${TMAN_ICONS};${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
-)
 
 include(cmake/cia.cmake)
 

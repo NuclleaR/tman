@@ -1,6 +1,6 @@
 # Pushing a tag v* (e.g. v0.1.0) builds tman and publishes tman.cia and tman.3dsx
-# as a GitHub release named after the tag, with a QR code that FBI
-# (Remote Install → Scan QR Code) can scan to install that version.
+# as a GitHub release named after the tag, with a QR code that
+# tman or FBI (Remote Install → Scan QR code) can scan to install that version.
 # The app looks for its updates in these releases:
 # specs/002-settings-updates-releases/contracts/release.md
 name: Release
@@ -88,16 +88,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qrencode
-      - name: Make the QR code for FBI
+      - name: Make the QR code
         run: qrencode -s 8 -m 2 -o tman-qr.png "$CIA_URL"
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "Install on the console: FBI → Remote Install → Scan QR Code."
+            echo "**Update**: in tman, open Settings → Check for updates."
             echo
-            echo "![QR code for FBI]($QR_URL)"
+            echo "**First installation**: scan this code with the title manager that you have, for example FBI → Remote Install → Scan QR Code."
+            echo
+            echo "![QR code]($QR_URL)"
             echo
             echo "Direct link: $CIA_URL"
             echo

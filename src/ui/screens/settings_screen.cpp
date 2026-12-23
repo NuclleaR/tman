@@ -43,10 +43,6 @@ constexpr std::array<RowText, 9> kRowTexts = {{
 // In the order of sys::TitleOrder.
 constexpr std::array<const char*, 3> kOrderNames = {"Name", "Size", "Date"};
 
-std::string on_off(bool value) {
-    return value ? "On" : "Off";
-}
-
 bool same_servers(const Settings& a, const Settings& b) {
     return a.remote_port == b.remote_port && a.ftp_port == b.ftp_port && a.ftp_enabled == b.ftp_enabled;
 }
@@ -189,23 +185,31 @@ void SettingsScreen::save(App& app, const Settings& settings) {
     }
 }
 
+std::optional<bool> SettingsScreen::switch_value(Row row) const {
+    const Settings& settings = store_.get();
+    switch (row) {
+        case kFtpEnabled:
+            return settings.ftp_enabled;
+        case kStartServers:
+            return settings.start_servers_with_app;
+        case kShowHidden:
+            return settings.show_hidden_titles;
+        case kCheckAtStart:
+            return settings.check_updates_at_start;
+        default:
+            return std::nullopt;
+    }
+}
+
 std::string SettingsScreen::value_text(Row row) const {
     const Settings& settings = store_.get();
     switch (row) {
         case kRemotePort:
             return std::to_string(settings.remote_port);
-        case kFtpEnabled:
-            return on_off(settings.ftp_enabled);
         case kFtpPort:
             return std::to_string(settings.ftp_port);
-        case kStartServers:
-            return on_off(settings.start_servers_with_app);
-        case kShowHidden:
-            return on_off(settings.show_hidden_titles);
         case kTitleOrder:
             return kOrderNames[static_cast<std::size_t>(settings.title_order)];
-        case kCheckAtStart:
-            return on_off(settings.check_updates_at_start);
         case kUpdate:
             switch (check_.state()) {
                 case CheckState::NotChecked:
@@ -220,8 +224,7 @@ std::string SettingsScreen::value_text(Row row) const {
                     return "Failed";
             }
             return {};
-        case kAbout:
-        case kRowCount:
+        default:
             break;
     }
     return {};
@@ -247,7 +250,8 @@ void SettingsScreen::draw_bottom(Canvas& canvas) {
     list_.draw(
         canvas, kRowCount, selected_,
         [&](std::size_t index) {
-            return List::Row{std::nullopt, kRowTexts[index].name, value_text(static_cast<Row>(index))};
+            const Row row = static_cast<Row>(index);
+            return List::Row{std::nullopt, kRowTexts[index].name, value_text(row), switch_value(row)};
         },
         {});
     draw_back_bar(canvas, "Settings", back_held_);

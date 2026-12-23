@@ -217,7 +217,7 @@ void RemoteScreen::draw_bottom(Canvas& canvas) {
 }
 
 std::string RemoteScreen::hints() const {
-    return "A: Select, SELECT: Settings, START: Exit";
+    return "SELECT: Settings, START: Exit";
 }
 
 }  // namespace tman::ui

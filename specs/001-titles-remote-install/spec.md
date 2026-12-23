@@ -179,7 +179,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-001**: The app MUST have two tabs, Titles and Remote Install, in a toolbar at the top of the bottom screen.
 - **FR-002**: L MUST select the left tab and R the right tab. Touching a tab MUST select it.
 - **FR-003**: Every function MUST be usable with buttons, and every on-screen control MUST also respond to touch.
-- **FR-004**: The top screen MUST show the app name, version, build time, Wi-Fi state and battery percentage.
+- **FR-004**: The top screen MUST show the app name, version, Wi-Fi state and battery percentage.
 - **FR-005**: All screens, prompts, progress views and errors MUST use one restrained, modern visual style.
 
 **Titles**

@@ -38,7 +38,7 @@ Dark theme, chosen by the user. Values are the starting point; the user approves
 
 ## Top screen (400x240)
 
-- Header on every screen: `tman`, version and build time (`0.1.0 · Dec 22 18:45`), Wi-Fi state, battery percentage and a battery icon filled by it.
+- Header on every screen: `tman`, version (`0.1.0`), Wi-Fi state, battery percentage and a battery icon filled by it.
 - **Titles**: icon, name, description, publisher; then title ID, media type, version, product code, region, size.
 - **Remote Install**: server state, IP, `Remote Install 5000`, `FTP 5021`.
 - **SD files**: information about the selected CIA.

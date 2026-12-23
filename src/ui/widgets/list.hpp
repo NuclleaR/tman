@@ -11,7 +11,7 @@
 
 namespace tman::ui {
 
-// Rows with a text, and with an icon or a value, with vertical scrolling.
+// Rows with a text, and with an icon, a value or a switch, with vertical scrolling.
 class List {
 public:
     struct Row {
@@ -20,6 +20,8 @@ public:
         std::string_view text;
         // At the right edge.
         std::string value = {};
+        // A switch at the right edge instead of the value.
+        std::optional<bool> on = {};
     };
     using RowSource = std::function<Row(std::size_t index)>;
 

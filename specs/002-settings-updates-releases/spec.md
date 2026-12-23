@@ -125,7 +125,7 @@ The user opens "About" in the settings and sees the version, the project address
 
 **Acceptance Scenarios**:
 
-1. **Given** the settings are open, **When** the user opens "About", **Then** it shows the version, the build time, the project address, the licence of tman, and the authors and licences of FBI, ftpd and quirc.
+1. **Given** the settings are open, **When** the user opens "About", **Then** it shows the version, the project address, the licence of tman, and the authors and licences of FBI, ftpd and quirc.
 
 ### Edge Cases
 
@@ -183,7 +183,7 @@ The user opens "About" in the settings and sees the version, the project address
 
 **About**
 
-- **FR-022**: "About" MUST show the version, build time, project address, licence, and the authors and licences of the code that tman uses.
+- **FR-022**: "About" MUST show the version, project address, licence, and the authors and licences of the code that tman uses.
 
 ### Key Entities
 
