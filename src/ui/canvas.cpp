@@ -55,8 +55,11 @@ Canvas::Canvas() {
 }
 
 Canvas::~Canvas() {
-    // Wait for the GPU before the textures go away.
-    C3D_FrameSync();
+    // Wait for the GPU before the textures go away. After closing from the HOME Menu the app has no right to the GPU:
+    // citro3d finished its work at the suspend and counts no frames, so this wait would never end.
+    if (gspHasGpuRight()) {
+        C3D_FrameSync();
+    }
     sys::Texture::delete_dropped();
 
     C2D_SpriteSheetFree(icons_);

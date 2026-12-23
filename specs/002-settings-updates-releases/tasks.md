@@ -168,13 +168,19 @@
 - [X] T050 Show an arrow instead of "B" next to the name of a screen, in `src/ui/widgets/back_bar.cpp`
 - [X] T051 Leave A out of the hints where it only selects, in `src/ui/screens/titles_screen.cpp`, `src/ui/screens/remote_screen.cpp` and `src/ui/widgets/dialog.cpp` (FR-019)
 
-### For 0.1.2
+### Published in 0.1.2
 
 - [X] T052 Let START close the app from the settings and "About" too, in `src/ui/app.{hpp,cpp}` and both screens, and check in the emulator that a change made just before is saved and that START does nothing in a dialog (FR-024)
 - [X] T053 Create `src/system/wireless.{hpp,cpp}`, which turns wireless on at start and off at exit only if it was off, and only on New 3DS models, and use it in `src/main.cpp` (FR-023)
 - [X] T054 Let the update check at start wait until Wi-Fi connects, in `src/update/update_check.{hpp,cpp}` (after T053)
 - [X] T055 Check in the emulator: start, update check and exit with Wi-Fi on; an update check without Wi-Fi; and an update check when Wi-Fi connects later
-- [ ] T056 The user checks on the console, with wireless off and then on before the start: Wi-Fi connects, the servers and the update check work, and after START, after closing from the HOME Menu and after launching a title wireless is as it was before (FR-023)
+- [X] T056 The user checks on the console with wireless off before the start: Wi-Fi connects, Remote Install shows the address, and START turns wireless off again (FR-023)
+
+### For 0.1.3
+
+- [X] T057 Turn wireless off at exit without waiting for a service that the HOME Menu may hold, in `src/system/wireless.cpp` (FR-023)
+- [X] T058 Fix the hang of the console after closing the app from the HOME Menu, in `src/ui/canvas.cpp`, and check it in the emulator in the same state with the old and the new code
+- [ ] T059 The user checks on the console: closing from the HOME Menu and launching a title work after tman turned wireless on and turn it off again, as START does, and wireless that was on before the start stays on (FR-023)
 
 ---
 

@@ -32,7 +32,11 @@ Wireless::Wireless() {
 
 Wireless::~Wireless() {
     if (turned_on_) {
+        // The HOME Menu can be waiting for the app to end. Do not wait for a service that it may hold:
+        // wireless then stays on.
+        srvSetBlockingPolicy(true);
         set_wireless(false);
+        srvSetBlockingPolicy(false);
     }
 }
 

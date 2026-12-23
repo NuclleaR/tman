@@ -189,7 +189,7 @@ The user opens "About" in the settings and sees the version, the project address
 
 **Wireless**
 
-- **FR-023**: If wireless communication is off when the app starts, the app MUST turn it on, and MUST turn it off when it closes. If it was on, the app MUST leave it on. On an Old 3DS, which has a switch for wireless, the app MUST NOT change it.
+- **FR-023**: If wireless communication is off when the app starts, the app MUST turn it on, and MUST turn it off when it closes, with START as well as from the HOME Menu or by launching a title. The app MUST close even when the console refuses this. If it was on, the app MUST leave it on. On an Old 3DS, which has a switch for wireless, the app MUST NOT change it.
 
 ### Key Entities
 
