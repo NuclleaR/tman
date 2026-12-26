@@ -194,6 +194,11 @@
 - [X] T064 Offer to delete the update and DLC together with their game, in `src/titles/title.hpp`, `src/ui/widgets/dialog.{hpp,cpp}` and `src/ui/screens/titles_screen.cpp`, and check in the emulator all choices, with and without tickets, and that titles of other games and a demo stay (FR-026)
 - [ ] T065 The user checks on the console that deleting a game offers its update and DLC, and that each choice deletes only what it says (FR-026)
 
+### After 0.2.0
+
+- [X] T066 Correct the lost minor part of the title version in makerom, in `tools/build-cia-tools.sh`, because the console refused the update from 0.1.5 to 0.2.0, and check the version inside a CIA made with the tools of this script
+- [ ] T067 Publish a version with the right title version, and the user updates to it from the app (quickstart check 19)
+
 ---
 
 ## Dependencies & Execution Order

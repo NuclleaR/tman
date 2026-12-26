@@ -16,6 +16,10 @@ trap 'rm -rf "$work"' EXIT
 jobs=$(nproc)
 
 git clone --quiet --depth 1 --branch "$makerom_tag" https://github.com/3DSGuy/Project_CTR.git "$work/Project_CTR"
+# makerom's own version has the same names as the parts of a title version. VER_MINOR is 19 there instead of 1,
+# so the minor part of every title version is lost.
+sed -i -E 's/\bVER_(MAJOR|MINOR|PATCH)\b/MAKEROM_&/' "$work/Project_CTR/makerom/src/version.h"
+sed -i -E '/printf\("%s v%d/s/\bVER_(MAJOR|MINOR|PATCH)\b/MAKEROM_&/g' "$work/Project_CTR/makerom/src/user_settings.c"
 make -C "$work/Project_CTR/makerom" -j"$jobs" deps
 make -C "$work/Project_CTR/makerom" -j"$jobs"
 

@@ -82,7 +82,7 @@ If an update of the CIA fails, do not close tman. Try again instead.
 
 ## Build
 
-You need [devkitPro](https://devkitpro.org/wiki/Getting_Started) with `3ds-dev`, `3ds-curl`, `3ds-mbedtls` and `3ds-zlib`, and also CMake, Ninja, [makerom](https://github.com/3DSGuy/Project_CTR) and bannertool. `tools/build-cia-tools.sh <folder>` builds the last two.
+You need [devkitPro](https://devkitpro.org/wiki/Getting_Started) with `3ds-dev`, `3ds-curl`, `3ds-mbedtls` and `3ds-zlib`, and also CMake, Ninja, [makerom](https://github.com/3DSGuy/Project_CTR) and bannertool. `tools/build-cia-tools.sh <folder>` builds the last two. Use its makerom: an unchanged makerom 0.19.0 writes a wrong title version, and the console can then refuse the CIA as an update.
 
 ```bash
 mise install   # once, installs just

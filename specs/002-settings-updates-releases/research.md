@@ -13,7 +13,7 @@ Sources read: tman's code, FBI (`source/fbi/update.c`, `source/core/ui/ui.c`, `s
 
 - **Decision**: Read three numbers from the tag `v<major>.<minor>.<patch>` and compare them with `TMAN_VERSION`. Offer only a larger version. A tag in another form is an error of the check.
 - **Rationale**: FBI offers every version that is different, also an older one. The spec forbids that.
-- **Note**: The version in the CIA's title data is not used. makerom 0.19.0 clears its minor part.
+- **Note**: The app does not use the version in the CIA's title data, but the system does: it refuses a lower one for the running app. makerom 0.19.0 loses its minor part, so `tools/build-cia-tools.sh` corrects makerom.
 
 ## R3. Installing the update
 

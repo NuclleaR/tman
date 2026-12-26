@@ -11,7 +11,8 @@ function(tman_create_cia target)
 	set(cia "${CMAKE_CURRENT_BINARY_DIR}/${target}.cia")
 
 	# Title version: 6 bits major, 6 bits minor, 4 bits patch.
-	# makerom 0.19.0 clears the minor bits, with -ver as well as with -minor: 0.1.0 is written as 0.0.0.
+	# The system refuses to update the running app to a lower one. An unchanged makerom 0.19.0 loses the minor part,
+	# so 0.2.0 is written as 0.0.0. tools/build-cia-tools.sh builds a corrected one.
 	math(EXPR title_version
 		"(${PROJECT_VERSION_MAJOR} << 10) | (${PROJECT_VERSION_MINOR} << 4) | ${PROJECT_VERSION_PATCH}")
 

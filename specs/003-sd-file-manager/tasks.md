@@ -169,7 +169,7 @@
 - [ ] T060 The user checks on the console that "1 item to copy" disappears after Paste, and stays after a cancelled copy (FR-008)
 - [x] T061 [US1] Make Files the second tab and Remote Install the last one in `src/main.cpp` (FR-001)
 - [ ] T062 The user checks on the console that the tabs are Titles, Files, Remote Install, and that L and R follow this order (FR-001)
-- [ ] T063 Publish version 0.2.0 as in `specs/002-settings-updates-releases/contracts/release.md`
+- [x] T063 Publish version 0.2.0 as in `specs/002-settings-updates-releases/contracts/release.md`
 
 ---
 
