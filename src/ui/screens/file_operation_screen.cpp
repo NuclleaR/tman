@@ -48,27 +48,41 @@ bool confirm_delete(App& app, const sys::Worker& worker, const std::vector<std::
     return app.ask(worker, DialogContent::choice(title, {"Delete"}, std::move(text))) != Dialog::kCancelled;
 }
 
-ConflictAnswer resolve(App& app, const sys::Worker& worker, const Conflict& conflict) {
-    if (!conflict.possible()) {
-        std::string text =
-            std::format("{} cannot replace a {}.", conflict.name, conflict.existing_is_folder ? "folder" : "file");
-        const int answer = app.ask(worker, DialogContent::choice("Different kinds", {"Skip"}, std::move(text)));
-        return answer == Dialog::kCancelled ? ConflictAnswer::Cancel : ConflictAnswer::Skip;
+std::string conflict_text(const Conflict& conflict) {
+    if (conflict.same_item) {
+        return conflict.name + " is already in this folder.";
     }
+    if (!conflict.same_kind()) {
+        return std::format("{} cannot replace a {}.", conflict.name, conflict.existing_is_folder ? "folder" : "file");
+    }
+    if (conflict.source_is_folder) {
+        return std::format("The folder {} already exists.", conflict.name);
+    }
+    return std::format("{} already exists.\nNew: {}\nExisting: {}", conflict.name, sys::format_size(conflict.source_size),
+                       sys::format_size(conflict.existing_size));
+}
 
-    const std::string proceed = conflict.source_is_folder ? "Merge" : "Replace";
-    std::string text = conflict.source_is_folder
-                           ? std::format("The folder {} already exists.", conflict.name)
-                           : std::format("{} already exists.\nNew: {}\nExisting: {}", conflict.name,
-                                         sys::format_size(conflict.source_size), sys::format_size(conflict.existing_size));
-    std::vector<std::string> options = {proceed, "Skip"};
-    std::vector<ConflictAnswer> answers = {ConflictAnswer::Proceed, ConflictAnswer::Skip};
-    if (conflict.more_items) {
-        options = {proceed, proceed + " all", "Skip", "Skip all"};
-        answers = {ConflictAnswer::Proceed, ConflictAnswer::ProceedAll, ConflictAnswer::Skip, ConflictAnswer::SkipAll};
+ConflictAnswer resolve(App& app, const sys::Worker& worker, const Conflict& conflict) {
+    std::vector<std::string> options = {"Duplicate"};
+    std::vector<ConflictAnswer> answers = {ConflictAnswer::Duplicate};
+    if (conflict.can_proceed()) {
+        options.push_back(conflict.source_is_folder ? "Merge" : "Override");
+        answers.push_back(ConflictAnswer::Proceed);
     }
-    DialogContent content = DialogContent::choice(proceed, std::move(options), std::move(text));
-    content.two_columns = true;
+    options.push_back("Skip");
+    answers.push_back(ConflictAnswer::Skip);
+
+    const std::size_t columns = options.size();
+    if (conflict.more_items && conflict.same_kind()) {
+        for (std::size_t i = 0; i < columns; i++) {
+            options.push_back(options[i] + " all");
+            answers.push_back(answers[i] == ConflictAnswer::Duplicate ? ConflictAnswer::DuplicateAll
+                              : answers[i] == ConflictAnswer::Proceed ? ConflictAnswer::ProceedAll
+                                                                      : ConflictAnswer::SkipAll);
+        }
+    }
+    DialogContent content = DialogContent::choice("Same name", std::move(options), conflict_text(conflict));
+    content.columns = columns;
     const int answer = app.ask(worker, std::move(content));
     return answer == Dialog::kCancelled ? ConflictAnswer::Cancel : answers[answer];
 }

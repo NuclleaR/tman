@@ -85,12 +85,13 @@ After "Sort titles by":
 | Delete | The name or "3 items", then the number of files, folders and hidden items, and the size | Delete, Cancel |
 | Delete something protected | Title "Warning"; the name, what can be lost, and the same numbers | Delete, Cancel |
 | Move or Rename something protected | Title "Warning"; the name and what can be lost, then "Continue?" | Yes, No |
-| A file exists | "<name> already exists." and both sizes | Replace, Replace all, Skip, Skip all, Cancel |
-| A folder exists | "The folder <name> already exists." | Merge, Merge all, Skip, Skip all, Cancel |
-| File and folder with the same name | "<name> cannot replace a folder." or "… a file." | Skip, Cancel |
+| A file exists | "<name> already exists." and both sizes | Duplicate, Override, Skip, the same three with "all", Cancel |
+| A folder exists | "The folder <name> already exists." | Duplicate, Merge, Skip, the same three with "all", Cancel |
+| File and folder with the same name | "<name> cannot replace a folder." or "… a file." | Duplicate, Skip, Cancel |
+| A copy is pasted into its own folder | "<name> is already in this folder." | Duplicate, Skip, both with "all", Cancel |
 | Not enough space | The need and the free space | OK |
 | Refused name | The reason | OK |
-| Pasting into the same folder, or a folder into itself | The reason | OK |
+| Moving into the same folder, or pasting a folder into itself | The reason | OK |
 | FTP transfer runs | "An FTP transfer is running. Try again when it ends." | OK |
 | Cancelled | How many items were finished | OK |
 | Failed | The name and the reason, and how many items were finished | OK |
@@ -98,6 +99,6 @@ After "Sort titles by":
 | One of them failed | The name and the reason | Continue, Retry, Cancel |
 | End of several installations | "2 of 3 installed." | OK |
 
-"Replace all" and similar are left out when only one item is pasted and it is a file. A successful Copy, Move, Delete, Rename or New folder shows no message; the list shows the result.
+These questions have the title "Same name". The options are in one row, those with "all" in the row below, and Cancel is at the bottom. Duplicate is selected first. The options with "all" are left out when only one file is pasted, or one folder into its own folder. A successful Copy, Move, Delete, Rename or New folder shows no message; the list shows the result.
 
 A question from the network can now appear over the Files tab. It waits while the actions, an operation or a dialog is open.

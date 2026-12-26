@@ -1,6 +1,8 @@
 // Rules migrated from FBI (source/fbi/action/{pastecontents,deletecontents}.c), MIT, Copyright (C) 2015-2019 Steveice10.
 #include "files/file_operation.hpp"
 
+#include <strings.h>
+
 #include <algorithm>
 #include <expected>
 #include <format>
@@ -226,6 +228,27 @@ Result FileOperation::check_space() {
     return needed_space_ > space->bytes ? fail_space(needed_space_, space->bytes) : 0;
 }
 
+Result FileOperation::check_duplicate_space(const Entry& folder) {
+    const std::expected<sys::FreeSpace, Result> space = sys::sd_free_space();
+    if (!space) {
+        failure_ = sys::error_text("Failed to read the free space.", space.error());
+        return space.error();
+    }
+    // The contents come after their folder.
+    const std::size_t first = &folder - entries_.data();
+    std::vector<bool> inside(entries_.size());
+    inside[first] = true;
+    u64 needed = 0;
+    for (std::size_t i = first + 1; i < entries_.size(); i++) {
+        const Entry& entry = entries_[i];
+        inside[i] = entry.parent && inside[*entry.parent];
+        if (inside[i]) {
+            needed += round_up(entry.size, space->cluster_size);
+        }
+    }
+    return needed > space->bytes ? fail_space(needed, space->bytes) : 0;
+}
+
 Result FileOperation::remove_all(const sys::Worker& worker) {
     // From the end, because a folder must be empty.
     for (std::size_t i = entries_.size(); i-- > 0;) {
@@ -275,7 +298,10 @@ Result FileOperation::copy_entry(const sys::Worker& worker, Entry& entry) {
     }
     show_item(entry.path);
 
-    const std::string target = target_of(entry.path);
+    // The folder can have another name at the destination.
+    std::string target = entry.parent ? entries_[*entry.parent].target +
+                                            entry.path.substr(entries_[*entry.parent].path.size())
+                                      : target_of(entry.path);
     Decision decision = Decision::Write;
     bool exists = false;
     if (R_FAILED(result = resolve(worker, entry.path, target, entry.is_folder, decision, exists))) {
@@ -286,8 +312,12 @@ Result FileOperation::copy_entry(const sys::Worker& worker, Entry& entry) {
         return 0;
     }
     if (!entry.is_folder) {
-        return copy_file(worker, entry, target, exists);
+        return copy_file(worker, entry, target);
     }
+    if (decision == Decision::Duplicate && R_FAILED(result = check_duplicate_space(entry))) {
+        return result;
+    }
+    entry.target = target;
     if (exists) {
         return 0;
     }
@@ -296,10 +326,9 @@ Result FileOperation::copy_entry(const sys::Worker& worker, Entry& entry) {
     return R_FAILED(result) ? fail("create", target, result) : 0;
 }
 
-Result FileOperation::copy_file(const sys::Worker& worker, const Entry& entry, const std::string& target,
-                                bool replaces) {
-    if (replaces) {
-        // The scan did not count the files that already exist.
+Result FileOperation::copy_file(const sys::Worker& worker, const Entry& entry, const std::string& target) {
+    if (entry.target_exists) {
+        // The scan did not count this file.
         const std::expected<sys::FreeSpace, Result> space = sys::sd_free_space();
         if (space && round_up(entry.size, space->cluster_size) > space->bytes) {
             return fail_space(round_up(entry.size, space->cluster_size), space->bytes);
@@ -414,7 +443,7 @@ Result FileOperation::move_all(const sys::Worker& worker) {
             return fail_gone(step.path);
         }
 
-        const std::string target = target_of(step.path);
+        std::string target = target_of(step.path);
         Decision decision = Decision::Write;
         bool exists = false;
         if (R_FAILED(result = resolve(worker, step.path, target, step.is_folder, decision, exists))) {
@@ -455,7 +484,7 @@ void FileOperation::find_remaining() {
     }
 }
 
-Result FileOperation::resolve(const sys::Worker& worker, const std::string& source, const std::string& target,
+Result FileOperation::resolve(const sys::Worker& worker, const std::string& source, std::string& target,
                               bool is_folder, Decision& decision, bool& exists) {
     const std::expected<PathKind, Result> kind = sys::path_kind(sd_.get(), target);
     if (!kind) {
@@ -467,34 +496,58 @@ Result FileOperation::resolve(const sys::Worker& worker, const std::string& sour
         return 0;
     }
 
+    const bool same_item = strcasecmp(source.c_str(), target.c_str()) == 0;
     Conflict conflict{.name = std::string(sys::path_file(target)),
                       .source_is_folder = is_folder,
                       .existing_is_folder = *kind == PathKind::Folder,
-                      .more_items = request_.sources.size() > 1 || request_.sources.front().ends_with('/')};
+                      // A folder can have more conflicts inside, but not when it gets another name.
+                      .more_items = request_.sources.size() > 1 || (request_.sources.front().ends_with('/') && !same_item),
+                      .same_item = same_item};
     std::optional<Decision>& answer_for_all = is_folder ? folder_answer_ : file_answer_;
-    if (conflict.possible() && answer_for_all) {
+    if (conflict.same_kind() && answer_for_all) {
         decision = *answer_for_all;
-        return 0;
-    }
-    if (conflict.possible() && !is_folder) {
-        const std::expected<u64, Result> source_size = sys::file_size(sd_.get(), source);
-        const std::expected<u64, Result> existing_size = sys::file_size(sd_.get(), target);
-        if (!source_size || !existing_size) {
-            return !source_size ? fail("read", source, source_size.error())
-                                : fail("read", target, existing_size.error());
+    } else {
+        if (conflict.can_proceed() && !is_folder) {
+            const std::expected<u64, Result> source_size = sys::file_size(sd_.get(), source);
+            const std::expected<u64, Result> existing_size = sys::file_size(sd_.get(), target);
+            if (!source_size || !existing_size) {
+                return !source_size ? fail("read", source, source_size.error())
+                                    : fail("read", target, existing_size.error());
+            }
+            conflict.source_size = *source_size;
+            conflict.existing_size = *existing_size;
         }
-        conflict.source_size = *source_size;
-        conflict.existing_size = *existing_size;
+
+        const ConflictAnswer answer = prompts_.resolve(worker, conflict);
+        switch (answer) {
+            case ConflictAnswer::Cancel:
+                return sys::kCancelled;
+            case ConflictAnswer::Duplicate:
+            case ConflictAnswer::DuplicateAll:
+                decision = Decision::Duplicate;
+                break;
+            case ConflictAnswer::Proceed:
+            case ConflictAnswer::ProceedAll:
+                decision = conflict.can_proceed() ? Decision::Write : Decision::Skip;
+                break;
+            case ConflictAnswer::Skip:
+            case ConflictAnswer::SkipAll:
+                decision = Decision::Skip;
+                break;
+        }
+        if (conflict.same_kind() && (answer == ConflictAnswer::DuplicateAll || answer == ConflictAnswer::ProceedAll ||
+                                     answer == ConflictAnswer::SkipAll)) {
+            answer_for_all = decision;
+        }
     }
 
-    const ConflictAnswer answer = prompts_.resolve(worker, conflict);
-    if (answer == ConflictAnswer::Cancel) {
-        return sys::kCancelled;
-    }
-    const bool proceed = answer == ConflictAnswer::Proceed || answer == ConflictAnswer::ProceedAll;
-    decision = proceed && conflict.possible() ? Decision::Write : Decision::Skip;
-    if (conflict.possible() && (answer == ConflictAnswer::ProceedAll || answer == ConflictAnswer::SkipAll)) {
-        answer_for_all = decision;
+    if (decision == Decision::Duplicate) {
+        std::expected<std::string, Result> duplicate = sys::duplicate_path(sd_.get(), target, is_folder);
+        if (!duplicate) {
+            return fail("copy", source, duplicate.error());
+        }
+        target = std::move(*duplicate) + (is_folder ? "/" : "");
+        exists = false;
     }
     return 0;
 }

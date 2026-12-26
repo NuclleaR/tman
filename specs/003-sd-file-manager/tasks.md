@@ -172,7 +172,11 @@
 - [x] T063 Publish version 0.2.0 as in `specs/002-settings-updates-releases/contracts/release.md`
 - [x] T064 [US1] Put the labels of the tabs in `src/ui/app.hpp` in the same order as the screens, which T061 missed, and keep the last label away from R in `src/ui/widgets/toolbar.cpp` (FR-001)
 - [x] T065 Check in the emulator with screenshots: all tabs with L, R and touch, the waiting items after Paste, and after a cancelled copy (FR-001, FR-008)
-- [ ] T067 Publish version 0.2.2 with the corrected tabs, and check the published files: the title version of the CIA, and the tabs of the 3DSX in the emulator
+- [x] T067 Publish version 0.2.2 with the corrected tabs, and check the published files: the title version of the CIA, and the tabs of the 3DSX in the emulator
+- [x] T068 [US2] Offer Duplicate, Override and Skip when a name exists, and Duplicate and Skip in the folder of the item, in `src/files/file_operation.{hpp,cpp}`, `src/system/fs.{hpp,cpp}`, `src/ui/screens/file_operation_screen.cpp`, `src/ui/screens/files_screen.cpp`, `src/ui/widgets/dialog.{hpp,cpp}` and `src/ui/widgets/button.{hpp,cpp}` (FR-010)
+- [x] T069 Check T068 in the emulator with screenshots, and compare the files afterwards: the same folder, another folder, a move, Merge with duplicates inside, unusual names, Override of one file, and Cancel
+- [ ] T070 The user checks on the console that Paste offers Duplicate, Override and Skip, also in the same folder (FR-010)
+- [ ] T071 Publish version 0.2.3 with T068, and check the published files as in T067
 
 ---
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,8 +16,8 @@ struct DialogContent {
     std::vector<std::string> options;
     // The last option answers kCancelled.
     bool last_cancels = false;
-    // The options in two columns, with the last one below them.
-    bool two_columns = false;
+    // With more than one column, the last option is below the others, which fill their rows.
+    std::size_t columns = 1;
 
     static DialogContent message(std::string title, std::string text);
     static DialogContent yes_no(std::string title, std::string text);

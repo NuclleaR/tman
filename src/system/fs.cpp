@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <format>
+#include <functional>
 
 #include "system/error.hpp"
 #include "system/text.hpp"
@@ -57,6 +58,35 @@ std::string only_id_folder(FS_Archive archive, const std::string& parent) {
         found = parent + "/" + name;
     }
     return found;
+}
+
+// The first path in the folder that nothing uses: the name with the ending for 1, 2 and so on.
+// The name is shortened when it is too long.
+std::expected<std::string, Result> first_free(FS_Archive archive, std::string_view folder, std::string_view name,
+                                              const std::function<std::string(int number)>& ending) {
+    constexpr int kMaxNumber = 9999;
+
+    const std::size_t ending_length = utf16_length(ending(kMaxNumber));
+    std::string start(name);
+    while (!start.empty() && utf16_length(start) + ending_length > kMaxNameLength) {
+        // Removes one whole character.
+        while (start.size() > 1 && (start.back() & 0xC0) == 0x80) {
+            start.pop_back();
+        }
+        start.pop_back();
+    }
+
+    for (int number = 1; number <= kMaxNumber; number++) {
+        std::string candidate = std::format("{}{}{}", folder, start, ending(number));
+        const std::expected<PathKind, Result> kind = path_kind(archive, candidate);
+        if (!kind) {
+            return std::unexpected(kind.error());
+        }
+        if (*kind == PathKind::Missing) {
+            return candidate;
+        }
+    }
+    return std::unexpected(kNameExists);
 }
 
 }  // namespace
@@ -158,33 +188,20 @@ std::expected<u64, Result> file_size(FS_Archive archive, std::string_view path) 
 }
 
 std::expected<std::string, Result> free_path(FS_Archive archive, std::string_view path, std::string_view suffix) {
-    constexpr std::size_t kNumberLength = 4;
-    constexpr int kMaxNumber = 9999;
+    return first_free(archive, parent_path(path), path_file(path), [&](int number) {
+        return number == 1 ? std::string(suffix) : std::format("{}{}", suffix, number);
+    });
+}
 
-    const std::string folder(parent_path(path));
-    std::string name(path_file(path));
-    while (utf16_length(name) + suffix.size() + kNumberLength > kMaxNameLength) {
-        // Removes one whole character.
-        while ((name.back() & 0xC0) == 0x80) {
-            name.pop_back();
-        }
-        name.pop_back();
-    }
-
-    for (int number = 1; number <= kMaxNumber; number++) {
-        std::string candidate = std::format("{}{}{}", folder, name, suffix);
-        if (number > 1) {
-            candidate += std::to_string(number);
-        }
-        const std::expected<PathKind, Result> kind = path_kind(archive, candidate);
-        if (!kind) {
-            return std::unexpected(kind.error());
-        }
-        if (*kind == PathKind::Missing) {
-            return candidate;
-        }
-    }
-    return std::unexpected(kNameExists);
+std::expected<std::string, Result> duplicate_path(FS_Archive archive, std::string_view path, bool is_folder) {
+    const std::string_view name = path_file(path);
+    const std::size_t dot = name.rfind('.');
+    // The dot of ".config" does not start an extension.
+    const std::size_t stem = is_folder || dot == std::string_view::npos || dot == 0 ? name.size() : dot;
+    const std::string_view extension = name.substr(stem);
+    return first_free(archive, parent_path(path), name.substr(0, stem), [&](int number) {
+        return number == 1 ? std::format("_(copy){}", extension) : std::format("_(copy {}){}", number, extension);
+    });
 }
 
 Result move_path(FS_Archive archive, std::string_view from, std::string_view to, bool is_folder) {

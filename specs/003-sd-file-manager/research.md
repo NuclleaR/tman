@@ -35,14 +35,14 @@ Sources: FBI `source/fbi/files.c`, `action/pastecontents.c`, `action/deleteconte
 
 ## R6. Free space
 
-- **Decision**: `FSUSER_GetSdmcArchiveResource`. The need is the sum of the new files, each rounded up to a cluster. Files that already exist at the destination are not in this sum. Before each replacement, the space for that one file is checked again.
+- **Decision**: `FSUSER_GetSdmcArchiveResource`. The need is the sum of the new files, each rounded up to a cluster. Files that already exist at the destination are not in this sum. Before each of these files is written, the space for that one file is checked again. When a folder is duplicated, the space for its contents is checked before it is created.
 - **Rationale**: Whether existing files are replaced or skipped is not known at the start. A check with all of them could refuse a copy that fits.
 
 ## R7. Questions during an operation
 
 - **Decision**: The worker asks through a function that the screen passes in, as `install::Prompts` does, on top of `App::ask`. Answers "for all" are kept in the operation, separately for files and folders.
 - **Rationale**: Exists and handles Cancel and the end of the app.
-- **Dialog**: "Replace", "Replace all", "Skip", "Skip all" and "Cancel" do not fit in one column of 220 px. The dialog gets a layout with two columns and "Cancel" below.
+- **Dialog**: "Duplicate", "Override", "Skip", the same three with "all" and "Cancel" do not fit in one column of 220 px. The dialog gets a layout with columns, one for each answer, and "Cancel" below. With three columns the buttons have smaller text.
 
 ## R8. Actions
 

@@ -47,13 +47,13 @@ Order: folders first, then by name without case.
 | destination | Folder, for copy and move |
 | totals | Files, folders, hidden items, bytes; from the scan |
 | progress | Current item, files done, bytes done |
-| answers | For the rest: files (replace, skip), folders (merge, skip) |
+| answers | For the rest: files (duplicate, override, skip), folders (duplicate, merge, skip) |
 | result | done, cancelled, or the item and the reason |
 
 States: `scanning` → `waiting for the confirmation` (delete only) → `running` → `done`, `cancelled` or `failed`.
 
 Refused before it starts:
-- Pasting into the folder where the item already is
+- Moving into the folder where the item already is
 - Pasting a folder into itself or into a folder inside it
 - Not enough free space (copy)
 - An FTP transfer is running
@@ -62,9 +62,12 @@ Conflicts at the destination:
 
 | Source | Existing | Question |
 |--------|----------|----------|
-| File | File | Replace, Skip, Cancel |
-| Folder | Folder | Merge, Skip, Cancel |
-| File | Folder, or the reverse | Reason; Skip, Cancel |
+| File | File | Duplicate, Override, Skip, Cancel |
+| Folder | Folder | Duplicate, Merge, Skip, Cancel |
+| File | Folder, or the reverse | Reason; Duplicate, Skip, Cancel |
+| Copied item | Itself, in the same folder | Duplicate, Skip, Cancel |
+
+A duplicate is `<name>_(copy)<extension>`, then `_(copy 2)`. A folder and a name such as `.conf` have no extension. A duplicated folder gets all its contents without more questions.
 
 A skipped item stays in its old place. After a move with skipped items, their folder stays too.
 

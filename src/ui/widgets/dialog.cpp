@@ -36,7 +36,7 @@ Dialog::Layout Dialog::make_layout(const Canvas& canvas) const {
     constexpr float kInner = kCardWidth - 2 * kPadding;
 
     const std::size_t count = content_.options.size();
-    const std::size_t rows = content_.two_columns ? count / 2 + 1 : side_by_side() ? 1 : count;
+    const std::size_t rows = content_.columns > 1 ? (count - 1) / content_.columns + 1 : side_by_side() ? 1 : count;
     const float options_height = rows * kOptionHeight + (rows - 1) * kGap;
     const float title_height = theme::line_height(theme::kTextBody) + kGap;
 
@@ -56,10 +56,12 @@ Dialog::Layout Dialog::make_layout(const Canvas& canvas) const {
     const float x = layout.card.x + kPadding;
     const float y = layout.card.y + kPadding + title_height + text_height;
     for (std::size_t i = 0; i < count; i++) {
-        if (side_by_side() || (content_.two_columns && i + 1 < count)) {
-            const float width = (kInner - kGap) / 2;
-            layout.options.push_back({x + i % 2 * (width + kGap), y + i / 2 * (kOptionHeight + kGap), width, kOptionHeight});
-        } else if (content_.two_columns) {
+        if (side_by_side() || (content_.columns > 1 && i + 1 < count)) {
+            const std::size_t columns = side_by_side() ? 2 : content_.columns;
+            const float width = (kInner - (columns - 1) * kGap) / columns;
+            layout.options.push_back(
+                {x + i % columns * (width + kGap), y + i / columns * (kOptionHeight + kGap), width, kOptionHeight});
+        } else if (content_.columns > 1) {
             layout.options.push_back({x, y + (rows - 1) * (kOptionHeight + kGap), kInner, kOptionHeight});
         } else {
             layout.options.push_back({x, y + i * (kOptionHeight + kGap), kInner, kOptionHeight});
@@ -89,14 +91,15 @@ std::optional<int> Dialog::update(const Input& input) {
 
 void Dialog::move_selection(const Input& input) {
     const std::size_t last = content_.options.size() - 1;
-    if (content_.two_columns) {
-        if (input.move(KEY_UP) && selected_ >= 2) {
-            selected_ -= 2;
+    if (const std::size_t columns = content_.columns; columns > 1) {
+        const std::size_t column = selected_ == last ? 0 : selected_ % columns;
+        if (input.move(KEY_UP) && selected_ >= columns) {
+            selected_ -= columns;
         } else if (input.move(KEY_DOWN)) {
-            selected_ = std::min(selected_ + 2, last);
-        } else if (input.move(KEY_LEFT) && selected_ % 2 == 1) {
+            selected_ = std::min(selected_ + columns, last);
+        } else if (input.move(KEY_LEFT) && column > 0) {
             selected_--;
-        } else if (input.move(KEY_RIGHT) && selected_ % 2 == 0 && selected_ != last) {
+        } else if (input.move(KEY_RIGHT) && selected_ != last && column + 1 < columns) {
             selected_++;
         }
         return;
@@ -165,7 +168,8 @@ void Dialog::draw(Canvas& canvas) {
     }
 
     for (std::size_t i = 0; i < layout_->options.size(); i++) {
-        Button{moved(layout_->options[i]), content_.options[i]}.draw(canvas, i == selected_, held_ == i);
+        const bool compact = content_.columns > 2 && i + 1 < layout_->options.size();
+        Button{moved(layout_->options[i]), content_.options[i], compact}.draw(canvas, i == selected_, held_ == i);
     }
 }
 

@@ -32,13 +32,17 @@ struct Conflict {
     u64 existing_size = 0;
     // False when the operation has no other items.
     bool more_items = true;
+    // The item is pasted into its own folder, so it is in conflict with itself.
+    bool same_item = false;
 
-    // A file and a folder cannot replace each other.
-    bool possible() const { return source_is_folder == existing_is_folder; }
+    bool same_kind() const { return source_is_folder == existing_is_folder; }
+    // A file and a folder cannot replace each other, and an item cannot replace itself.
+    bool can_proceed() const { return same_kind() && !same_item; }
 };
 
-// Proceed replaces a file and merges a folder. "All" is for the rest of the files, or of the folders.
-enum class ConflictAnswer { Proceed, ProceedAll, Skip, SkipAll, Cancel };
+// Proceed replaces a file and merges a folder. Duplicate gives the new item another name.
+// "All" is for the rest of the files, or of the folders.
+enum class ConflictAnswer { Duplicate, DuplicateAll, Proceed, ProceedAll, Skip, SkipAll, Cancel };
 
 // Questions from the worker to the user. Both wait for the answer.
 struct OperationPrompts {
@@ -55,7 +59,7 @@ public:
         Kind kind;
         // Paths from one folder. Folders end with a slash.
         std::vector<std::string> sources;
-        // A folder, with a slash at the end. Not for Delete.
+        // A folder, with a slash at the end. Not for Delete. For Copy it can be the folder of the sources.
         std::string destination = {};
     };
 
@@ -100,25 +104,30 @@ private:
         std::optional<std::size_t> parent = {};
         // Only for Copy: something has this name at the destination.
         bool target_exists = false;
+        // Only for a folder that is copied: its path at the destination.
+        std::string target = {};
         bool skipped = false;
     };
 
-    enum class Decision { Write, Skip };
+    enum class Decision { Write, Duplicate, Skip };
 
     // These run in the worker.
     Result run(const sys::Worker& worker);
     Result scan(const sys::Worker& worker);
     Result list_folder(const sys::Worker& worker, const std::string& path, std::vector<Entry>& entries);
     Result check_space();
+    // For a folder that gets another name. The scan did not count what has an equal name at the destination.
+    Result check_duplicate_space(const Entry& folder);
     Result remove_all(const sys::Worker& worker);
     Result copy_all(const sys::Worker& worker);
     Result copy_entry(const sys::Worker& worker, Entry& entry);
-    Result copy_file(const sys::Worker& worker, const Entry& entry, const std::string& target, bool replaces);
+    Result copy_file(const sys::Worker& worker, const Entry& entry, const std::string& target);
     Result copy_data(const sys::Worker& worker, const Entry& entry, const std::string& target);
     Result move_all(const sys::Worker& worker);
     void find_remaining();
     // Asks the user when the target exists. Returns kCancelled for Cancel.
-    Result resolve(const sys::Worker& worker, const std::string& source, const std::string& target, bool is_folder,
+    // For Duplicate, the target changes to a path that nothing uses.
+    Result resolve(const sys::Worker& worker, const std::string& source, std::string& target, bool is_folder,
                    Decision& decision, bool& exists);
     std::string target_of(const std::string& path) const;
     // Keeps the reason and returns the result.

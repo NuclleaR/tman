@@ -16,6 +16,7 @@
 - Q: What can it do besides copy, move, rename, delete, new folder and installing a CIA? → A: Select several files and folders, install several CIA files with one confirmation, and show hidden files with a setting. A viewer for text and pictures was offered and not chosen.
 - Q: What happens when a file with the same name exists at the destination? → A: The app asks each time: Replace, Skip or Cancel, with a way to use the answer for the rest.
 - Q: What happens when a folder with the same name exists there? → A: The app first asks about the folder: Merge, Skip or Cancel. After Merge it asks about equal files.
+- Q (2026-12-26, replaces the two answers above): What does Paste offer when the name exists? → A: For a file Duplicate, Override or Skip; for a folder Duplicate, Merge or Skip; each also for the rest, and Cancel. In the folder of the item itself: Duplicate or Skip. The duplicate of `photo.jpg` is `photo_(copy).jpg`, then `photo_(copy 2).jpg`.
 - Q: How are important folders protected? → A: Delete, move and rename are allowed, with a separate warning that says what will be lost.
 - Q: What gets this warning? → A: `Nintendo 3DS`, `luma`, `boot.firm`, `3ds`, `boot.3dsx` and `gm9`, with everything inside them.
 - Q: Can file operations run during an FTP transfer? → A: No. Only one of them runs, and the other is refused with a reason, as for installations.
@@ -60,8 +61,8 @@ The user tidies the SD card without a PC.
 3. **Given** a file or folder, **When** the user chooses Delete, **Then** nothing is deleted until the user confirms. The confirmation names it.
 4. **Given** any folder, also an empty one, **When** the user chooses New folder and enters a name, **Then** the folder appears and is selected.
 5. **Given** a long operation, **When** it runs, **Then** the app shows its progress and the user can cancel it.
-6. **Given** a file with the same name at the destination, **When** the user pastes, **Then** the app asks Replace, Skip or Cancel, and offers to use the answer for the rest.
-7. **Given** a folder with the same name there, **When** the user pastes, **Then** the app asks Merge, Skip or Cancel before it asks about files in it.
+6. **Given** a file with the same name at the destination, **When** the user pastes, **Then** the app asks Duplicate, Override, Skip or Cancel, and offers to use the answer for the rest. After Duplicate, `a.txt` stays and the new file is `a_(copy).txt`.
+7. **Given** a folder with the same name there, **When** the user pastes, **Then** the app asks Duplicate, Merge, Skip or Cancel before it asks about files in it.
 
 ---
 
@@ -162,8 +163,10 @@ The user chooses which screen shows the files, and whether they are a list or a 
 - **Cancel or failure during Replace**: the old file stays complete until the new one is complete.
 - **Cancel or failure during a deletion**: what is already deleted cannot come back. The app says that the operation did not finish.
 - **A folder is pasted into itself or into a folder inside it**: refused with a reason.
-- **An item is pasted into the folder where it already is**: refused with a reason. An item never replaces itself.
-- **A file replaces a folder, or a folder a file**: refused for this item with a reason; Skip and Cancel are offered.
+- **A copied item is pasted into the folder where it already is**: the app asks Duplicate, Skip or Cancel. An item never replaces itself.
+- **A moved item is pasted into the folder where it already is**: refused with a reason.
+- **The name of a duplicate exists too**: it gets the next free number. A name that would be too long is shortened before `_(copy)`.
+- **A file replaces a folder, or a folder a file**: refused for this item with a reason; Duplicate, Skip and Cancel are offered.
 - **The copied or cut item is gone when the user pastes**: the app says so and refreshes the list.
 - **A name is empty, too long, has a character that the card does not allow, or exists already**: refused with a reason, and nothing changes. Upper and lower case count as equal, as on the card.
 - **A folder with hidden items is copied, moved or deleted**: the hidden items are included, whatever the setting says. The confirmation of a deletion mentions them if there are any.
@@ -190,7 +193,7 @@ The user chooses which screen shows the files, and whether they are a list or a 
 - **FR-007**: Users MUST be able to copy, move, rename and delete files and folders, and create folders. Operations on a folder MUST include all its contents.
 - **FR-008**: Copy and Move MUST remember the items until the user pastes them in another folder, chooses other items, or clears the choice. The app MUST show that items are waiting to be pasted. After a successful Paste, copied and moved items are no longer remembered. When the operation is cancelled or fails, the items that are still in the old place stay remembered.
 - **FR-009**: Delete MUST require a confirmation that names the item or the number of items.
-- **FR-010**: When a file exists at the destination, the app MUST ask Replace, Skip or Cancel. When a folder exists there, it MUST ask Merge, Skip or Cancel. Users MUST be able to use an answer for the rest of the operation.
+- **FR-010**: When a file exists at the destination, the app MUST ask Duplicate, Override, Skip or Cancel. When a folder exists there, it MUST ask Duplicate, Merge, Skip or Cancel. In the folder of the copied item itself it MUST ask Duplicate, Skip or Cancel. Duplicate MUST keep the existing item and give the new one the name with `_(copy)` before the extension, or `_(copy 2)` and so on. Users MUST be able to use an answer for the rest of the operation.
 - **FR-011**: Copy, a move that has to copy, and Delete MUST show progress and MUST be cancellable.
 - **FR-012**: A cancelled or failed operation MUST NOT leave an incomplete file, and MUST NOT lose an item other than by a confirmed deletion or replacement.
 - **FR-013**: Before a copy, the app MUST check that the free space is enough.

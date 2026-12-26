@@ -17,8 +17,8 @@ In the emulator the SD card is a folder on the PC. For each check that changes f
 | 5 | Copy a folder with subfolders, an empty folder and an empty file | Same names and checksums (SC-002) | E, C |
 | 6 | Move a file and a folder | At the new place, not at the old one | E, C |
 | 7 | Paste where equal files and folders exist; try every answer | As answered; nothing else changes | E |
-| 8 | Paste into the same folder, and a folder into itself | Refused | E |
-| 9 | Have files `x`, `x.old` and `x.tman-old`, replace `x` | The other two stay | E |
+| 8 | Copy into the same folder; move into the same folder; paste a folder into itself | Duplicate and Skip are offered; refused; refused | E, C |
+| 9 | Have files `x`, `x.old` and `x.tman-old`, override `x` | The other two stay | E |
 | 10 | Cancel a copy, a replacement and a deletion | No incomplete file, no lost file (SC-003) | E, C |
 | 11 | Copy more than the free space | Refused before copying | E, C |
 | 12 | Delete a file and a folder; answer Cancel first | Nothing is deleted before the answer (SC-004) | E, C |

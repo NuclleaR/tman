@@ -40,6 +40,10 @@ std::expected<u64, Result> file_size(FS_Archive archive, std::string_view path);
 // A long name is shortened. It does not depend on the slash at the end of a folder.
 std::expected<std::string, Result> free_path(FS_Archive archive, std::string_view path, std::string_view suffix);
 
+// A path that nothing uses, for a duplicate: "a.txt" becomes "a_(copy).txt", then "a_(copy 2).txt".
+// A long name is shortened. It does not depend on the slash at the end of a folder.
+std::expected<std::string, Result> duplicate_path(FS_Archive archive, std::string_view path, bool is_folder);
+
 // Gives a file or folder another path on the same card. Nothing may use the new path yet.
 Result move_path(FS_Archive archive, std::string_view from, std::string_view to, bool is_folder);
 // The same inside its folder, for the user. Returns kNameExists when the name is taken.

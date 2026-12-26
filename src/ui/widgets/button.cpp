@@ -13,8 +13,10 @@ void Button::draw(Canvas& canvas, bool focused, bool held) const {
     canvas.rounded_rect(focused ? area.inset(kBorder) : area.inset(1), held ? theme::kPressed : theme::kSurface,
                         theme::kRadius - (focused ? kBorder : 1));
 
-    const float y = area.y + (area.h - theme::line_height(theme::kTextBody)) / 2;
-    canvas.text_fit(label, area.x + area.w / 2, y, area.w - 16, theme::kTextBody, theme::kText, Align::Center);
+    const float scale = compact ? theme::kTextSmall : theme::kTextBody;
+    const float side = compact ? 4 : 8;
+    const float y = area.y + (area.h - theme::line_height(scale)) / 2;
+    canvas.text_fit(label, area.x + area.w / 2, y, area.w - 2 * side, scale, theme::kText, Align::Center);
 }
 
 }  // namespace tman::ui

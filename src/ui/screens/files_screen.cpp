@@ -416,8 +416,8 @@ void FilesScreen::set_waiting(App& app, bool move) {
 
 void FilesScreen::paste(App& app) {
     const std::string& folder = browser_.folder();
-    // They all come from one folder.
-    if (strcasecmp(std::string(sys::parent_path(waiting_.paths.front())).c_str(), folder.c_str()) == 0) {
+    // They all come from one folder. A copy in the same folder can get another name.
+    if (waiting_.move && strcasecmp(std::string(sys::parent_path(waiting_.paths.front())).c_str(), folder.c_str()) == 0) {
         app.show(DialogContent::message("Error", std::format("{} {} already in this folder.", items_text(waiting_.paths),
                                                              waiting_.paths.size() == 1 ? "is" : "are")));
         return;

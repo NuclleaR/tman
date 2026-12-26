@@ -48,7 +48,7 @@ If wireless communication is off, tman turns it on at start and off again when i
 | B | Clear the marks, or go to the parent folder |
 | ZL, ZR | List, grid with icons |
 
-To copy or move, choose Copy or Move, open the other folder and choose Paste. If something with the same name exists there, tman asks before it replaces anything.
+To copy or move, choose Copy or Move, open the other folder and choose Paste. If something with the same name exists there, tman asks: Duplicate keeps both, and the new one is named `photo_(copy).jpg`; Override replaces a file, or Merge joins two folders; Skip leaves the item out. Copy and Paste in the same folder also makes a duplicate.
 
 The files can be on the top or on the bottom screen (Settings, Files layout). On the bottom screen the stylus works too: tap the icon of a row, or hold a cell of the grid, to mark it.
 
