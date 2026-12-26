@@ -98,6 +98,8 @@ cmake --build build
 
 The results are `build/tman.cia` and `build/tman.3dsx`.
 
+Check each visible change with screenshots in a [separate emulator](specs/001-titles-remote-install/quickstart.md#test-in-a-separate-emulator) before you publish it.
+
 ## Publish a version
 
 1. Change `VERSION` in `CMakeLists.txt` and push it to `main`.

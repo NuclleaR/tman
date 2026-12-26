@@ -7,16 +7,18 @@ namespace {
 
 constexpr float kGearWidth = 32;
 constexpr float kTabsWidth = theme::kBottomWidth - kGearWidth;
+// Place for L and R at both ends, so that a long label does not touch them.
+constexpr float kKeyWidth = 18;
 constexpr Rect kGearArea = {kTabsWidth, 0, kGearWidth, theme::kToolbarHeight};
 
 }  // namespace
 
 float Toolbar::tab_width() const {
-    return kTabsWidth / labels_.size();
+    return (kTabsWidth - 2 * kKeyWidth) / labels_.size();
 }
 
 Rect Toolbar::tab_area(std::size_t index) const {
-    return {index * tab_width(), 0, tab_width(), theme::kToolbarHeight};
+    return {kKeyWidth + index * tab_width(), 0, tab_width(), theme::kToolbarHeight};
 }
 
 void Toolbar::update(const Input& input) {
@@ -30,7 +32,16 @@ void Toolbar::update(const Input& input) {
     }
 
     for (std::size_t i = 0; i < labels_.size(); i++) {
-        if (input.tapped(tab_area(i))) {
+        Rect area = tab_area(i);
+        // L and R belong to the tabs next to them.
+        if (i == 0) {
+            area.x -= kKeyWidth;
+            area.w += kKeyWidth;
+        }
+        if (i + 1 == labels_.size()) {
+            area.w += kKeyWidth;
+        }
+        if (input.tapped(area)) {
             active_ = i;
         }
     }
@@ -43,7 +54,7 @@ void Toolbar::animate() {
 void Toolbar::draw(Canvas& canvas) const {
     constexpr float kTextY = 6;
     constexpr float kGearSize = 16;
-    constexpr float kLineMargin = 16;
+    constexpr float kLineMargin = 10;
     canvas.rect({0, 0, theme::kBottomWidth, theme::kToolbarHeight}, theme::kSurface);
 
     for (std::size_t i = 0; i < labels_.size(); i++) {

@@ -4,7 +4,7 @@ Changes to the UI contracts of [001](../../001-titles-remote-install/contracts/u
 
 ## Toolbar
 
-Three tabs of 96 px: Titles, Files, Remote Install; then the gear. Remote Install is always the last tab. The Remote Install tab has three buttons: "Scan QR code", "Enter URL", and the server button.
+Three tabs of 84 px between L and R: Titles, Files, Remote Install; then the gear. A tap on L or R chooses the tab next to it. Remote Install is always the last tab. The Remote Install tab has three buttons: "Scan QR code", "Enter URL", and the server button.
 
 ## Files tab, files at the top (standard)
 

@@ -33,6 +33,89 @@ Expected: `build/tman.cia` and `build/tman.3dsx`, no warnings from tman code.
 
 Azahar may need Flatpak permission to read the project folder.
 
+## Test in a separate emulator
+
+Every change that is visible on the screen is checked this way before its task is ticked and before a release. A build that compiles is not a check. The emulator has its own profile and SD card in `build/emu` and runs on an invisible screen, so it does not touch your own Azahar or desktop.
+
+Needed: the Azahar Flatpak, `kwin_wayland`, Xwayland, `dbus-run-session`, `xprop`, and `import` and `montage` from ImageMagick.
+
+1. Copy the sources to a temporary folder. Never put scripted input into the project itself.
+
+   ```bash
+   mkdir -p /tmp/tman-test
+   git ls-files -z | rsync -a --from0 --files-from=- ./ /tmp/tman-test/
+   ```
+
+   New files must be known to git (`git add -N <file>`).
+
+2. In the copy, add `#include <iterator>` to `src/ui/input.cpp` and put this before `return input;` in `InputReader::read()`. The steps are the scenario to check. `wait` is in frames; Azahar can run at 30 or 60 frames per second.
+
+   ```cpp
+   struct Step { u32 key; float tap_x = 0; float tap_y = 0; int wait = 45; };
+   static constexpr Step kSteps[] = {
+       {KEY_R}, {KEY_R}, {KEY_L}, {0, 60, 14}, {0, 228, 14},
+   };
+   static int frame = 0;
+   static int next_frame = 120;
+   static std::size_t step = 0;
+   input = {};
+   if (++frame >= next_frame && step < std::size(kSteps)) {
+       const Step& now = kSteps[step++];
+       next_frame = frame + now.wait;
+       input.pressed = now.key;
+       input.repeated = now.key;
+       if (now.tap_y > 0) {
+           input.tap = Point{now.tap_x, now.tap_y};
+       }
+   }
+   ```
+
+3. Build only the 3DSX of the copy. The Flatpak cannot see `/tmp`, so the file goes to `build/emu`.
+
+   ```bash
+   cmake --preset 3ds -S /tmp/tman-test
+   cmake --build /tmp/tman-test/build --target tman_3dsx
+   mkdir -p build/emu/shots build/emu/data/azahar-emu/sdmc
+   cp /tmp/tman-test/build/tman.3dsx build/emu/test.3dsx
+   ```
+
+   Put test files into `build/emu/data/azahar-emu/sdmc`, which is the SD card.
+
+4. Save this as `build/emu/run.sh`. It takes a screenshot every 0.3 seconds, and stops only the emulator that it started.
+
+   ```bash
+   #!/bin/bash
+   E=$PWD/build/emu
+   flatpak run --instance-id-fd=3 --socket=x11 --nosocket=wayland --filesystem="$E" --env=QT_QPA_PLATFORM=xcb \
+       --command=bash org.azahar_emu.Azahar -c "export XDG_DATA_HOME=$E/data XDG_CONFIG_HOME=$E/config \
+       XDG_CACHE_HOME=$E/cache; exec azahar $E/test.3dsx" 3> "$E/instance" > "$E/azahar.log" 2>&1 &
+   window=
+   for _ in $(seq 40); do
+       sleep 0.5
+       for id in $(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*'); do
+           name=$(xprop -id "$id" WM_NAME)
+           [[ $name == *"| tman"* && $name != *Secondary* ]] && window=$id
+       done
+       [ -n "$window" ] && break
+   done
+   for i in $(seq -w "${1:-40}"); do
+       sleep 0.3
+       import -window "$window" "$E/shots/$i.png"
+   done
+   flatpak kill "$(cat "$E/instance")"
+   ```
+
+5. Run it, then look at the pictures and at the files on the SD card.
+
+   ```bash
+   rm -f build/emu/shots/*.png
+   dbus-run-session kwin_wayland --virtual --xwayland --no-lockscreen --width 1000 --height 900 \
+       --socket tman-test --exit-with-session "bash build/emu/run.sh"
+   montage -label '%f' build/emu/shots/*.png -tile 8x -geometry 270x build/emu/sheet.png
+   ```
+
+Check that the scenario reached its end before you call it passed. Azahar has another font than the console, no hidden files and a made-up free space, so the checks marked C still need the console.
+
 ## Validation
 
 E = try in the emulator first, C = console required.

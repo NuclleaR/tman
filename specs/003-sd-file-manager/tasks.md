@@ -170,6 +170,9 @@
 - [x] T061 [US1] Make Files the second tab and Remote Install the last one in `src/main.cpp` (FR-001)
 - [ ] T062 The user checks on the console that the tabs are Titles, Files, Remote Install, and that L and R follow this order (FR-001)
 - [x] T063 Publish version 0.2.0 as in `specs/002-settings-updates-releases/contracts/release.md`
+- [x] T064 [US1] Put the labels of the tabs in `src/ui/app.hpp` in the same order as the screens, which T061 missed, and keep the last label away from R in `src/ui/widgets/toolbar.cpp` (FR-001)
+- [x] T065 Check in the emulator with screenshots: all tabs with L, R and touch, the waiting items after Paste, and after a cancelled copy (FR-001, FR-008)
+- [ ] T067 Publish version 0.2.2 with the corrected tabs, and check the published files: the title version of the CIA, and the tabs of the 3DSX in the emulator
 
 ---
 

@@ -1,6 +1,6 @@
 # Quickstart: validate the SD file manager
 
-Build and install as in [the quickstart of 001](../001-titles-remote-install/quickstart.md). E is the emulator, C the console.
+Build and install as in [the quickstart of 001](../001-titles-remote-install/quickstart.md). E is the emulator, C the console. [Test in a separate emulator](../001-titles-remote-install/quickstart.md#test-in-a-separate-emulator) describes the checks with screenshots.
 
 **Protect real data**: On the console, use only a folder `test` that was made for this. For protected folders, read the warning and answer Cancel.
 

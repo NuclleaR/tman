@@ -100,7 +100,8 @@ private:
     Canvas canvas_;
     InputReader input_;
     StatusHeader header_;
-    Toolbar toolbar_{{"Titles", "Remote Install", "Files"}};
+    // In the order of the tabs in main.cpp.
+    Toolbar toolbar_{{"Titles", "Files", "Remote Install"}};
     std::vector<std::unique_ptr<Screen>> tabs_;
     std::vector<std::unique_ptr<Screen>> stack_;
     std::size_t pops_ = 0;

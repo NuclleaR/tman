@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
     std::vector<std::unique_ptr<tman::ui::Screen>> tabs;
     tabs.push_back(std::make_unique<tman::ui::TitlesScreen>(titles, settings, wireless));
     tabs.push_back(std::make_unique<tman::ui::FilesScreen>(titles, settings));
-    // Always the last tab.
+    // Always the last tab. App has the labels in the same order.
     tabs.push_back(std::move(remote_tab));
     app.run(std::move(tabs),
             {
