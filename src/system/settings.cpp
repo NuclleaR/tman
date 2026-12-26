@@ -18,11 +18,16 @@ constexpr const char* kPath = "/3ds/tman/settings.ini";
 constexpr const char* kNewPath = "/3ds/tman/settings.ini.new";
 constexpr u32 kMaxFileSize = 4096;
 
-constexpr std::array<std::pair<std::string_view, TitleOrder>, 3> kOrders = {{
+template <typename Value, std::size_t kCount>
+using Names = std::array<std::pair<std::string_view, Value>, kCount>;
+
+constexpr Names<TitleOrder, 3> kOrders = {{
     {"name", TitleOrder::Name},
     {"size", TitleOrder::Size},
     {"date", TitleOrder::Date},
 }};
+constexpr Names<FilesLayout, 2> kLayouts = {{{"top", FilesLayout::Top}, {"bottom", FilesLayout::Bottom}}};
+constexpr Names<FilesView, 2> kViews = {{{"list", FilesView::List}, {"grid", FilesView::Grid}}};
 
 std::string_view trim(std::string_view text) {
     constexpr std::string_view kSpaces = " \t\r";
@@ -43,12 +48,23 @@ void read_value(std::string_view text, bool& value) {
     }
 }
 
-void read_value(std::string_view text, TitleOrder& order) {
-    for (const auto& [name, value] : kOrders) {
+template <typename Value, std::size_t kCount>
+void read_name(std::string_view text, const Names<Value, kCount>& names, Value& value) {
+    for (const auto& [name, named] : names) {
         if (text == name) {
-            order = value;
+            value = named;
         }
     }
+}
+
+template <typename Value, std::size_t kCount>
+std::string_view name_of(Value value, const Names<Value, kCount>& names) {
+    for (const auto& [name, named] : names) {
+        if (value == named) {
+            return name;
+        }
+    }
+    return {};
 }
 
 Settings parse(std::string_view text) {
@@ -77,7 +93,13 @@ Settings parse(std::string_view text) {
         } else if (key == "show_hidden_titles") {
             read_value(value, settings.show_hidden_titles);
         } else if (key == "title_order") {
-            read_value(value, settings.title_order);
+            read_name(value, kOrders, settings.title_order);
+        } else if (key == "show_hidden_files") {
+            read_value(value, settings.show_hidden_files);
+        } else if (key == "files_layout") {
+            read_name(value, kLayouts, settings.files_layout);
+        } else if (key == "files_view") {
+            read_name(value, kViews, settings.files_view);
         }
     }
 
@@ -89,12 +111,6 @@ Settings parse(std::string_view text) {
 }
 
 std::string to_text(const Settings& settings) {
-    std::string_view order;
-    for (const auto& [name, value] : kOrders) {
-        if (settings.title_order == value) {
-            order = name;
-        }
-    }
     return std::format(
         "remote_port={}\n"
         "ftp_port={}\n"
@@ -102,9 +118,13 @@ std::string to_text(const Settings& settings) {
         "start_servers_with_app={:d}\n"
         "check_updates_at_start={:d}\n"
         "show_hidden_titles={:d}\n"
-        "title_order={}\n",
+        "title_order={}\n"
+        "show_hidden_files={:d}\n"
+        "files_layout={}\n"
+        "files_view={}\n",
         settings.remote_port, settings.ftp_port, settings.ftp_enabled, settings.start_servers_with_app,
-        settings.check_updates_at_start, settings.show_hidden_titles, order);
+        settings.check_updates_at_start, settings.show_hidden_titles, name_of(settings.title_order, kOrders),
+        settings.show_hidden_files, name_of(settings.files_layout, kLayouts), name_of(settings.files_view, kViews));
 }
 
 std::optional<std::string> read_file(FS_Archive sd, const char* path) {

@@ -12,8 +12,8 @@ App::App() {
 
 App::~App() = default;
 
-void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const Settings& settings) {
-    tabs_ = {std::move(left_tab), std::move(right_tab)};
+void App::run(std::vector<std::unique_ptr<Screen>> tabs, const Settings& settings) {
+    tabs_ = std::move(tabs);
     tabs_[toolbar_.active()]->on_show(*this);
 
     while (aptMainLoop()) {
@@ -29,7 +29,7 @@ void App::run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_ta
     // Screens own the workers. Their destructors cancel and join them while App still exists.
     pushes_.clear();
     stack_.clear();
-    tabs_ = {};
+    tabs_.clear();
 }
 
 void App::push(std::unique_ptr<Screen> screen) {

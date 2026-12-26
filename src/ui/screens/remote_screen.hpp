@@ -29,7 +29,7 @@ public:
     std::string hints() const override;
 
 private:
-    enum ButtonId { kSdFiles, kQrCode, kUrl, kServers, kButtonCount };
+    enum ButtonId { kQrCode, kUrl, kServers, kButtonCount };
 
     // The settings that the servers use.
     struct ServerConfig {
@@ -58,7 +58,7 @@ private:
     ftp::Server ftp_;
 
     std::array<Button, kButtonCount> buttons_;
-    std::size_t focused_ = kSdFiles;
+    std::size_t focused_ = kQrCode;
     std::optional<std::size_t> held_;
 };
 

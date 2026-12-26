@@ -9,21 +9,28 @@ namespace tman::ui {
 namespace {
 
 constexpr std::size_t kColumns = 5;
-constexpr float kCellSize = 60;
-constexpr float kIconSize = 48;
 constexpr float kPadding = 6;
 
 }  // namespace
 
 float IconGrid::max_scroll(std::size_t count) const {
     const std::size_t rows = (count + kColumns - 1) / kColumns;
-    return std::max(0.0f, rows * kCellSize + 2 * kPadding - area_.h);
+    return std::max(0.0f, rows * style_.cell_height + 2 * kPadding - area_.h);
 }
 
 Rect IconGrid::cell(std::size_t index) const {
-    const float left = area_.x + (area_.w - kColumns * kCellSize) / 2;
-    return {left + index % kColumns * kCellSize, area_.y + kPadding + index / kColumns * kCellSize - scroll_, kCellSize,
-            kCellSize};
+    const float left = area_.x + (area_.w - kColumns * style_.cell_width) / 2;
+    return {left + index % kColumns * style_.cell_width,
+            area_.y + kPadding + index / kColumns * style_.cell_height - scroll_, style_.cell_width,
+            style_.cell_height};
+}
+
+std::pair<std::size_t, std::size_t> IconGrid::visible(std::size_t count) const {
+    const auto row_at = [&](float y) {
+        return static_cast<std::size_t>(std::max(0.0f, (y - kPadding) / style_.cell_height));
+    };
+    return {std::min(row_at(scroll_) * kColumns, count),
+            std::min((row_at(scroll_ + area_.h) + 1) * kColumns, count)};
 }
 
 std::optional<std::size_t> IconGrid::item_at(const Point& point, std::size_t count) const {
@@ -81,11 +88,14 @@ IconGrid::Event IconGrid::update(const Input& input, std::size_t count, std::siz
     if (target != selected) {
         event.select = target;
         scroll_to(target);
+    } else if (style_.for_files && input.long_press) {
+        event.mark = item_at(*input.long_press, count);
+        long_pressed_ = event.mark.has_value();
     } else if (input.tap) {
-        if (const std::optional<std::size_t> item = item_at(*input.tap, count)) {
-            if (*item == selected) {
-                event.activate = true;
-            } else {
+        const std::optional<std::size_t> item = item_at(*input.tap, count);
+        if (item && !std::exchange(long_pressed_, false)) {
+            event.activate = *item == selected || style_.for_files;
+            if (*item != selected) {
                 event.select = item;
                 target = *item;
                 scroll_to(target);
@@ -95,6 +105,11 @@ IconGrid::Event IconGrid::update(const Input& input, std::size_t count, std::siz
         scroll_ -= input.drag_dy;
     }
 
+    // A drag after a long press ends without a tap.
+    if (!input.hold && !input.long_press) {
+        long_pressed_ = false;
+    }
+
     event.activate = event.activate || input.button(KEY_A);
     shown_selection_ = target;
     scroll_ = std::clamp(scroll_, 0.0f, max_scroll(count));
@@ -102,7 +117,7 @@ IconGrid::Event IconGrid::update(const Input& input, std::size_t count, std::siz
     return event;
 }
 
-void IconGrid::draw(Canvas& canvas, std::size_t count, const IconSource& icon_of,
+void IconGrid::draw(Canvas& canvas, std::size_t count, const CellSource& cell_of,
                     std::string_view empty_message) const {
     if (count == 0) {
         canvas.text(empty_message, area_.x + area_.w / 2, area_.y + area_.h / 2 - 8, theme::kTextBody,
@@ -113,33 +128,49 @@ void IconGrid::draw(Canvas& canvas, std::size_t count, const IconSource& icon_of
     const Canvas::Clip clip(canvas, area_);
 
     if (frame_) {
-        const Rect frame = {frame_->x, frame_->y - scroll_, kCellSize, kCellSize};
+        const Rect frame = {frame_->x, frame_->y - scroll_, style_.cell_width, style_.cell_height};
         canvas.rounded_rect(frame.inset(1), theme::kAccent);
         canvas.rounded_rect(frame.inset(3), theme::kBackground, theme::kRadius - 2);
     }
 
-    for (std::size_t i = 0; i < count; i++) {
-        const Rect area = cell(i);
-        if (area.bottom() <= area_.y || area.y >= area_.bottom()) {
-            continue;
-        }
-
-        const sys::Texture* icon = icon_of(i);
-        const float size = icon != nullptr ? icon->width() : kIconSize;
-        const float x = area.x + (kCellSize - size) / 2;
-        const float y = area.y + (kCellSize - size) / 2;
-        // A card behind icons that are smaller than the cell, such as DS icons.
-        if (size < kIconSize || icon == nullptr) {
-            canvas.rounded_rect(area.inset((kCellSize - kIconSize) / 2), theme::kSurface);
-        }
-        if (icon != nullptr) {
-            canvas.image(*icon, x, y);
-        } else {
-            canvas.icon(Icon::TitlePlaceholder, x, y, theme::kSecondary);
-        }
+    const auto [first, last] = visible(count);
+    for (std::size_t i = first; i < last; i++) {
+        draw_cell(canvas, cell(i), cell_of(i));
     }
 
     draw_scroll_bar(canvas, area_, scroll_, max_scroll(count));
+}
+
+void IconGrid::draw_cell(Canvas& canvas, const Rect& area, const Cell& cell) const {
+    constexpr float kNameHeight = theme::line_height(theme::kTextTiny);
+    constexpr float kCheckSize = 24;
+
+    const float height = style_.icon_size + (style_.names ? kNameHeight : 0);
+    const Rect box = {area.x + (area.w - style_.icon_size) / 2, area.y + (area.h - height) / 2, style_.icon_size,
+                      style_.icon_size};
+    const float scale = cell.icon != nullptr ? std::min(1.0f, style_.icon_size / cell.icon->width()) : 1;
+    const float size = cell.icon != nullptr ? cell.icon->width() * scale : cell.placeholder_size;
+    const float x = box.x + (box.w - size) / 2;
+    const float y = box.y + (box.h - size) / 2;
+    // A card behind icons that are smaller than their place, such as DS icons.
+    if (size < box.w || cell.icon == nullptr) {
+        canvas.rounded_rect(box, theme::kSurface);
+    }
+    if (cell.icon != nullptr) {
+        canvas.image(*cell.icon, x, y, scale);
+    } else {
+        canvas.icon(cell.placeholder, x, y, theme::kSecondary);
+    }
+    if (cell.marked) {
+        const float left = box.right() - kCheckSize / 2 - 4;
+        const float top = box.y - 2;
+        canvas.rounded_rect({left - 1, top - 1, kCheckSize + 2, kCheckSize + 2}, theme::kBackground, kCheckSize);
+        canvas.icon(Icon::Check, left, top, theme::kAccent);
+    }
+    if (style_.names) {
+        canvas.text_fit(cell.name, area.x + area.w / 2, box.bottom(), area.w - 8, theme::kTextTiny, theme::kText,
+                        Align::Center);
+    }
 }
 
 }  // namespace tman::ui

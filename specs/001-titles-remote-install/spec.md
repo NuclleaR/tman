@@ -207,7 +207,7 @@ The user opens the actions of a selected title and launches it, deletes it, or d
 - **FR-019**: Installation from links MUST support the same content types as FBI: CIA, ticket, 3DSX and SMDH.
 - **FR-020**: Every installation MUST require confirmation on the console.
 - **FR-021**: The app MUST show progress during installation, allow cancellation, and report success or the reason for failure.
-- **FR-022**: The SD browser MUST show folders and CIA files, and MUST NOT offer copy, delete, rename or new folder in v1.
+- **FR-022**: The SD browser MUST show folders and CIA files, and MUST NOT offer copy, delete, rename or new folder in v1. Feature 003 replaces this browser with a file manager.
 
 **Origin of code**
 

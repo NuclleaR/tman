@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -30,12 +31,29 @@ public:
 
 private:
     // In the order of the list.
-    enum Row { kRemotePort, kFtpEnabled, kFtpPort, kStartServers, kShowHidden, kTitleOrder, kCheckAtStart, kUpdate, kAbout, kRowCount };
+    enum Row {
+        kRemotePort,
+        kFtpEnabled,
+        kFtpPort,
+        kStartServers,
+        kShowHidden,
+        kTitleOrder,
+        kShowHiddenFiles,
+        kFilesLayout,
+        kFilesView,
+        kCheckAtStart,
+        kUpdate,
+        kAbout,
+        kRowCount
+    };
 
     void change(App& app, Row row);
     // Asks for a port and saves it. The other server's port is not allowed.
     void change_port(App& app, u16 sys::Settings::* port, u16 other_port, const char* hint);
-    void choose_order(App& app);
+    // Asks for one of the names, which are in the order of the values, and saves the answer.
+    template <typename Value, std::size_t kCount>
+    void choose(App& app, const char* title, const std::array<const char*, kCount>& names,
+                Value sys::Settings::* setting);
     void save(App& app, const sys::Settings& settings);
     // Checks for a newer version, or offers the one that was found.
     void update_app(App& app);

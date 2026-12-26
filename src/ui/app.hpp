@@ -2,7 +2,6 @@
 
 #include <3ds.h>
 
-#include <array>
 #include <atomic>
 #include <deque>
 #include <functional>
@@ -59,7 +58,8 @@ public:
     App& operator=(const App&) = delete;
 
     // Runs until START or until the system closes the app.
-    void run(std::unique_ptr<Screen> left_tab, std::unique_ptr<Screen> right_tab, const Settings& settings);
+    // The tabs are in the order of the toolbar.
+    void run(std::vector<std::unique_ptr<Screen>> tabs, const Settings& settings);
 
     // Main thread only. Opens a screen above the tabs, or closes the newest one after this frame.
     void push(std::unique_ptr<Screen> screen);
@@ -100,8 +100,8 @@ private:
     Canvas canvas_;
     InputReader input_;
     StatusHeader header_;
-    Toolbar toolbar_{"Titles", "Remote Install"};
-    std::array<std::unique_ptr<Screen>, 2> tabs_;
+    Toolbar toolbar_{{"Titles", "Remote Install", "Files"}};
+    std::vector<std::unique_ptr<Screen>> tabs_;
     std::vector<std::unique_ptr<Screen>> stack_;
     std::size_t pops_ = 0;
     std::vector<std::unique_ptr<Screen>> pushes_;

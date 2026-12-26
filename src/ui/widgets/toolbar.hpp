@@ -1,18 +1,19 @@
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "ui/canvas.hpp"
 #include "ui/input.hpp"
 
 namespace tman::ui {
 
-// Two tabs at the top of the bottom screen, changed with L, R or touch, and a gear for the settings.
+// Tabs at the top of the bottom screen, changed with L, R or touch, and a gear for the settings.
 class Toolbar {
 public:
-    Toolbar(std::string left, std::string right) : labels_{std::move(left), std::move(right)} {}
+    explicit Toolbar(std::vector<std::string> labels) : labels_(std::move(labels)) {}
 
     void update(const Input& input);
     // Call every frame. Moves the line to the active tab.
@@ -26,9 +27,10 @@ public:
     void mark_settings(bool marked) { settings_marked_ = marked; }
 
 private:
-    static Rect tab_area(std::size_t index);
+    float tab_width() const;
+    Rect tab_area(std::size_t index) const;
 
-    std::array<std::string, 2> labels_;
+    std::vector<std::string> labels_;
     std::size_t active_ = 0;
     float line_x_ = 0;
     bool settings_chosen_ = false;

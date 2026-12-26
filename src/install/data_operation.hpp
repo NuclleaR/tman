@@ -16,6 +16,9 @@ namespace tman::install {
 struct Prompts {
     std::function<void(const sys::Worker& worker, std::string text)> show_error;
     std::function<bool(const sys::Worker& worker, std::string text)> confirm;
+    // After a failure while items are left. When it is missing, the two others are used.
+    enum class Failure { Continue, Retry, Cancel };
+    std::function<Failure(const sys::Worker& worker, std::string text)> after_failure = {};
 };
 
 // Receives the data of each item. Runs in the worker.
@@ -37,6 +40,8 @@ enum class Transfer {
     Download,
     // The items are paths on the SD card.
     CopyFile,
+    // The same, and deletes each file after its installation.
+    MoveFile,
 };
 
 struct Progress {
@@ -63,6 +68,10 @@ public:
     Result result() const { return worker_.result(); }
 
     const std::vector<std::string>& items() const { return items_; }
+    // Valid when the operation is not running.
+    std::size_t installed_count() const { return installed_count_; }
+    // The first error of a deletion after an installation.
+    Result delete_result() const { return delete_result_; }
     Progress progress() const;
 
 private:
@@ -86,6 +95,8 @@ private:
     std::vector<std::string> items_;
     Destination& destination_;
     Prompts prompts_;
+    std::size_t installed_count_ = 0;
+    Result delete_result_ = 0;
 
     mutable LightLock progress_lock_;
     Progress progress_;

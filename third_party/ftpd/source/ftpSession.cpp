@@ -1314,7 +1314,7 @@ void FtpSession::xferFile (char const *const args_, XferFileMode const mode_)
 	// before the file is opened, because that can truncate it
 	if (!beginTransfer ())
 	{
-		sendResponse ("450 An installation is open on the console\r\n");
+		sendResponse ("450 The console is installing or changing files\r\n");
 		setState (State::COMMAND, true, true);
 		return;
 	}

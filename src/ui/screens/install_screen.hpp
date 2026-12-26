@@ -14,7 +14,7 @@
 namespace tman::ui {
 
 // Asks whether to install the items, and then installs them on a screen above the others.
-// For a file on the SD card, the user can also choose to delete it after the installation.
+// For files on the SD card, the user can also choose to delete them after the installation.
 // An installation and an FTP transfer never run together, so it refuses while a transfer runs.
 // on_end gets false when nothing was started.
 void confirm_install(App& app, install::InstallRequest request, const std::string& question,
@@ -40,8 +40,8 @@ public:
         std::vector<std::string> items;
         std::unique_ptr<install::Destination> installer;
         std::string success;
-        // The file to delete after a successful installation, or empty.
-        std::string file_to_delete = {};
+        // The end tells how many of the files were installed, and a failure asks whether to continue.
+        bool several_files = false;
     };
 
     InstallScreen(App& app, Job job, std::function<void()> on_end);
@@ -56,7 +56,7 @@ private:
     void finish(App& app, Result result);
 
     std::string success_;
-    std::string file_to_delete_;
+    bool several_files_;
     std::function<void()> on_end_;
     bool ended_ = false;
     bool cancelling_ = false;

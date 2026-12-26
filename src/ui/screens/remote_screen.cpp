@@ -10,7 +10,6 @@
 #include "ui/keyboard.hpp"
 #include "ui/screens/install_screen.hpp"
 #include "ui/screens/qr_screen.hpp"
-#include "ui/screens/sd_screen.hpp"
 
 namespace tman::ui {
 namespace {
@@ -59,10 +58,7 @@ RemoteScreen::RemoteScreen(titles::TitleList& list, const sys::SettingsStore& se
     : list_(list),
       settings_(settings),
       config_(settings.get()),
-      buttons_{{{button_area(36), "SD files"},
-                {button_area(78), "Scan QR code"},
-                {button_area(120), "Enter URL"},
-                {button_area(176), ""}}} {
+      buttons_{{{button_area(56), "Scan QR code"}, {button_area(98), "Enter URL"}, {button_area(154), ""}}} {
     if (settings.get().start_servers_with_app) {
         start_servers();
     }
@@ -155,9 +151,7 @@ void RemoteScreen::update(App& app, const Input& input) {
 }
 
 void RemoteScreen::press(App& app, ButtonId button) {
-    if (button == kSdFiles) {
-        app.push(std::make_unique<SdScreen>(list_));
-    } else if (button == kQrCode) {
+    if (button == kQrCode) {
         app.push(std::make_unique<QrScreen>(list_));
     } else if (button == kUrl) {
         enter_links(app);

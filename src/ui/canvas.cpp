@@ -109,11 +109,11 @@ void Canvas::icon(Icon icon, float x, float y, u32 color) {
     C2D_DrawImageAt(C2D_SpriteSheetGetImage(icons_, static_cast<std::size_t>(icon)), x, y, kDepth, &tint);
 }
 
-void Canvas::image(const sys::Texture& texture, float x, float y) {
+void Canvas::image(const sys::Texture& texture, float x, float y, float scale) {
     const float right = static_cast<float>(texture.width()) / texture.get()->width;
     const float bottom = 1 - static_cast<float>(texture.height()) / texture.get()->height;
     const Tex3DS_SubTexture part = {texture.width(), texture.height(), 0, 1, right, bottom};
-    C2D_DrawImageAt({texture.get(), &part}, x, y, kDepth);
+    C2D_DrawImageAt({texture.get(), &part}, x, y, kDepth, nullptr, scale, scale);
 }
 
 float Canvas::text_width(std::string_view text, float scale) const {

@@ -8,6 +8,7 @@ namespace {
 // FBI repeats after 500 ms and then every 100 ms. One frame is 1/60 s.
 constexpr u32 kRepeatDelayFrames = 30;
 constexpr u32 kRepeatIntervalFrames = 6;
+constexpr u32 kLongPressFrames = 30;
 
 // A smaller movement is still a tap.
 constexpr float kDragDistance = 6;
@@ -33,6 +34,7 @@ Input InputReader::read() {
         if (!touching_) {
             touching_ = true;
             dragging_ = false;
+            hold_frames_ = 0;
             start_ = now;
             last_ = now;
         }
@@ -45,6 +47,9 @@ Input InputReader::read() {
             input.drag_dy = now.y - last_.y;
         } else {
             input.hold = start_;
+            if (++hold_frames_ == kLongPressFrames) {
+                input.long_press = start_;
+            }
         }
         last_ = now;
     } else if (touching_) {

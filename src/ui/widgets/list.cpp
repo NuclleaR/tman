@@ -7,9 +7,10 @@
 namespace tman::ui {
 namespace {
 
-constexpr float kRowHeight = 34;
 constexpr float kPadding = 4;
 constexpr float kIconSize = 24;
+// From the left edge of a row to its text.
+constexpr float kIconColumn = kIconSize + 18;
 
 constexpr float kSwitchWidth = 34;
 
@@ -27,12 +28,12 @@ void draw_switch(Canvas& canvas, float right, float center, bool on) {
 }  // namespace
 
 float List::max_scroll(std::size_t count) const {
-    return std::max(0.0f, count * kRowHeight + 2 * kPadding - area_.h);
+    return std::max(0.0f, count * row_height_ + 2 * kPadding - area_.h);
 }
 
 Rect List::row_area(std::size_t index) const {
     constexpr float kSide = 8;
-    return {area_.x + kSide, area_.y + kPadding + index * kRowHeight - scroll_, area_.w - 2 * kSide, kRowHeight};
+    return {area_.x + kSide, area_.y + kPadding + index * row_height_ - scroll_, area_.w - 2 * kSide, row_height_};
 }
 
 void List::scroll_to(std::size_t index) {
@@ -75,8 +76,13 @@ List::Event List::update(const Input& input, std::size_t count, std::size_t sele
     } else if (input.move(KEY_DOWN) && target + 1 < count) {
         target++;
     } else if (const std::optional<std::size_t> tapped = row_at(input.tap)) {
-        target = *tapped;
-        event.activate = true;
+        const Rect area = row_area(*tapped);
+        if (with_marks_ && input.tap->x < area.x + kIconColumn) {
+            event.mark = tapped;
+        } else {
+            target = *tapped;
+            event.activate = true;
+        }
     } else if (input.dragged(area_)) {
         scroll_ -= input.drag_dy;
     } else {
@@ -118,15 +124,16 @@ void List::draw(Canvas& canvas, std::size_t count, std::size_t selected, const R
         }
 
         const Row row = row_of(i);
-        const float text_y = area.y + (kRowHeight - theme::line_height(theme::kTextBody)) / 2;
+        const float text_y = area.y + (row_height_ - theme::line_height(theme::kTextBody)) / 2;
         float left = area.x + 10;
         float right = area.right() - 10;
         if (row.icon) {
-            canvas.icon(*row.icon, area.x + 9, area.y + (kRowHeight - kIconSize) / 2, theme::kSecondary);
-            left = area.x + kIconSize + 18;
+            canvas.icon(row.marked ? Icon::Check : *row.icon, area.x + 9, area.y + (row_height_ - kIconSize) / 2,
+                        row.marked ? theme::kAccent : theme::kSecondary);
+            left = area.x + kIconColumn;
         }
         if (row.on) {
-            draw_switch(canvas, right, area.y + kRowHeight / 2, *row.on);
+            draw_switch(canvas, right, area.y + row_height_ / 2, *row.on);
             right -= kSwitchWidth + 10;
         } else if (!row.value.empty()) {
             canvas.text(row.value, right, text_y, theme::kTextBody, theme::kSecondary, Align::Right);

@@ -42,6 +42,9 @@ enum class Icon {
     Folder,
     Cia,
     Gear,
+    File,
+    Menu,
+    Check,
 };
 
 enum class Display { Top, Bottom };
@@ -64,7 +67,7 @@ public:
     void rect(const Rect& area, u32 color);
     void rounded_rect(const Rect& area, u32 color, float radius = theme::kRadius);
     void icon(Icon icon, float x, float y, u32 color);
-    void image(const sys::Texture& texture, float x, float y);
+    void image(const sys::Texture& texture, float x, float y, float scale = 1);
 
     float text_width(std::string_view text, float scale) const;
     // One line. x is the left edge, centre or right edge, y is the top.

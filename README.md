@@ -7,7 +7,7 @@ A title manager for the Nintendo 3DS with custom firmware. It shows the installe
 - **Titles**: a grid of all installed titles with their details. Launch or delete a title, a game also together with its update and DLC. System titles cannot be deleted.
 - **Remote Install**: receives links from a PC, like FBI. FBI's `servefiles.py` and FBI Sender work with it.
 - **QR code** and **Enter URL**: install from one or more links.
-- **SD files**: find a CIA on the SD card and install it, with or without deleting the file.
+- **Files**: a file manager for the SD card. Copy, move, rename and delete files and folders, also several at once, and create folders. Install one or more CIA files, with or without deleting them.
 - **FTP**: access to the SD card from a PC.
 - **Settings**: ports, FTP, the grid, and updates of tman itself.
 
@@ -25,7 +25,7 @@ Later versions install from tman itself: Settings, then Check for updates.
 
 ## Use
 
-The bar at the bottom shows the buttons that work now. Everything also works by touch.
+The bar at the bottom shows the buttons that work now. Everything also works by touch, except choosing a file while the files are on the top screen.
 
 L and R change the tab. The servers start when you open the Remote Install tab for the first time. The top screen then shows the address of the console and the ports.
 
@@ -34,9 +34,26 @@ L and R change the tab. The servers start when you open the Remote Install tab f
 | Remote Install | 5000 |
 | FTP | 5021 |
 
-An installation and an FTP transfer cannot run at the same time.
+An installation or a change of files on the console cannot run at the same time as an FTP transfer.
 
 If wireless communication is off, tman turns it on at start and off again when it closes. This works on the New 3DS and New 2DS models. On the older ones, use the switch on the console.
+
+### Files
+
+| Button | Action |
+|--------|--------|
+| A | Open the folder, or go to the actions of the file |
+| X | Go to the actions |
+| Y | Mark or unmark. The actions then apply to all marked items |
+| B | Clear the marks, or go to the parent folder |
+| ZL, ZR | List, grid with icons |
+
+To copy or move, choose Copy or Move, open the other folder and choose Paste. If something with the same name exists there, tman asks before it replaces anything.
+
+The files can be on the top or on the bottom screen (Settings, Files layout). On the bottom screen the stylus works too: tap the icon of a row, or hold a cell of the grid, to mark it.
+
+> [!WARNING]
+> The console, the custom firmware and homebrew apps need some files. tman shows what you can lose before it deletes, moves or renames `Nintendo 3DS`, `luma`, `boot.firm`, `3ds`, `boot.3dsx`, `gm9` or something in them. Deleted files cannot be restored.
 
 ### Settings
 
@@ -49,6 +66,9 @@ Press SELECT or tap the gear.
 | Start servers with the app | Otherwise they start with the Remote Install tab |
 | Show hidden titles | Also shows parts of the system without a name or an icon |
 | Sort titles by | Name, size or date of installation. The date makes loading slower |
+| Show hidden files | Also shows files and folders that are hidden on the SD card |
+| Files layout | The files on the top or on the bottom screen |
+| Files view | List or grid with icons |
 | Check for updates at start | A dot on the gear shows that there is a newer version |
 | Check for updates | Checks now, and installs a newer version after you agree |
 

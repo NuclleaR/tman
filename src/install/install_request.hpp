@@ -14,9 +14,9 @@ enum class RequestSource { Network, QrCode, Typed, SdFile };
 
 struct InstallRequest {
     RequestSource source;
-    // Links, or one path for SdFile.
+    // Links, or paths for SdFile.
     std::vector<std::string> items;
-    // Only for SdFile: deletes the CIA after a successful installation.
+    // Only for SdFile: deletes each CIA after its successful installation.
     bool delete_file = false;
 };
 

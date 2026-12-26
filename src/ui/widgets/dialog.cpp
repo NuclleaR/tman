@@ -1,5 +1,6 @@
 #include "ui/widgets/dialog.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "ui/transition.hpp"
@@ -34,24 +35,32 @@ Dialog::Dialog(DialogContent content) : content_(std::move(content)) {}
 Dialog::Layout Dialog::make_layout(const Canvas& canvas) const {
     constexpr float kInner = kCardWidth - 2 * kPadding;
 
-    Layout layout;
-    layout.lines = canvas.wrap(content_.text, kInner, theme::kTextSmall, kMaxTextLines);
-
+    const std::size_t count = content_.options.size();
+    const std::size_t rows = content_.two_columns ? count / 2 + 1 : side_by_side() ? 1 : count;
+    const float options_height = rows * kOptionHeight + (rows - 1) * kGap;
     const float title_height = theme::line_height(theme::kTextBody) + kGap;
+
+    // Many options leave less room for the text.
+    const float room = theme::kContentBottom - 2 * kPadding - title_height - options_height - 2 * kGap;
+    const std::size_t max_lines = std::min(kMaxTextLines, static_cast<std::size_t>(room / theme::line_height(theme::kTextSmall)));
+
+    Layout layout;
+    layout.lines = canvas.wrap(content_.text, kInner, theme::kTextSmall, max_lines);
+
     const float text_height =
         layout.lines.empty() ? 0 : layout.lines.size() * theme::line_height(theme::kTextSmall) + kGap;
-    const std::size_t rows = side_by_side() ? 1 : content_.options.size();
-    const float options_height = rows * kOptionHeight + (rows - 1) * kGap;
     const float height = 2 * kPadding + title_height + text_height + options_height;
 
     layout.card = {(theme::kBottomWidth - kCardWidth) / 2, (theme::kContentBottom - height) / 2, kCardWidth, height};
 
     const float x = layout.card.x + kPadding;
     const float y = layout.card.y + kPadding + title_height + text_height;
-    for (std::size_t i = 0; i < content_.options.size(); i++) {
-        if (side_by_side()) {
+    for (std::size_t i = 0; i < count; i++) {
+        if (side_by_side() || (content_.two_columns && i + 1 < count)) {
             const float width = (kInner - kGap) / 2;
-            layout.options.push_back({x + i * (width + kGap), y, width, kOptionHeight});
+            layout.options.push_back({x + i % 2 * (width + kGap), y + i / 2 * (kOptionHeight + kGap), width, kOptionHeight});
+        } else if (content_.two_columns) {
+            layout.options.push_back({x, y + (rows - 1) * (kOptionHeight + kGap), kInner, kOptionHeight});
         } else {
             layout.options.push_back({x, y + i * (kOptionHeight + kGap), kInner, kOptionHeight});
         }
@@ -65,14 +74,7 @@ std::optional<int> Dialog::update(const Input& input) {
     }
     shown_ = approach(shown_, 1, 0.02f);
 
-    const u32 previous = side_by_side() ? KEY_LEFT : KEY_UP;
-    const u32 next = side_by_side() ? KEY_RIGHT : KEY_DOWN;
-    if (input.move(previous) && selected_ > 0) {
-        selected_--;
-    } else if (input.move(next) && selected_ + 1 < content_.options.size()) {
-        selected_++;
-    }
-
+    move_selection(input);
     if (const std::optional<int> touched = update_touch(input)) {
         return touched;
     }
@@ -83,6 +85,27 @@ std::optional<int> Dialog::update(const Input& input) {
         return kCancelled;
     }
     return std::nullopt;
+}
+
+void Dialog::move_selection(const Input& input) {
+    const std::size_t last = content_.options.size() - 1;
+    if (content_.two_columns) {
+        if (input.move(KEY_UP) && selected_ >= 2) {
+            selected_ -= 2;
+        } else if (input.move(KEY_DOWN)) {
+            selected_ = std::min(selected_ + 2, last);
+        } else if (input.move(KEY_LEFT) && selected_ % 2 == 1) {
+            selected_--;
+        } else if (input.move(KEY_RIGHT) && selected_ % 2 == 0 && selected_ != last) {
+            selected_++;
+        }
+        return;
+    }
+    if (input.move(side_by_side() ? KEY_LEFT : KEY_UP) && selected_ > 0) {
+        selected_--;
+    } else if (input.move(side_by_side() ? KEY_RIGHT : KEY_DOWN) && selected_ < last) {
+        selected_++;
+    }
 }
 
 std::optional<int> Dialog::update_touch(const Input& input) {

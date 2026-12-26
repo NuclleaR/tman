@@ -23,6 +23,8 @@ struct Input {
     std::optional<Point> tap;
     // Where the stylus went down, while it is down and did not drag.
     std::optional<Point> hold;
+    // Set for one frame when the stylus was held for half a second. A tap still follows.
+    std::optional<Point> long_press;
     // Where a drag started, and how far it moved in this frame.
     std::optional<Point> drag_start;
     float drag_dy = 0;
@@ -44,6 +46,7 @@ public:
 private:
     bool touching_ = false;
     bool dragging_ = false;
+    u32 hold_frames_ = 0;
     Point start_;
     Point last_;
 };

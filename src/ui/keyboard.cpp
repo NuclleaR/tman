@@ -40,6 +40,17 @@ std::optional<std::string> enter_text(App& app, const char* hint, std::size_t ma
     return open_keyboard(app, keyboard, hint, max_size);
 }
 
+std::optional<std::string> enter_name(App& app, const char* hint, const std::string& initial) {
+    // In UTF-16 units, on FAT. One unit has at most three bytes in UTF-8.
+    constexpr std::size_t kMaxLength = 255;
+
+    SwkbdState keyboard;
+    swkbdInit(&keyboard, SWKBD_TYPE_NORMAL, kButtons, kMaxLength);
+    // The keyboard keeps the pointer until it opens.
+    swkbdSetInitialText(&keyboard, initial.c_str());
+    return open_keyboard(app, keyboard, hint, kMaxLength * 3 + 1);
+}
+
 std::optional<std::string> enter_number(App& app, const char* hint, std::size_t max_digits,
                                         const std::string& initial) {
     SwkbdState keyboard;

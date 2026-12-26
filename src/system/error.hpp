@@ -21,6 +21,7 @@ inline constexpr Result kCurlInitFailed = kHttpErrorEnd;
 inline constexpr Result kCurlErrorBase = kCurlInitFailed + 1;
 inline constexpr Result kCurlErrorEnd = kCurlErrorBase + 100;
 inline constexpr Result kOutOfMemory = MAKERESULT(RL_FATAL, RS_OUTOFRESOURCE, RM_APPLICATION, RD_OUT_OF_MEMORY);
+inline constexpr Result kNameExists = MAKERESULT(RL_PERMANENT, RS_INVALIDARG, RM_APPLICATION, RD_ALREADY_EXISTS);
 inline constexpr Result kOutOfRange = MAKERESULT(RL_PERMANENT, RS_INVALIDARG, RM_APPLICATION, RD_OUT_OF_RANGE);
 
 // Short reason, for example "Partition full".

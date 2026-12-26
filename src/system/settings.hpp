@@ -7,6 +7,9 @@
 namespace tman::sys {
 
 enum class TitleOrder { Name, Size, Date };
+// The screen that shows the files.
+enum class FilesLayout { Top, Bottom };
+enum class FilesView { List, Grid };
 
 // The user's choices. The initial values are the standard ones.
 struct Settings {
@@ -17,6 +20,9 @@ struct Settings {
     bool check_updates_at_start = true;
     bool show_hidden_titles = false;
     TitleOrder title_order = TitleOrder::Name;
+    bool show_hidden_files = false;
+    FilesLayout files_layout = FilesLayout::Top;
+    FilesView files_view = FilesView::List;
 
     bool operator==(const Settings&) const = default;
 };

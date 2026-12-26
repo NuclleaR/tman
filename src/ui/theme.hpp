@@ -31,6 +31,7 @@ inline constexpr float kContentBottom = kHeight - kHintBarHeight;
 inline constexpr float kContentHeight = kContentBottom - kToolbarHeight;
 
 // Text scale of the system font. One line is 30 px high at scale 1.
+inline constexpr float kTextTiny = 0.4f;
 inline constexpr float kTextSmall = 0.45f;
 inline constexpr float kTextBody = 0.5f;
 inline constexpr float kTextTitle = 0.65f;

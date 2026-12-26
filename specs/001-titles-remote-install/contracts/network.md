@@ -27,6 +27,6 @@ Compatible with FBI. Taken from FBI `remoteinstall.c` and `servefiles.py`.
 - Root is the SD card.
 - Passive and active transfers work as in ftpd. Data connections use additional ports.
 - Supported: list, download, upload, resume, rename, delete, create and remove folders.
-- While an installation or its confirmation is open, `RETR`, `STOR` and `APPE` get reply 450. The file is not changed.
+- While an installation or its confirmation is open, or since feature 003 while the Files tab changes files, `RETR`, `STOR` and `APPE` get reply 450. The file is not changed.
 - `SITE` is not supported.
 - Uploading a CIA only stores the file.

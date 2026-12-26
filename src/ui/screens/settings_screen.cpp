@@ -28,13 +28,16 @@ struct RowText {
 };
 
 // In the order of SettingsScreen::Row.
-constexpr std::array<RowText, 9> kRowTexts = {{
+constexpr std::array<RowText, 12> kRowTexts = {{
     {"Remote Install port", "FBI's tools for a PC send links to port 5000. Change it only if your tool can use another one."},
     {"FTP", "Gives access to the SD card from a PC, without a password. Turn it off if you do not use it."},
     {"FTP port", "The port for the FTP client on your PC."},
     {"Start servers with the app", "When this is off, the servers start when you open the Remote Install tab."},
     {"Show hidden titles", "Shows the parts of the system that have no name or icon. They cannot be deleted."},
     {"Sort titles by", "Name, size with the largest first, or date of installation with the newest first."},
+    {"Show hidden files", "Shows the files and folders in the Files tab that are hidden on the SD card."},
+    {"Files layout", "The screen that shows the files in the Files tab. At the top you choose them with buttons, at the bottom also with the stylus."},
+    {"Files view", "Shows the files as a list or as a grid with icons. In the Files tab, ZL chooses the list and ZR the grid."},
     {"Check for updates at start", "Asks GitHub for a newer version of tman when the app starts. A dot on the gear shows that there is one."},
     {"Check for updates", "Asks GitHub for a newer version of tman. You choose whether to install it."},
     {"About", "The version, the project and its authors."},
@@ -42,6 +45,9 @@ constexpr std::array<RowText, 9> kRowTexts = {{
 
 // In the order of sys::TitleOrder.
 constexpr std::array<const char*, 3> kOrderNames = {"Name", "Size", "Date"};
+// In the order of sys::FilesLayout and sys::FilesView.
+constexpr std::array<const char*, 2> kLayoutNames = {"Files at the top", "Files at the bottom"};
+constexpr std::array<const char*, 2> kViewNames = {"List", "Grid"};
 
 bool same_servers(const Settings& a, const Settings& b) {
     return a.remote_port == b.remote_port && a.ftp_port == b.ftp_port && a.ftp_enabled == b.ftp_enabled;
@@ -102,7 +108,16 @@ void SettingsScreen::change(App& app, Row row) {
             settings.show_hidden_titles = !settings.show_hidden_titles;
             break;
         case kTitleOrder:
-            choose_order(app);
+            choose(app, "Sort titles by", kOrderNames, &Settings::title_order);
+            return;
+        case kShowHiddenFiles:
+            settings.show_hidden_files = !settings.show_hidden_files;
+            break;
+        case kFilesLayout:
+            choose(app, "Files layout", kLayoutNames, &Settings::files_layout);
+            return;
+        case kFilesView:
+            choose(app, "Files view", kViewNames, &Settings::files_view);
             return;
         case kCheckAtStart:
             settings.check_updates_at_start = !settings.check_updates_at_start;
@@ -138,11 +153,13 @@ void SettingsScreen::change_port(App& app, u16 Settings::* port, u16 other_port,
     }
 }
 
-void SettingsScreen::choose_order(App& app) {
-    app.show(DialogContent::choice("Sort titles by", {kOrderNames.begin(), kOrderNames.end()}), [this, &app](int order) {
-        if (order != Dialog::kCancelled) {
+template <typename Value, std::size_t kCount>
+void SettingsScreen::choose(App& app, const char* title, const std::array<const char*, kCount>& names,
+                            Value Settings::* setting) {
+    app.show(DialogContent::choice(title, {names.begin(), names.end()}), [this, &app, setting](int answer) {
+        if (answer != Dialog::kCancelled) {
             Settings settings = store_.get();
-            settings.title_order = static_cast<sys::TitleOrder>(order);
+            settings.*setting = static_cast<Value>(answer);
             save(app, settings);
         }
     });
@@ -194,6 +211,8 @@ std::optional<bool> SettingsScreen::switch_value(Row row) const {
             return settings.start_servers_with_app;
         case kShowHidden:
             return settings.show_hidden_titles;
+        case kShowHiddenFiles:
+            return settings.show_hidden_files;
         case kCheckAtStart:
             return settings.check_updates_at_start;
         default:
@@ -210,6 +229,10 @@ std::string SettingsScreen::value_text(Row row) const {
             return std::to_string(settings.ftp_port);
         case kTitleOrder:
             return kOrderNames[static_cast<std::size_t>(settings.title_order)];
+        case kFilesLayout:
+            return kLayoutNames[static_cast<std::size_t>(settings.files_layout)];
+        case kFilesView:
+            return kViewNames[static_cast<std::size_t>(settings.files_view)];
         case kUpdate:
             switch (check_.state()) {
                 case CheckState::NotChecked:

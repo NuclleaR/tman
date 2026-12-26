@@ -15,6 +15,8 @@ struct DialogContent {
     std::vector<std::string> options;
     // The last option answers kCancelled.
     bool last_cancels = false;
+    // The options in two columns, with the last one below them.
+    bool two_columns = false;
 
     static DialogContent message(std::string title, std::string text);
     static DialogContent yes_no(std::string title, std::string text);
@@ -46,6 +48,7 @@ private:
         std::vector<Rect> options;
     };
 
+    void move_selection(const Input& input);
     std::optional<int> update_touch(const Input& input);
     int answer(std::size_t option) const;
     bool side_by_side() const { return content_.options.size() == 2 && !content_.text.empty(); }

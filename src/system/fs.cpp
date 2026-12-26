@@ -5,11 +5,34 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
 
+#include "system/error.hpp"
 #include "system/text.hpp"
 
 namespace tman::sys {
 namespace {
+
+// In UTF-16 units, on FAT.
+constexpr std::size_t kMaxNameLength = 255;
+
+std::size_t utf16_length(std::string_view text) {
+    const ssize_t length = utf8_to_utf16(nullptr, reinterpret_cast<const uint8_t*>(std::string(text).c_str()), 0);
+    // Text that is not UTF-8 has at most one unit for each byte.
+    return length >= 0 ? static_cast<std::size_t>(length) : text.size();
+}
+
+std::string_view without_slash(std::string_view path) {
+    return path.size() > 1 && path.ends_with('/') ? path.substr(0, path.size() - 1) : path;
+}
+
+// False when the names are surely different for the card. Letters outside ASCII can be equal without case.
+bool may_be_same_name(std::string_view a, std::string_view b) {
+    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+    return std::ranges::equal(a, b, [&](char x, char y) {
+        return lower(x) == lower(y) || (static_cast<u8>(x) >= 0x80 && static_cast<u8>(y) >= 0x80);
+    });
+}
 
 // The folder in the parent whose name is an ID of 32 digits. Empty when there is none or more than one.
 std::string only_id_folder(FS_Archive archive, const std::string& parent) {
@@ -67,38 +90,188 @@ Result delete_sd_file(std::string_view path) {
 
 Result replace_sd_file(const std::string& new_path, const std::string& path) {
     Archive sd;
+    const Result result = open_sd(sd);
+    return R_FAILED(result) ? result : replace_file(sd.get(), new_path, path);
+}
+
+Result replace_file(FS_Archive archive, const std::string& new_path, const std::string& path) {
+    const std::expected<PathKind, Result> existing = path_kind(archive, path);
+    if (!existing) {
+        return existing.error();
+    }
+    // The system does not rename over a file.
+    if (*existing == PathKind::Missing) {
+        return move_path(archive, new_path, path, false);
+    }
+
+    const std::expected<std::string, Result> old_path = free_path(archive, path, ".tman-old");
+    if (!old_path) {
+        return old_path.error();
+    }
+    Result result = move_path(archive, path, *old_path, false);
+    if (R_FAILED(result)) {
+        return result;
+    }
+    if (R_FAILED(result = move_path(archive, new_path, path, false))) {
+        move_path(archive, *old_path, path, false);
+        return result;
+    }
+    const Utf16Path old(*old_path);
+    if (R_FAILED(result = FSUSER_DeleteFile(archive, old.get()))) {
+        // Both files are still complete, so everything goes back.
+        if (R_SUCCEEDED(move_path(archive, path, new_path, false))) {
+            move_path(archive, *old_path, path, false);
+        }
+    }
+    return result;
+}
+
+std::expected<PathKind, Result> path_kind(FS_Archive archive, std::string_view path) {
+    const Utf16Path fs_path(without_slash(path));
+    File file;
+    const Result file_result = FSUSER_OpenFile(file.out(), archive, fs_path.get(), FS_OPEN_READ, 0);
+    if (R_SUCCEEDED(file_result)) {
+        return PathKind::File;
+    }
+    Directory directory;
+    const Result folder_result = FSUSER_OpenDirectory(directory.out(), archive, fs_path.get());
+    if (R_SUCCEEDED(folder_result)) {
+        return PathKind::Folder;
+    }
+    // A file that another program writes cannot be opened, but it is there.
+    if (R_SUMMARY(file_result) != RS_NOTFOUND) {
+        return std::unexpected(file_result);
+    }
+    return R_SUMMARY(folder_result) == RS_NOTFOUND ? std::expected<PathKind, Result>(PathKind::Missing)
+                                                   : std::unexpected(folder_result);
+}
+
+std::expected<u64, Result> file_size(FS_Archive archive, std::string_view path) {
+    const Utf16Path fs_path(path);
+    File file;
+    u64 size = 0;
+    Result result = FSUSER_OpenFile(file.out(), archive, fs_path.get(), FS_OPEN_READ, 0);
+    if (R_SUCCEEDED(result)) {
+        result = FSFILE_GetSize(file.get(), &size);
+    }
+    return R_SUCCEEDED(result) ? std::expected<u64, Result>(size) : std::unexpected(result);
+}
+
+std::expected<std::string, Result> free_path(FS_Archive archive, std::string_view path, std::string_view suffix) {
+    constexpr std::size_t kNumberLength = 4;
+    constexpr int kMaxNumber = 9999;
+
+    const std::string folder(parent_path(path));
+    std::string name(path_file(path));
+    while (utf16_length(name) + suffix.size() + kNumberLength > kMaxNameLength) {
+        // Removes one whole character.
+        while ((name.back() & 0xC0) == 0x80) {
+            name.pop_back();
+        }
+        name.pop_back();
+    }
+
+    for (int number = 1; number <= kMaxNumber; number++) {
+        std::string candidate = std::format("{}{}{}", folder, name, suffix);
+        if (number > 1) {
+            candidate += std::to_string(number);
+        }
+        const std::expected<PathKind, Result> kind = path_kind(archive, candidate);
+        if (!kind) {
+            return std::unexpected(kind.error());
+        }
+        if (*kind == PathKind::Missing) {
+            return candidate;
+        }
+    }
+    return std::unexpected(kNameExists);
+}
+
+Result move_path(FS_Archive archive, std::string_view from, std::string_view to, bool is_folder) {
+    const Utf16Path source(without_slash(from));
+    const Utf16Path target(without_slash(to));
+    return is_folder ? FSUSER_RenameDirectory(archive, source.get(), archive, target.get())
+                     : FSUSER_RenameFile(archive, source.get(), archive, target.get());
+}
+
+Result rename_item(const std::string& path, std::string_view new_name, bool is_folder) {
+    Archive sd;
     Result result = open_sd(sd);
     if (R_FAILED(result)) {
         return result;
     }
-
-    const Utf16Path source(new_path);
-    const Utf16Path target(path);
-    const Utf16Path backup(path + ".old");
-    const auto rename = [&](const Utf16Path& from, const Utf16Path& to) {
-        return FSUSER_RenameFile(sd.get(), from.get(), sd.get(), to.get());
-    };
-
-    File existing;
-    const bool replaces = R_SUCCEEDED(FSUSER_OpenFile(existing.out(), sd.get(), target.get(), FS_OPEN_READ, 0));
-    existing.reset();
-    if (replaces) {
-        // Left from an interrupted replacement. The system does not rename over a file.
-        FSUSER_DeleteFile(sd.get(), backup.get());
-        if (R_FAILED(result = rename(target, backup))) {
-            return result;
-        }
+    const std::string target = std::string(parent_path(path)).append(new_name);
+    const std::expected<PathKind, Result> existing = path_kind(sd.get(), target);
+    if (!existing) {
+        return existing.error();
+    }
+    if (*existing == PathKind::Missing) {
+        return move_path(sd.get(), path, target, is_folder);
+    }
+    if (!may_be_same_name(path_file(path), new_name)) {
+        return kNameExists;
     }
 
-    result = rename(source, target);
-    if (replaces) {
-        if (R_SUCCEEDED(result)) {
-            FSUSER_DeleteFile(sd.get(), backup.get());
-        } else {
-            rename(backup, target);
-        }
+    // The existing item is either this one or, with letters outside ASCII, maybe another one.
+    // The card tells it when this one has a temporary name.
+    const std::expected<std::string, Result> temporary = free_path(sd.get(), path, ".tman-old");
+    if (!temporary) {
+        return temporary.error();
+    }
+    if (R_FAILED(result = move_path(sd.get(), path, *temporary, is_folder))) {
+        return result;
+    }
+    const std::expected<PathKind, Result> other = path_kind(sd.get(), target);
+    if (!other) {
+        result = other.error();
+    } else if (*other != PathKind::Missing) {
+        result = kNameExists;
+    } else {
+        result = move_path(sd.get(), *temporary, target, is_folder);
+    }
+    if (R_FAILED(result)) {
+        move_path(sd.get(), *temporary, path, is_folder);
     }
     return result;
+}
+
+Result create_folder(const std::string& path) {
+    Archive sd;
+    const Result result = open_sd(sd);
+    if (R_FAILED(result)) {
+        return result;
+    }
+    const std::expected<PathKind, Result> existing = path_kind(sd.get(), path);
+    if (!existing) {
+        return existing.error();
+    }
+    const Utf16Path fs_path(without_slash(path));
+    return *existing == PathKind::Missing ? FSUSER_CreateDirectory(sd.get(), fs_path.get(), 0) : kNameExists;
+}
+
+const char* name_problem(std::string_view name) {
+    if (is_blank(name)) {
+        return "Enter a name.";
+    }
+    const auto forbidden = [](char c) {
+        return static_cast<u8>(c) < 0x20 || c == 0x7F || std::string_view("\\/:*?\"<>|").contains(c);
+    };
+    if (std::ranges::any_of(name, forbidden)) {
+        return "A name cannot have any of these characters: \\ / : * ? \" < > |";
+    }
+    if (name.ends_with('.') || name.ends_with(' ')) {
+        return "A name cannot end with a dot or a space.";
+    }
+    return utf16_length(name) > kMaxNameLength ? "The name is too long." : nullptr;
+}
+
+std::expected<FreeSpace, Result> sd_free_space() {
+    FS_ArchiveResource resource;
+    const Result result = FSUSER_GetSdmcArchiveResource(&resource);
+    if (R_FAILED(result)) {
+        return std::unexpected(result);
+    }
+    return FreeSpace{static_cast<u64>(resource.freeClusters) * resource.clusterSize, resource.clusterSize};
 }
 
 bool is_directory(FS_Archive archive, std::string_view path) {

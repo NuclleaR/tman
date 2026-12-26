@@ -1,6 +1,7 @@
 // Migrated from FBI (source/fbi/action/installurl.c), MIT, Copyright (C) 2015-2019 Steveice10.
 #include "ui/screens/install_screen.hpp"
 
+#include <array>
 #include <format>
 #include <memory>
 #include <optional>
@@ -10,7 +11,7 @@
 #include "install/install_file.hpp"
 #include "install/install_links.hpp"
 #include "system/error.hpp"
-#include "system/fs.hpp"
+#include "system/text.hpp"
 #include "ui/widgets/progress_view.hpp"
 #include "update/replace_3dsx.hpp"
 
@@ -28,14 +29,28 @@ install::Prompts make_prompts(App& app) {
     };
 }
 
+install::Prompts make_prompts_for_files(App& app) {
+    install::Prompts prompts = make_prompts(app);
+    prompts.after_failure = [&app](const sys::Worker& worker, std::string text) {
+        using Failure = install::Prompts::Failure;
+        constexpr std::array<Failure, 2> kAnswers = {Failure::Continue, Failure::Retry};
+        const int answer =
+            app.ask(worker, DialogContent::choice("Installation failed", {"Continue", "Retry"}, std::move(text)));
+        return answer == Dialog::kCancelled ? Failure::Cancel : kAnswers[answer];
+    };
+    return prompts;
+}
+
 InstallScreen::Job make_job(App& app, install::InstallRequest request) {
     const bool from_sd = request.source == install::RequestSource::SdFile;
     InstallScreen::Job job{
-        .transfer = from_sd ? install::Transfer::CopyFile : install::Transfer::Download,
+        .transfer = !from_sd              ? install::Transfer::Download
+                    : request.delete_file ? install::Transfer::MoveFile
+                                          : install::Transfer::CopyFile,
         .items = request.items,
         .installer = nullptr,
         .success = "Install finished.",
-        .file_to_delete = request.delete_file ? request.items.front() : std::string(),
+        .several_files = from_sd && request.items.size() > 1,
     };
     if (from_sd) {
         job.installer = std::make_unique<install::FileInstaller>(std::move(request.items), make_prompts(app));
@@ -84,13 +99,14 @@ void confirm_install(App& app, install::InstallRequest request, const std::strin
     }
 
     std::string text = question;
-    for (const std::string& link : request.items) {
-        text.append("\n").append(link);
+    const bool from_sd = request.source == install::RequestSource::SdFile;
+    const bool several = request.items.size() > 1;
+    for (const std::string& item : request.items) {
+        text.append("\n").append(from_sd && several ? sys::path_file(item) : item);
     }
 
-    const std::string title = request.items.size() == 1 ? "Install" : std::format("Install {} items", request.items.size());
+    const std::string title = several && !from_sd ? std::format("Install {} items", request.items.size()) : "Install";
     DialogContent content = DialogContent::yes_no(title, std::move(text));
-    const bool from_sd = request.source == install::RequestSource::SdFile;
     if (from_sd) {
         content.options = {"Install", "Install and delete", "Cancel"};
     }
@@ -123,11 +139,12 @@ void confirm_update(App& app, UpdateRequest request, std::function<void(bool ins
 
 InstallScreen::InstallScreen(App& app, Job job, std::function<void()> on_end)
     : success_(std::move(job.success)),
-      file_to_delete_(std::move(job.file_to_delete)),
+      several_files_(job.several_files),
       on_end_(std::move(on_end)),
       cancel_{{theme::kMargin, 172, theme::kBottomWidth - 2 * theme::kMargin, 36}, "Cancel"},
       installer_(std::move(job.installer)),
-      operation_(job.transfer, std::move(job.items), *installer_, make_prompts(app)) {}
+      operation_(job.transfer, std::move(job.items), *installer_,
+                 job.several_files ? make_prompts_for_files(app) : make_prompts(app)) {}
 
 void InstallScreen::on_show(App& app) {
     const Result result = operation_.start();
@@ -156,16 +173,19 @@ void InstallScreen::update(App& app, const Input& input) {
 void InstallScreen::finish(App& app, Result result) {
     ended_ = true;
     app.pop();
-
-    // Only a complete installation deletes the file. The worker has closed it by now.
-    const bool delete_file = R_SUCCEEDED(result) && !file_to_delete_.empty();
-    const Result delete_result = delete_file ? sys::delete_sd_file(file_to_delete_) : 0;
     on_end_();
 
     // The worker already showed other errors.
-    if (R_FAILED(delete_result)) {
+    if (R_FAILED(operation_.delete_result())) {
+        app.show(DialogContent::message("Error", sys::error_text("Install finished, but the CIA could not be deleted.",
+                                                                 operation_.delete_result())));
+    }
+    if (several_files_) {
         app.show(DialogContent::message(
-            "Error", sys::error_text("Install finished, but the CIA could not be deleted.", delete_result)));
+            result == sys::kCancelled ? "Cancelled" : "Install",
+            std::format("{} of {} installed.", operation_.installed_count(), operation_.items().size())));
+    } else if (R_FAILED(operation_.delete_result())) {
+        return;
     } else if (R_SUCCEEDED(result)) {
         app.show(DialogContent::message("Success", success_));
     } else if (result == sys::kCancelled) {

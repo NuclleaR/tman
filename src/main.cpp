@@ -1,5 +1,6 @@
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "system/services.hpp"
 #include "system/settings.hpp"
@@ -7,6 +8,7 @@
 #include "system/wireless.hpp"
 #include "titles/title_list.hpp"
 #include "ui/app.hpp"
+#include "ui/screens/files_screen.hpp"
 #include "ui/screens/remote_screen.hpp"
 #include "ui/screens/settings_screen.hpp"
 #include "ui/screens/titles_screen.hpp"
@@ -29,11 +31,15 @@ int main(int argc, char** argv) {
     tman::ui::App app;
     tman::titles::TitleList titles;
 
-    auto titles_tab = std::make_unique<tman::ui::TitlesScreen>(titles, settings, wireless);
     auto remote_tab = std::make_unique<tman::ui::RemoteScreen>(titles, settings);
     // The tab lives as long as the screens that App makes.
     const tman::ui::RemoteScreen& remote = *remote_tab;
-    app.run(std::move(titles_tab), std::move(remote_tab),
+    std::vector<std::unique_ptr<tman::ui::Screen>> tabs;
+    tabs.push_back(std::make_unique<tman::ui::TitlesScreen>(titles, settings, wireless));
+    tabs.push_back(std::make_unique<tman::ui::FilesScreen>(titles, settings));
+    // Always the last tab.
+    tabs.push_back(std::move(remote_tab));
+    app.run(std::move(tabs),
             {
                 .make_screen =
                     [&] {

@@ -371,7 +371,7 @@ void TitlesScreen::draw_bottom(Canvas& canvas) {
         list_.state() == TitleList::State::Failed ? "Titles could not be loaded. Press X to retry." : "No titles";
 
     grid_.draw(
-        canvas, titles.size(), [&](std::size_t index) { return titles[index].icon.get(); },
+        canvas, titles.size(), [&](std::size_t index) { return IconGrid::Cell{.icon = titles[index].icon.get()}; },
         message);
 }
 

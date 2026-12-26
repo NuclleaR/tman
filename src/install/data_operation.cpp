@@ -1,6 +1,7 @@
 // Migrated from FBI (source/core/task/dataop.*), MIT, Copyright (C) 2015-2019 Steveice10.
 #include "install/data_operation.hpp"
 
+#include <format>
 #include <new>
 #include <utility>
 
@@ -9,6 +10,7 @@
 #include "system/handle.hpp"
 #include "system/http.hpp"
 #include "system/sleep_lock.hpp"
+#include "system/text.hpp"
 
 namespace tman::install {
 namespace {
@@ -52,11 +54,30 @@ Result DataOperation::run(const sys::Worker& worker) {
         if (R_SUCCEEDED(result = check_running(worker))) {
             result = run_item(worker, index);
         }
+        if (R_SUCCEEDED(result)) {
+            installed_count_++;
+            const Result deleted = transfer_ == Transfer::MoveFile ? sys::delete_sd_file(items_[index]) : 0;
+            if (R_SUCCEEDED(delete_result_)) {
+                delete_result_ = deleted;
+            }
+        }
 
         if (result == sys::kCancelled) {
             break;
         }
-        if (R_FAILED(result) && result != sys::kSkipped) {
+        const bool failed = R_FAILED(result) && result != sys::kSkipped;
+        if (failed && prompts_.after_failure && index + 1 < items_.size()) {
+            const std::string text = std::format("{}\n{} (0x{:08X})", sys::path_file(items_[index]),
+                                                 sys::describe(result), static_cast<u32>(result));
+            const Prompts::Failure answer = prompts_.after_failure(worker, text);
+            if (answer == Prompts::Failure::Cancel) {
+                result = sys::kCancelled;
+                break;
+            }
+            if (answer == Prompts::Failure::Retry) {
+                continue;
+            }
+        } else if (failed) {
             prompts_.show_error(worker, sys::error_text(destination_.failure_text(index), result));
             if (prompts_.confirm(worker, "Retry?")) {
                 continue;
